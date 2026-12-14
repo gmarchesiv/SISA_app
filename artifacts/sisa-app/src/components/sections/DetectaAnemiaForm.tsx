@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Search, X } from 'lucide-react';
+import { Calendar, ChevronDown, Search, X } from 'lucide-react';
 
 interface ResponsableSisa {
   id: string;
@@ -39,6 +39,9 @@ export default function DetectaAnemiaForm() {
   const [aceptaParticipar, setAceptaParticipar] = useState<'si' | 'no' | null>(
     null,
   );
+  const [fechaNacimiento, setFechaNacimiento] = useState('');
+
+  const todayIso = new Date().toISOString().split('T')[0];
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -216,7 +219,7 @@ export default function DetectaAnemiaForm() {
             </div>
           </div>
 
-          {/* Subheader 2: DATOS DE LA PERSONA */}
+          {/* Subheader 2: DATOS DEL PARTICIPANTE */}
           <div className="space-y-5">
             <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
               <span
@@ -224,7 +227,7 @@ export default function DetectaAnemiaForm() {
                 aria-hidden="true"
               />
               <h2 className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077] uppercase">
-                DATOS DE LA PERSONA
+                DATOS DEL PARTICIPANTE
               </h2>
             </div>
 
@@ -272,7 +275,10 @@ export default function DetectaAnemiaForm() {
                     name="acepta_participar"
                     value="no"
                     checked={aceptaParticipar === 'no'}
-                    onChange={() => setAceptaParticipar('no')}
+                    onChange={() => {
+                      setAceptaParticipar('no');
+                      setFechaNacimiento('');
+                    }}
                     className="sr-only"
                   />
                   <span
@@ -299,6 +305,32 @@ export default function DetectaAnemiaForm() {
                 </label>
               </div>
             </fieldset>
+
+            {aceptaParticipar === 'si' && (
+              <div className="space-y-2 max-w-sm pt-1">
+                <label
+                  htmlFor="fecha-nacimiento-participante"
+                  className="block text-sm font-semibold text-[#000077]"
+                >
+                  Fecha de nacimiento
+                </label>
+                <div className="relative">
+                  <Calendar
+                    className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="fecha-nacimiento-participante"
+                    name="fecha_nacimiento"
+                    type="date"
+                    max={todayIso}
+                    value={fechaNacimiento}
+                    onChange={(e) => setFechaNacimiento(e.target.value)}
+                    className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </form>
