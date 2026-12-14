@@ -13,6 +13,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import AdministracionView, {
+  type AdminSubSectionId,
+} from '@/components/sections/AdministracionView';
 
 export type MenuSectionId =
   | 'administracion'
@@ -41,9 +44,13 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'reporta', label: 'Reporta', icon: BarChart3 },
 ];
 
-export default function Home() {
+export default function Home({ initialSection }: { initialSection?: MenuSectionId }) {
   const [, setLocation] = useLocation();
-  const [activeSection, setActiveSection] = useState<MenuSectionId | null>(null);
+  const [activeSection, setActiveSection] = useState<MenuSectionId | null>(
+    initialSection ?? null,
+  );
+  const [activeAdminSubSection, setActiveAdminSubSection] =
+    useState<AdminSubSectionId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -51,6 +58,9 @@ export default function Home() {
 
   function handleSelectSection(id: MenuSectionId) {
     setActiveSection(id);
+    if (id === 'administracion') {
+      setActiveAdminSubSection(null);
+    }
     setMobileMenuOpen(false);
   }
 
@@ -186,20 +196,27 @@ export default function Home() {
 
           {/* Center workspace: blank by default; opens selected section when pressed */}
           <main className="flex-1 flex flex-col p-6 sm:p-8 md:p-10 bg-white">
-            {currentItem && (
-              <section
-                key={currentItem.id}
-                aria-label={currentItem.label}
-                className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
-              >
-                <div className="pb-4 border-b border-[#000077]/10 flex items-center gap-3">
-                  <currentItem.icon className="w-5 h-5 text-[#FC7000] shrink-0" />
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#000077]">
-                    {currentItem.label}
-                  </h1>
-                </div>
-                <div className="flex-1" />
-              </section>
+            {activeSection === 'administracion' ? (
+              <AdministracionView
+                activeSubSection={activeAdminSubSection}
+                onSelectSubSection={setActiveAdminSubSection}
+              />
+            ) : (
+              currentItem && (
+                <section
+                  key={currentItem.id}
+                  aria-label={currentItem.label}
+                  className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
+                >
+                  <div className="pb-4 border-b border-[#000077]/10 flex items-center gap-3">
+                    <currentItem.icon className="w-5 h-5 text-[#FC7000] shrink-0" />
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#000077]">
+                      {currentItem.label}
+                    </h1>
+                  </div>
+                  <div className="flex-1" />
+                </section>
+              )
             )}
           </main>
         </div>

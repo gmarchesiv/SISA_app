@@ -20,7 +20,10 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Login} />
-        <Route path="/inicio" component={Home} />
+        <Route path="/inicio">{() => <Home />}</Route>
+        <Route path="/inicio/administracion">
+          {() => <Home initialSection="administracion" />}
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
