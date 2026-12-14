@@ -19,6 +19,9 @@ import AcompanaView, {
 import AdministracionView, {
   type AdminSubSectionId,
 } from '@/components/sections/AdministracionView';
+import AlertasView, {
+  type AlertasSubSectionId,
+} from '@/components/sections/AlertasView';
 import DetectaView, {
   type DetectaSubSectionId,
 } from '@/components/sections/DetectaView';
@@ -71,6 +74,8 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     useState<GestionaSubSectionId | null>(null);
   const [activeAcompanaSubSection, setActiveAcompanaSubSection] =
     useState<AcompanaSubSectionId | null>(null);
+  const [activeAlertasSubSection, setActiveAlertasSubSection] =
+    useState<AlertasSubSectionId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -92,6 +97,9 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     }
     if (id === 'acompana') {
       setActiveAcompanaSubSection(null);
+    }
+    if (id === 'alertas') {
+      setActiveAlertasSubSection(null);
     }
     setMobileMenuOpen(false);
   }
@@ -252,6 +260,11 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
               <AcompanaView
                 activeSubSection={activeAcompanaSubSection}
                 onSelectSubSection={setActiveAcompanaSubSection}
+              />
+            ) : activeSection === 'alertas' ? (
+              <AlertasView
+                activeSubSection={activeAlertasSubSection}
+                onSelectSubSection={setActiveAlertasSubSection}
               />
             ) : (
               currentItem && (

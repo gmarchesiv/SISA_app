@@ -36,6 +36,9 @@ function Router() {
         <Route path="/inicio/acompana">
           {() => <Home initialSection="acompana" />}
         </Route>
+        <Route path="/inicio/alertas">
+          {() => <Home initialSection="alertas" />}
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
