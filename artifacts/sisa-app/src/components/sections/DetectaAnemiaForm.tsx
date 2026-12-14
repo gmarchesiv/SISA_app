@@ -21,6 +21,12 @@ interface ResponsableSisa {
   cargo: string;
 }
 
+interface ApoderadoDemo {
+  id: string;
+  dni: string;
+  nombre: string;
+}
+
 // Placeholder list for previewing the DB lookup behavior until the backend is connected
 const RESPONSABLES_DEMO: ResponsableSisa[] = [
   {
@@ -45,6 +51,14 @@ const RESPONSABLES_DEMO: ResponsableSisa[] = [
   },
 ];
 
+// Placeholder list for previewing the guardian DNI lookup until the backend is connected
+const APODERADOS_DEMO: ApoderadoDemo[] = [
+  { id: '1', dni: '42851934', nombre: 'Rosaura Chávez Medina' },
+  { id: '2', dni: '45120876', nombre: 'Miguel Ángel Condori Flores' },
+  { id: '3', dni: '40983412', nombre: 'Elena Patricia Vargas Luna' },
+  { id: '4', dni: '46719205', nombre: 'Luis Fernando Rojas Ccahuana' },
+];
+
 export default function DetectaAnemiaForm() {
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,6 +71,10 @@ export default function DetectaAnemiaForm() {
   const [autorizacionApoderado, setAutorizacionApoderado] = useState<
     'si' | 'no' | null
   >(null);
+  const [dniApoderadoQuery, setDniApoderadoQuery] = useState('');
+  const [apoderadoMenuOpen, setApoderadoMenuOpen] = useState(false);
+  const [selectedApoderado, setSelectedApoderado] =
+    useState<ApoderadoDemo | null>(null);
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
@@ -64,6 +82,7 @@ export default function DetectaAnemiaForm() {
     participantAge === null || participantAge < 18;
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -73,6 +92,12 @@ export default function DetectaAnemiaForm() {
       ) {
         setMenuOpen(false);
       }
+      if (
+        apoderadoDropdownRef.current &&
+        !apoderadoDropdownRef.current.contains(event.target as Node)
+      ) {
+        setApoderadoMenuOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -81,6 +106,13 @@ export default function DetectaAnemiaForm() {
   const filteredResponsables = RESPONSABLES_DEMO.filter((item) =>
     item.nombre.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
+
+  const filteredApoderados = APODERADOS_DEMO.filter((item) => {
+    const q = dniApoderadoQuery.trim().toLowerCase();
+    return (
+      item.dni.includes(q) || item.nombre.toLowerCase().includes(q)
+    );
+  });
 
   function handleSelectResponsable(item: ResponsableSisa) {
     setSelectedResponsable(item);
@@ -92,6 +124,18 @@ export default function DetectaAnemiaForm() {
     setSelectedResponsable(null);
     setSearchQuery('');
     setMenuOpen(false);
+  }
+
+  function handleSelectApoderado(item: ApoderadoDemo) {
+    setSelectedApoderado(item);
+    setDniApoderadoQuery(item.dni);
+    setApoderadoMenuOpen(false);
+  }
+
+  function handleClearApoderado() {
+    setSelectedApoderado(null);
+    setDniApoderadoQuery('');
+    setApoderadoMenuOpen(false);
   }
 
   return (
@@ -299,6 +343,7 @@ export default function DetectaAnemiaForm() {
                       setAceptaParticipar('no');
                       setFechaNacimiento('');
                       setAutorizacionApoderado(null);
+                      handleClearApoderado();
                     }}
                     className="sr-only"
                   />
@@ -354,6 +399,7 @@ export default function DetectaAnemiaForm() {
                           const nextAge = calculateAge(nextDate);
                           if (nextAge !== null && nextAge >= 18) {
                             setAutorizacionApoderado(null);
+                            handleClearApoderado();
                           }
                         }}
                         className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
@@ -430,7 +476,10 @@ export default function DetectaAnemiaForm() {
                           name="autorizacion_apoderado"
                           value="no"
                           checked={autorizacionApoderado === 'no'}
-                          onChange={() => setAutorizacionApoderado('no')}
+                          onChange={() => {
+                            setAutorizacionApoderado('no');
+                            handleClearApoderado();
+                          }}
                           className="sr-only"
                         />
                         <span
@@ -457,6 +506,116 @@ export default function DetectaAnemiaForm() {
                       </label>
                     </div>
                   </fieldset>
+                )}
+
+                {showMinorAuthorization && autorizacionApoderado !== 'no' && (
+                  <div className="space-y-2 max-w-sm" ref={apoderadoDropdownRef}>
+                    <label
+                      htmlFor="dni-apoderado"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      DNI del apoderado
+                    </label>
+                    <div className="relative">
+                      <Search
+                        className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="dni-apoderado"
+                        name="dni_apoderado"
+                        type="text"
+                        inputMode="numeric"
+                        role="combobox"
+                        aria-expanded={apoderadoMenuOpen}
+                        aria-autocomplete="list"
+                        autoComplete="off"
+                        placeholder="Buscar DNI del apoderado..."
+                        value={dniApoderadoQuery}
+                        onFocus={() => setApoderadoMenuOpen(true)}
+                        onChange={(e) => {
+                          const nextValue = e.target.value;
+                          setDniApoderadoQuery(nextValue);
+                          setApoderadoMenuOpen(true);
+                          if (
+                            selectedApoderado &&
+                            nextValue !== selectedApoderado.dni
+                          ) {
+                            setSelectedApoderado(null);
+                          }
+                        }}
+                        className="w-full h-11 pl-10 pr-16 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                      />
+                      <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                        {dniApoderadoQuery && (
+                          <button
+                            type="button"
+                            onClick={handleClearApoderado}
+                            aria-label="Limpiar DNI del apoderado"
+                            className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setApoderadoMenuOpen((prev) => !prev)
+                          }
+                          aria-label="Desplegar lista de apoderados"
+                          className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                        >
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform ${
+                              apoderadoMenuOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {apoderadoMenuOpen && (
+                        <ul
+                          role="listbox"
+                          className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
+                        >
+                          {filteredApoderados.length > 0 ? (
+                            filteredApoderados.map((item) => {
+                              const isSelected =
+                                selectedApoderado?.id === item.id;
+                              return (
+                                <li
+                                  key={item.id}
+                                  role="option"
+                                  aria-selected={isSelected}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSelectApoderado(item)}
+                                    className={`w-full px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer flex flex-col ${
+                                      isSelected
+                                        ? 'bg-[#000077]/8 text-[#000077] font-semibold'
+                                        : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
+                                    }`}
+                                  >
+                                    <span className="font-medium text-[#000077]">
+                                      {item.dni}
+                                    </span>
+                                    <span className="text-xs text-[#4D4D51]/75">
+                                      {item.nombre}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            })
+                          ) : (
+                            <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
+                              No se encontraron coincidencias
+                            </li>
+                          )}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
             )}
