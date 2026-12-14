@@ -24,6 +24,9 @@ function Router() {
         <Route path="/inicio/administracion">
           {() => <Home initialSection="administracion" />}
         </Route>
+        <Route path="/inicio/padron">
+          {() => <Home initialSection="padron" />}
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

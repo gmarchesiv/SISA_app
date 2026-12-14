@@ -16,6 +16,9 @@ import {
 import AdministracionView, {
   type AdminSubSectionId,
 } from '@/components/sections/AdministracionView';
+import PadronView, {
+  type PadronSelection,
+} from '@/components/sections/PadronView';
 
 export type MenuSectionId =
   | 'administracion'
@@ -51,6 +54,8 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
   );
   const [activeAdminSubSection, setActiveAdminSubSection] =
     useState<AdminSubSectionId | null>(null);
+  const [padronSelection, setPadronSelection] =
+    useState<PadronSelection | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -60,6 +65,9 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     setActiveSection(id);
     if (id === 'administracion') {
       setActiveAdminSubSection(null);
+    }
+    if (id === 'padron') {
+      setPadronSelection(null);
     }
     setMobileMenuOpen(false);
   }
@@ -200,6 +208,11 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
               <AdministracionView
                 activeSubSection={activeAdminSubSection}
                 onSelectSubSection={setActiveAdminSubSection}
+              />
+            ) : activeSection === 'padron' ? (
+              <PadronView
+                selection={padronSelection}
+                onSelect={setPadronSelection}
               />
             ) : (
               currentItem && (
