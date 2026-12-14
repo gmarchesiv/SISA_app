@@ -16,6 +16,9 @@ import {
 import AdministracionView, {
   type AdminSubSectionId,
 } from '@/components/sections/AdministracionView';
+import DetectaView, {
+  type DetectaSubSectionId,
+} from '@/components/sections/DetectaView';
 import PadronView, {
   type PadronSelection,
 } from '@/components/sections/PadronView';
@@ -56,6 +59,8 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     useState<AdminSubSectionId | null>(null);
   const [padronSelection, setPadronSelection] =
     useState<PadronSelection | null>(null);
+  const [activeDetectaSubSection, setActiveDetectaSubSection] =
+    useState<DetectaSubSectionId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -68,6 +73,9 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     }
     if (id === 'padron') {
       setPadronSelection(null);
+    }
+    if (id === 'detecta') {
+      setActiveDetectaSubSection(null);
     }
     setMobileMenuOpen(false);
   }
@@ -213,6 +221,11 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
               <PadronView
                 selection={padronSelection}
                 onSelect={setPadronSelection}
+              />
+            ) : activeSection === 'detecta' ? (
+              <DetectaView
+                activeSubSection={activeDetectaSubSection}
+                onSelectSubSection={setActiveDetectaSubSection}
               />
             ) : (
               currentItem && (
