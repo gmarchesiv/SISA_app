@@ -18,6 +18,26 @@ export default function FichaAnemiaAdolescentes({
   const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState<
     'si' | 'no' | 'no_sabe' | null
   >(null);
+  const [seTomoHemoglobina, setSeTomoHemoglobina] = useState<
+    'si' | 'no' | null
+  >(null);
+  const [motivoNoToma, setMotivoNoToma] = useState<
+    'no_acepto' | 'no_posible' | 'otro' | null
+  >(null);
+  const [motivoNoTomaOtro, setMotivoNoTomaOtro] = useState('');
+  const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+
+  const q8Disabled = seTomoHemoglobina === 'si';
+  const q9Enabled = seTomoHemoglobina === 'si';
+
+  const parsedObservedHb =
+    q9Enabled && hemoglobinaObservada.trim() !== ''
+      ? Number(hemoglobinaObservada)
+      : Number.NaN;
+  const hemoglobinaAjustada =
+    q9Enabled && !Number.isNaN(parsedObservedHb)
+      ? Math.max(0, parsedObservedHb - 2.0).toFixed(1)
+      : '';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -220,6 +240,227 @@ export default function FichaAnemiaAdolescentes({
                   />
                 </div>
               ))}
+            </div>
+          </section>
+
+          {/* HEMOGLOBINA */}
+          <section aria-labelledby="hemoglobina-heading" className="space-y-6 pt-2">
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+              <span
+                className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+                aria-hidden="true"
+              />
+              <h3
+                id="hemoglobina-heading"
+                className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+              >
+                HEMOGLOBINA
+              </h3>
+            </div>
+
+            {/* Question 7 */}
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                7. ¿Se tomó la muestra de hemoglobina?
+              </legend>
+
+              <div className="flex flex-wrap items-center gap-6 pt-1">
+                {(
+                  [
+                    { value: 'si', label: 'Sí' },
+                    { value: 'no', label: 'No' },
+                  ] as const
+                ).map((option) => {
+                  const isChecked = seTomoHemoglobina === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className="inline-flex items-center gap-3 cursor-pointer select-none group"
+                    >
+                      <input
+                        type="radio"
+                        name="se_tomo_hemoglobina"
+                        value={option.value}
+                        checked={isChecked}
+                        onChange={() => {
+                          setSeTomoHemoglobina(option.value);
+                          if (option.value === 'si') {
+                            setMotivoNoToma(null);
+                            setMotivoNoTomaOtro('');
+                          } else {
+                            setHemoglobinaObservada('');
+                          }
+                        }}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                          isChecked
+                            ? 'border-[#000077] bg-[#000077]/5'
+                            : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
+                        }`}
+                      >
+                        {isChecked && (
+                          <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
+                        )}
+                      </span>
+                      <span
+                        className={`text-sm sm:text-base font-medium ${
+                          isChecked
+                            ? 'text-[#000077] font-semibold'
+                            : 'text-[#4D4D51]'
+                        }`}
+                      >
+                        {option.label}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            {/* Question 8 (disabled & shaded when Q7 is Sí) */}
+            <fieldset
+              disabled={q8Disabled}
+              className={`space-y-3 rounded-xl transition-all ${
+                q8Disabled
+                  ? 'bg-[#4D4D51]/10 border border-[#4D4D51]/15 p-4 opacity-55 select-none cursor-not-allowed'
+                  : ''
+              }`}
+            >
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                8. Motivo por el que no se tomó
+              </legend>
+
+              <div className="flex flex-col gap-3 pt-1">
+                {(
+                  [
+                    {
+                      value: 'no_acepto',
+                      label: 'La persona o el apoderado no aceptó',
+                    },
+                    { value: 'no_posible', label: 'No fue posible tomarla' },
+                    { value: 'otro', label: 'Otro' },
+                  ] as const
+                ).map((option) => {
+                  const isChecked = motivoNoToma === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`inline-flex items-center gap-3 select-none group ${
+                        q8Disabled ? 'cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="motivo_no_toma"
+                        value={option.value}
+                        disabled={q8Disabled}
+                        checked={isChecked}
+                        onChange={() => {
+                          setMotivoNoToma(option.value);
+                          if (option.value !== 'otro') {
+                            setMotivoNoTomaOtro('');
+                          }
+                        }}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          isChecked
+                            ? 'border-[#000077] bg-[#000077]/5'
+                            : q8Disabled
+                              ? 'border-[#4D4D51]/35 bg-[#4D4D51]/10'
+                              : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
+                        }`}
+                      >
+                        {isChecked && (
+                          <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
+                        )}
+                      </span>
+                      <span
+                        className={`text-sm sm:text-base font-medium ${
+                          isChecked
+                            ? 'text-[#000077] font-semibold'
+                            : 'text-[#4D4D51]'
+                        }`}
+                      >
+                        {option.label}
+                      </span>
+                    </label>
+                  );
+                })}
+
+                {!q8Disabled && motivoNoToma === 'otro' && (
+                  <div className="pl-9 max-w-md pt-1">
+                    <input
+                      type="text"
+                      name="motivo_no_toma_otro"
+                      value={motivoNoTomaOtro}
+                      onChange={(e) => setMotivoNoTomaOtro(e.target.value)}
+                      placeholder="Especifique el motivo..."
+                      className="w-full h-10 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                    />
+                  </div>
+                )}
+              </div>
+            </fieldset>
+
+            {/* Questions 9 & 10 (only enabled when Q7 is Sí) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div
+                className={`space-y-2 rounded-xl transition-all ${
+                  !q9Enabled
+                    ? 'bg-[#4D4D51]/10 border border-[#4D4D51]/15 p-4 opacity-55 select-none'
+                    : ''
+                }`}
+              >
+                <label
+                  htmlFor="hemoglobina-observada"
+                  className="block text-sm font-semibold text-[#000077]"
+                >
+                  9. Hemoglobina observada (g/dL), valor del equipo sin ajuste
+                </label>
+                <input
+                  id="hemoglobina-observada"
+                  name="hemoglobina_observada"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min="0"
+                  disabled={!q9Enabled}
+                  value={hemoglobinaObservada}
+                  onChange={(e) => setHemoglobinaObservada(e.target.value)}
+                  placeholder={q9Enabled ? 'Ej. 13.5' : 'Disponible si Q7 es Sí'}
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/50 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#4D4D51]/10 disabled:text-[#4D4D51]/55 disabled:cursor-not-allowed"
+                />
+              </div>
+
+              <div
+                className={`space-y-2 rounded-xl transition-all ${
+                  !q9Enabled
+                    ? 'bg-[#4D4D51]/10 border border-[#4D4D51]/15 p-4 opacity-55 select-none'
+                    : ''
+                }`}
+              >
+                <label
+                  htmlFor="hemoglobina-ajustada"
+                  className="block text-sm font-semibold text-[#000077]"
+                >
+                  10. Hemoglobina ajustada por altitud (g/dL)
+                </label>
+                <input
+                  id="hemoglobina-ajustada"
+                  name="hemoglobina_ajustada"
+                  type="text"
+                  readOnly
+                  value={hemoglobinaAjustada}
+                  placeholder="Se calcula automáticamente"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                />
+              </div>
             </div>
           </section>
         </div>
