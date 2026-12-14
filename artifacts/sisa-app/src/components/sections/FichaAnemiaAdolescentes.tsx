@@ -74,10 +74,7 @@ export default function FichaAnemiaAdolescentes({
           {/* Question 1 */}
           <fieldset className="space-y-3">
             <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-              1. ¿Toma suplemento de hierro?{' '}
-              <span className="text-[#FC7000]" aria-hidden="true">
-                *
-              </span>
+              1. ¿Toma suplemento de hierro?
             </legend>
 
             <div className="flex flex-wrap items-center gap-6 pt-1">
@@ -133,10 +130,7 @@ export default function FichaAnemiaAdolescentes({
           {/* Question 2 */}
           <fieldset className="space-y-3">
             <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-              2. ¿Le han dicho antes que tiene anemia?{' '}
-              <span className="text-[#FC7000]" aria-hidden="true">
-                *
-              </span>
+              2. ¿Le han dicho antes que tiene anemia?
             </legend>
 
             <div className="flex flex-wrap items-center gap-6 pt-1">
@@ -187,6 +181,47 @@ export default function FichaAnemiaAdolescentes({
               })}
             </div>
           </fieldset>
+
+          <section aria-labelledby="triaje-heading" className="space-y-5">
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+              <span
+                className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+                aria-hidden="true"
+              />
+              <h3
+                id="triaje-heading"
+                className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+              >
+                TRIAJE
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                { name: 'peso', label: '3. Peso (kg)' },
+                { name: 'talla', label: '4. Talla (cm)' },
+                { name: 'temperatura', label: '5. Temperatura (°C)' },
+                { name: 'perimetro_abdominal', label: '6. Perímetro abdominal (cm)' },
+              ].map((field) => (
+                <div key={field.name} className="space-y-2">
+                  <label
+                    htmlFor={`triaje-${field.name}`}
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    {field.label}
+                  </label>
+                  <input
+                    id={`triaje-${field.name}`}
+                    name={field.name}
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </form>
     </div>
