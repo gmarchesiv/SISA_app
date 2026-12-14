@@ -24,7 +24,8 @@ interface ResponsableSisa {
 interface ApoderadoDemo {
   id: string;
   dni: string;
-  nombre: string;
+  apellidos: string;
+  nombres: string;
 }
 
 // Placeholder list for previewing the DB lookup behavior until the backend is connected
@@ -53,10 +54,25 @@ const RESPONSABLES_DEMO: ResponsableSisa[] = [
 
 // Placeholder list for previewing the guardian DNI lookup until the backend is connected
 const APODERADOS_DEMO: ApoderadoDemo[] = [
-  { id: '1', dni: '42851934', nombre: 'Rosaura Chávez Medina' },
-  { id: '2', dni: '45120876', nombre: 'Miguel Ángel Condori Flores' },
-  { id: '3', dni: '40983412', nombre: 'Elena Patricia Vargas Luna' },
-  { id: '4', dni: '46719205', nombre: 'Luis Fernando Rojas Ccahuana' },
+  { id: '1', dni: '42851934', apellidos: 'Chávez Medina', nombres: 'Rosaura' },
+  {
+    id: '2',
+    dni: '45120876',
+    apellidos: 'Condori Flores',
+    nombres: 'Miguel Ángel',
+  },
+  {
+    id: '3',
+    dni: '40983412',
+    apellidos: 'Vargas Luna',
+    nombres: 'Elena Patricia',
+  },
+  {
+    id: '4',
+    dni: '46719205',
+    apellidos: 'Rojas Ccahuana',
+    nombres: 'Luis Fernando',
+  },
 ];
 
 export default function DetectaAnemiaForm() {
@@ -109,9 +125,8 @@ export default function DetectaAnemiaForm() {
 
   const filteredApoderados = APODERADOS_DEMO.filter((item) => {
     const q = dniApoderadoQuery.trim().toLowerCase();
-    return (
-      item.dni.includes(q) || item.nombre.toLowerCase().includes(q)
-    );
+    const fullName = `${item.apellidos} ${item.nombres}`.toLowerCase();
+    return item.dni.includes(q) || fullName.includes(q);
   });
 
   function handleSelectResponsable(item: ResponsableSisa) {
@@ -509,111 +524,155 @@ export default function DetectaAnemiaForm() {
                 )}
 
                 {showMinorAuthorization && autorizacionApoderado !== 'no' && (
-                  <div className="space-y-2 max-w-sm" ref={apoderadoDropdownRef}>
-                    <label
-                      htmlFor="dni-apoderado"
-                      className="block text-sm font-semibold text-[#000077]"
+                  <div className="space-y-5">
+                    <div
+                      className="space-y-2 max-w-sm"
+                      ref={apoderadoDropdownRef}
                     >
-                      DNI del apoderado
-                    </label>
-                    <div className="relative">
-                      <Search
-                        className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        aria-hidden="true"
-                      />
-                      <input
-                        id="dni-apoderado"
-                        name="dni_apoderado"
-                        type="text"
-                        inputMode="numeric"
-                        role="combobox"
-                        aria-expanded={apoderadoMenuOpen}
-                        aria-autocomplete="list"
-                        autoComplete="off"
-                        placeholder="Buscar DNI del apoderado..."
-                        value={dniApoderadoQuery}
-                        onFocus={() => setApoderadoMenuOpen(true)}
-                        onChange={(e) => {
-                          const nextValue = e.target.value;
-                          setDniApoderadoQuery(nextValue);
-                          setApoderadoMenuOpen(true);
-                          if (
-                            selectedApoderado &&
-                            nextValue !== selectedApoderado.dni
-                          ) {
-                            setSelectedApoderado(null);
-                          }
-                        }}
-                        className="w-full h-11 pl-10 pr-16 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
-                      />
-                      <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                        {dniApoderadoQuery && (
+                      <label
+                        htmlFor="dni-apoderado"
+                        className="block text-sm font-semibold text-[#000077]"
+                      >
+                        DNI del apoderado
+                      </label>
+                      <div className="relative">
+                        <Search
+                          className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="dni-apoderado"
+                          name="dni_apoderado"
+                          type="text"
+                          inputMode="numeric"
+                          role="combobox"
+                          aria-expanded={apoderadoMenuOpen}
+                          aria-autocomplete="list"
+                          autoComplete="off"
+                          placeholder="Buscar DNI del apoderado..."
+                          value={dniApoderadoQuery}
+                          onFocus={() => setApoderadoMenuOpen(true)}
+                          onChange={(e) => {
+                            const nextValue = e.target.value;
+                            setDniApoderadoQuery(nextValue);
+                            setApoderadoMenuOpen(true);
+                            const exactMatch =
+                              APODERADOS_DEMO.find(
+                                (item) => item.dni === nextValue.trim(),
+                              ) ?? null;
+                            setSelectedApoderado(exactMatch);
+                          }}
+                          className="w-full h-11 pl-10 pr-16 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                        />
+                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                          {dniApoderadoQuery && (
+                            <button
+                              type="button"
+                              onClick={handleClearApoderado}
+                              aria-label="Limpiar DNI del apoderado"
+                              className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={handleClearApoderado}
-                            aria-label="Limpiar DNI del apoderado"
+                            onClick={() =>
+                              setApoderadoMenuOpen((prev) => !prev)
+                            }
+                            aria-label="Desplegar lista de apoderados"
                             className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <ChevronDown
+                              className={`w-4 h-4 transition-transform ${
+                                apoderadoMenuOpen ? 'rotate-180' : ''
+                              }`}
+                            />
                           </button>
+                        </div>
+
+                        {apoderadoMenuOpen && (
+                          <ul
+                            role="listbox"
+                            className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
+                          >
+                            {filteredApoderados.length > 0 ? (
+                              filteredApoderados.map((item) => {
+                                const isSelected =
+                                  selectedApoderado?.id === item.id;
+                                return (
+                                  <li
+                                    key={item.id}
+                                    role="option"
+                                    aria-selected={isSelected}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleSelectApoderado(item)
+                                      }
+                                      className={`w-full px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer flex flex-col ${
+                                        isSelected
+                                          ? 'bg-[#000077]/8 text-[#000077] font-semibold'
+                                          : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
+                                      }`}
+                                    >
+                                      <span className="font-medium text-[#000077]">
+                                        {item.dni}
+                                      </span>
+                                      <span className="text-xs text-[#4D4D51]/75">
+                                        {item.apellidos}, {item.nombres}
+                                      </span>
+                                    </button>
+                                  </li>
+                                );
+                              })
+                            ) : (
+                              <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
+                                No se encontraron coincidencias
+                              </li>
+                            )}
+                          </ul>
                         )}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setApoderadoMenuOpen((prev) => !prev)
-                          }
-                          aria-label="Desplegar lista de apoderados"
-                          className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="apellidos-apoderado"
+                          className="block text-sm font-semibold text-[#000077]"
                         >
-                          <ChevronDown
-                            className={`w-4 h-4 transition-transform ${
-                              apoderadoMenuOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
+                          Apellidos del apoderado
+                        </label>
+                        <input
+                          id="apellidos-apoderado"
+                          name="apellidos_apoderado"
+                          type="text"
+                          readOnly
+                          value={selectedApoderado?.apellidos ?? ''}
+                          placeholder="Se completa automáticamente"
+                          className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                        />
                       </div>
 
-                      {apoderadoMenuOpen && (
-                        <ul
-                          role="listbox"
-                          className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="nombres-apoderado"
+                          className="block text-sm font-semibold text-[#000077]"
                         >
-                          {filteredApoderados.length > 0 ? (
-                            filteredApoderados.map((item) => {
-                              const isSelected =
-                                selectedApoderado?.id === item.id;
-                              return (
-                                <li
-                                  key={item.id}
-                                  role="option"
-                                  aria-selected={isSelected}
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSelectApoderado(item)}
-                                    className={`w-full px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer flex flex-col ${
-                                      isSelected
-                                        ? 'bg-[#000077]/8 text-[#000077] font-semibold'
-                                        : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
-                                    }`}
-                                  >
-                                    <span className="font-medium text-[#000077]">
-                                      {item.dni}
-                                    </span>
-                                    <span className="text-xs text-[#4D4D51]/75">
-                                      {item.nombre}
-                                    </span>
-                                  </button>
-                                </li>
-                              );
-                            })
-                          ) : (
-                            <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
-                              No se encontraron coincidencias
-                            </li>
-                          )}
-                        </ul>
-                      )}
+                          Nombres del apoderado
+                        </label>
+                        <input
+                          id="nombres-apoderado"
+                          name="nombres_apoderado"
+                          type="text"
+                          readOnly
+                          value={selectedApoderado?.nombres ?? ''}
+                          placeholder="Se completa automáticamente"
+                          className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
