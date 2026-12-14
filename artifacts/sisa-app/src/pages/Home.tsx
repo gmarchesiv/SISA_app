@@ -19,6 +19,9 @@ import AdministracionView, {
 import DetectaView, {
   type DetectaSubSectionId,
 } from '@/components/sections/DetectaView';
+import GestionaView, {
+  type GestionaSubSectionId,
+} from '@/components/sections/GestionaView';
 import PadronView, {
   type PadronSelection,
 } from '@/components/sections/PadronView';
@@ -61,6 +64,8 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     useState<PadronSelection | null>(null);
   const [activeDetectaSubSection, setActiveDetectaSubSection] =
     useState<DetectaSubSectionId | null>(null);
+  const [activeGestionaSubSection, setActiveGestionaSubSection] =
+    useState<GestionaSubSectionId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -76,6 +81,9 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     }
     if (id === 'detecta') {
       setActiveDetectaSubSection(null);
+    }
+    if (id === 'gestiona') {
+      setActiveGestionaSubSection(null);
     }
     setMobileMenuOpen(false);
   }
@@ -226,6 +234,11 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
               <DetectaView
                 activeSubSection={activeDetectaSubSection}
                 onSelectSubSection={setActiveDetectaSubSection}
+              />
+            ) : activeSection === 'gestiona' ? (
+              <GestionaView
+                activeSubSection={activeGestionaSubSection}
+                onSelectSubSection={setActiveGestionaSubSection}
               />
             ) : (
               currentItem && (
