@@ -122,31 +122,84 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
 ];
 
-// Placeholder UBIGEO hierarchy for previewing cascading dropdowns until linked to DB tables
-const UBIGEO_DEMO: Record<string, Record<string, string[]>> = {
+// Placeholder UBIGEO hierarchy with altitudes (msnm) until linked to DB UBIGEO tables
+const UBIGEO_DEMO: Record<string, Record<string, Record<string, number>>> = {
   Áncash: {
-    Huari: ['San Marcos', 'Chavín de Huántar', 'Huachis', 'Huari'],
-    Huaraz: ['Huaraz', 'Independencia', 'Jangas'],
+    Huari: {
+      'San Marcos': 2964,
+      'Chavín de Huántar': 3180,
+      Huachis: 3268,
+      Huari: 3149,
+    },
+    Huaraz: {
+      Huaraz: 3052,
+      Independencia: 3052,
+      Jangas: 2825,
+    },
   },
   Apurímac: {
-    Cotabambas: ['Challhuahuacho', 'Tambobamba', 'Coyllurqui', 'Haquira'],
-    Abancay: ['Abancay', 'Tamburco', 'Curahuasi'],
+    Cotabambas: {
+      Challhuahuacho: 3698,
+      Tambobamba: 3250,
+      Coyllurqui: 3165,
+      Haquira: 3671,
+    },
+    Abancay: {
+      Abancay: 2378,
+      Tamburco: 2581,
+      Curahuasi: 2688,
+    },
   },
   Cajamarca: {
-    Cajamarca: ['Cajamarca', 'Baños del Inca', 'La Encañada'],
-    Hualgayoc: ['Bambamarca', 'Hualgayoc', 'Chugur'],
+    Cajamarca: {
+      Cajamarca: 2750,
+      'Baños del Inca': 2667,
+      'La Encañada': 3098,
+    },
+    Hualgayoc: {
+      Bambamarca: 2532,
+      Hualgayoc: 3502,
+      Chugur: 2753,
+    },
   },
   Cusco: {
-    Espinar: ['Espinar', 'Coporaque', 'Pallpata', 'Suyckutambo'],
-    Chumbivilcas: ['Santo Tomás', 'Velille', 'Livitaca'],
+    Espinar: {
+      Espinar: 3927,
+      Coporaque: 3942,
+      Pallpata: 3980,
+      Suyckutambo: 4801,
+    },
+    Chumbivilcas: {
+      'Santo Tomás': 3660,
+      Velille: 3730,
+      Livitaca: 3741,
+    },
   },
   Moquegua: {
-    'Mariscal Nieto': ['Moquegua', 'Torata', 'Samegua', 'Carumas'],
-    Ilo: ['Ilo', 'El Algarrobal', 'Pacocha'],
+    'Mariscal Nieto': {
+      Moquegua: 1410,
+      Torata: 2207,
+      Samegua: 1558,
+      Carumas: 2985,
+    },
+    Ilo: {
+      Ilo: 15,
+      'El Algarrobal': 150,
+      Pacocha: 5,
+    },
   },
   Lima: {
-    Lima: ['Lima', 'Miraflores', 'San Isidro', 'Santiago de Surco'],
-    Huarochirí: ['Matucana', 'San Mateo', 'Chicla'],
+    Lima: {
+      Lima: 154,
+      Miraflores: 79,
+      'San Isidro': 109,
+      'Santiago de Surco': 72,
+    },
+    Huarochirí: {
+      Matucana: 2378,
+      'San Mateo': 3149,
+      Chicla: 3793,
+    },
   },
 };
 
@@ -181,8 +234,12 @@ export default function DetectaAnemiaForm() {
     : [];
   const distritos =
     departamento && provincia
-      ? UBIGEO_DEMO[departamento]?.[provincia] ?? []
+      ? Object.keys(UBIGEO_DEMO[departamento]?.[provincia] ?? {})
       : [];
+  const altitudMsnm =
+    departamento && provincia && distrito
+      ? UBIGEO_DEMO[departamento]?.[provincia]?.[distrito] ?? null
+      : null;
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
@@ -1066,6 +1123,25 @@ export default function DetectaAnemiaForm() {
                     </div>
                   </div>
                 </fieldset>
+
+                {/* Altitud de la ciudad o comunidad donde se toma la muestra (msnm) */}
+                <div className="space-y-2 max-w-md">
+                  <label
+                    htmlFor="altitud-muestra-msnm"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    Altitud de la ciudad o comunidad donde se toma la muestra (msnm)
+                  </label>
+                  <input
+                    id="altitud-muestra-msnm"
+                    name="altitud_msnm"
+                    type="text"
+                    readOnly
+                    value={altitudMsnm !== null ? `${altitudMsnm} msnm` : ''}
+                    placeholder="Se completa automáticamente según distrito"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-medium text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                </div>
               </div>
             )}
           </div>
