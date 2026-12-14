@@ -33,6 +33,7 @@ interface ParticipanteDemo {
   apoderadoId: string;
   apellidos: string;
   nombres: string;
+  sexo: 'Masculino' | 'Femenino';
 }
 
 // Placeholder list for previewing the DB lookup behavior until the backend is connected
@@ -89,36 +90,42 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
     apoderadoId: '1',
     apellidos: 'Chávez Quispe',
     nombres: 'Mateo Sebastián',
+    sexo: 'Masculino',
   },
   {
     id: 'p2',
     apoderadoId: '1',
     apellidos: 'Chávez Quispe',
     nombres: 'Valeria Sofía',
+    sexo: 'Femenino',
   },
   {
     id: 'p3',
     apoderadoId: '2',
     apellidos: 'Condori Mamani',
     nombres: 'Diego Alejandro',
+    sexo: 'Masculino',
   },
   {
     id: 'p4',
     apoderadoId: '3',
     apellidos: 'Vargas Salazar',
     nombres: 'Camila Andrea',
+    sexo: 'Femenino',
   },
   {
     id: 'p5',
     apoderadoId: '3',
     apellidos: 'Vargas Salazar',
     nombres: 'Lucas Gabriel',
+    sexo: 'Masculino',
   },
   {
     id: 'p6',
     apoderadoId: '4',
     apellidos: 'Rojas Huamán',
     nombres: 'Thiago Nicolás',
+    sexo: 'Masculino',
   },
 ];
 
@@ -1039,6 +1046,25 @@ export default function DetectaAnemiaForm() {
                       </ul>
                     )}
                   </div>
+                </div>
+
+                {/* Sexo del participante (preloaded from participant table) */}
+                <div className="space-y-2 max-w-sm">
+                  <label
+                    htmlFor="sexo-participante"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    Sexo del participante
+                  </label>
+                  <input
+                    id="sexo-participante"
+                    name="sexo_participante"
+                    type="text"
+                    readOnly
+                    value={selectedParticipante?.sexo ?? ''}
+                    placeholder="Se completa automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-medium text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
                 </div>
 
                 {/* Distrito donde se toma la muestra: Departamento, Provincia, Distrito */}
