@@ -93,16 +93,16 @@ export default function AcompanaView({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSubSection(item.id)}
-                className="group relative flex flex-col items-center justify-center gap-4 px-6 py-9 rounded-2xl bg-white border border-[#000077]/14 shadow-[0_6px_24px_-12px_rgba(0,0,119,0.14)] hover:border-[#1367FF] hover:shadow-[0_12px_32px_-12px_rgba(19,103,255,0.24)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer text-center overflow-hidden"
+                className="group relative flex flex-col items-center justify-center gap-4 px-6 py-9 rounded-2xl bg-white border border-[#06CCCC]/45 shadow-[0_6px_24px_-12px_rgba(6,204,204,0.28)] hover:border-[#000077] hover:shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer text-center overflow-hidden"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 left-0 right-0 h-1 bg-[#000077] group-hover:bg-[#FC7000] transition-colors"
+                  className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#06CCCC] via-[#06CCCC] to-[#000077] group-hover:from-[#000077] group-hover:via-[#06CCCC] group-hover:to-[#FC7000] transition-all"
                 />
-                <div className="w-12 h-12 rounded-xl bg-[#000077]/6 group-hover:bg-[#000077] flex items-center justify-center transition-colors">
-                  <Icon className="w-6 h-6 text-[#000077] group-hover:text-white transition-colors" />
+                <div className="w-12 h-12 rounded-xl bg-[#06CCCC]/18 border border-[#06CCCC]/35 group-hover:bg-[#000077] group-hover:border-[#000077] flex items-center justify-center transition-colors">
+                  <Icon className="w-6 h-6 text-[#000077] group-hover:text-[#06CCCC] transition-colors" />
                 </div>
-                <span className="font-[Montserrat] text-sm sm:text-base font-semibold text-[#000077] group-hover:text-[#1367FF] transition-colors leading-snug">
+                <span className="font-[Montserrat] text-sm sm:text-base font-semibold text-[#000077] group-hover:text-[#008C99] transition-colors leading-snug">
                   {item.label}
                 </span>
               </button>
