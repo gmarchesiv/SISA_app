@@ -30,6 +30,14 @@ function Router() {
         <Route path="/inicio/detecta">
           {() => <Home initialSection="detecta" />}
         </Route>
+        <Route path="/inicio/detecta/anemia">
+          {() => (
+            <Home
+              initialSection="detecta"
+              initialDetectaSubSection="anemia"
+            />
+          )}
+        </Route>
         <Route path="/inicio/gestiona">
           {() => <Home initialSection="gestiona" />}
         </Route>

@@ -59,7 +59,13 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'reporta', label: 'Reporta', icon: BarChart3 },
 ];
 
-export default function Home({ initialSection }: { initialSection?: MenuSectionId }) {
+export default function Home({
+  initialSection,
+  initialDetectaSubSection,
+}: {
+  initialSection?: MenuSectionId;
+  initialDetectaSubSection?: DetectaSubSectionId;
+}) {
   const [, setLocation] = useLocation();
   const [activeSection, setActiveSection] = useState<MenuSectionId | null>(
     initialSection ?? null,
@@ -69,7 +75,7 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
   const [padronSelection, setPadronSelection] =
     useState<PadronSelection | null>(null);
   const [activeDetectaSubSection, setActiveDetectaSubSection] =
-    useState<DetectaSubSectionId | null>(null);
+    useState<DetectaSubSectionId | null>(initialDetectaSubSection ?? null);
   const [activeGestionaSubSection, setActiveGestionaSubSection] =
     useState<GestionaSubSectionId | null>(null);
   const [activeAcompanaSubSection, setActiveAcompanaSubSection] =

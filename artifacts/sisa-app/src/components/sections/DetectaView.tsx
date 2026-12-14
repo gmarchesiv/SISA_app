@@ -7,6 +7,7 @@ import {
   Stethoscope,
   Thermometer,
 } from 'lucide-react';
+import DetectaAnemiaForm from '@/components/sections/DetectaAnemiaForm';
 
 export type DetectaSubSectionId =
   | 'anemia'
@@ -66,7 +67,9 @@ export default function DetectaView({
             <span>Volver a Detecta</span>
           </button>
         </div>
-        <div className="flex-1" />
+        <div className="flex-1">
+          {currentSubItem.id === 'anemia' && <DetectaAnemiaForm />}
+        </div>
       </section>
     );
   }
