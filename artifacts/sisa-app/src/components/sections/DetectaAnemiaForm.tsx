@@ -227,6 +227,9 @@ export default function DetectaAnemiaForm() {
   const [departamento, setDepartamento] = useState('');
   const [provincia, setProvincia] = useState('');
   const [distrito, setDistrito] = useState('');
+  const [departamentoResidencia, setDepartamentoResidencia] = useState('');
+  const [provinciaResidencia, setProvinciaResidencia] = useState('');
+  const [distritoResidencia, setDistritoResidencia] = useState('');
 
   const departamentos = Object.keys(UBIGEO_DEMO);
   const provincias = departamento
@@ -239,6 +242,22 @@ export default function DetectaAnemiaForm() {
   const altitudMsnm =
     departamento && provincia && distrito
       ? UBIGEO_DEMO[departamento]?.[provincia]?.[distrito] ?? null
+      : null;
+
+  const provinciasResidencia = departamentoResidencia
+    ? Object.keys(UBIGEO_DEMO[departamentoResidencia] ?? {})
+    : [];
+  const distritosResidencia =
+    departamentoResidencia && provinciaResidencia
+      ? Object.keys(
+          UBIGEO_DEMO[departamentoResidencia]?.[provinciaResidencia] ?? {},
+        )
+      : [];
+  const altitudResidenciaMsnm =
+    departamentoResidencia && provinciaResidencia && distritoResidencia
+      ? UBIGEO_DEMO[departamentoResidencia]?.[provinciaResidencia]?.[
+          distritoResidencia
+        ] ?? null
       : null;
 
   const todayIso = new Date().toISOString().split('T')[0];
@@ -548,6 +567,9 @@ export default function DetectaAnemiaForm() {
                       setDepartamento('');
                       setProvincia('');
                       setDistrito('');
+                      setDepartamentoResidencia('');
+                      setProvinciaResidencia('');
+                      setDistritoResidencia('');
                     }}
                     className="sr-only"
                   />
@@ -1138,6 +1160,136 @@ export default function DetectaAnemiaForm() {
                     type="text"
                     readOnly
                     value={altitudMsnm !== null ? `${altitudMsnm} msnm` : ''}
+                    placeholder="Se completa automáticamente según distrito"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-medium text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                </div>
+
+                {/* Nombre del distrito donde vivió los últimos 4 meses */}
+                <fieldset className="space-y-3 pt-1">
+                  <legend className="text-sm font-semibold text-[#000077]">
+                    Nombre del distrito donde vivió los últimos 4 meses
+                  </legend>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="residencia-departamento"
+                        className="block text-xs font-semibold text-[#4D4D51]"
+                      >
+                        Departamento
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="residencia-departamento"
+                          name="departamento_residencia"
+                          value={departamentoResidencia}
+                          onChange={(e) => {
+                            setDepartamentoResidencia(e.target.value);
+                            setProvinciaResidencia('');
+                            setDistritoResidencia('');
+                          }}
+                          className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 cursor-pointer"
+                        >
+                          <option value="">Seleccionar...</option>
+                          {departamentos.map((dep) => (
+                            <option key={dep} value={dep}>
+                              {dep}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="w-4 h-4 text-[#4D4D51]/70 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="residencia-provincia"
+                        className="block text-xs font-semibold text-[#4D4D51]"
+                      >
+                        Provincia
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="residencia-provincia"
+                          name="provincia_residencia"
+                          value={provinciaResidencia}
+                          disabled={!departamentoResidencia}
+                          onChange={(e) => {
+                            setProvinciaResidencia(e.target.value);
+                            setDistritoResidencia('');
+                          }}
+                          className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <option value="">Seleccionar...</option>
+                          {provinciasResidencia.map((prov) => (
+                            <option key={prov} value={prov}>
+                              {prov}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="w-4 h-4 text-[#4D4D51]/70 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="residencia-distrito"
+                        className="block text-xs font-semibold text-[#4D4D51]"
+                      >
+                        Distrito
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="residencia-distrito"
+                          name="distrito_residencia"
+                          value={distritoResidencia}
+                          disabled={!provinciaResidencia}
+                          onChange={(e) =>
+                            setDistritoResidencia(e.target.value)
+                          }
+                          className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <option value="">Seleccionar...</option>
+                          {distritosResidencia.map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="w-4 h-4 text-[#4D4D51]/70 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                {/* Altitud de la ciudad o comunidad donde vivió los últimos 4 meses (msnm) */}
+                <div className="space-y-2 max-w-md">
+                  <label
+                    htmlFor="altitud-residencia-msnm"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    Altitud de la ciudad o comunidad donde vivió los últimos 4 meses (msnm)
+                  </label>
+                  <input
+                    id="altitud-residencia-msnm"
+                    name="altitud_residencia_msnm"
+                    type="text"
+                    readOnly
+                    value={
+                      altitudResidenciaMsnm !== null
+                        ? `${altitudResidenciaMsnm} msnm`
+                        : ''
+                    }
                     placeholder="Se completa automáticamente según distrito"
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-medium text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
