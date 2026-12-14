@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "SISA_app"
+description = "Progressive Web App in Spanish for remote mining site medical testing (anemia, diabetes, dengue, and occupational health panels), supporting field nurses/technicians, reviewing doctors, and site coordinators with offline-first capture and a backend-ready API adapter."
+version = "1.0.0"
+id = "artifacts/sisa-app"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25122
+
+[services.development]
+run = "pnpm --filter @workspace/sisa-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sisa-app", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/sisa-app/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25122"
+BASE_PATH = "/"
