@@ -13,6 +13,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import AcompanaView, {
+  type AcompanaSubSectionId,
+} from '@/components/sections/AcompanaView';
 import AdministracionView, {
   type AdminSubSectionId,
 } from '@/components/sections/AdministracionView';
@@ -66,6 +69,8 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     useState<DetectaSubSectionId | null>(null);
   const [activeGestionaSubSection, setActiveGestionaSubSection] =
     useState<GestionaSubSectionId | null>(null);
+  const [activeAcompanaSubSection, setActiveAcompanaSubSection] =
+    useState<AcompanaSubSectionId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -84,6 +89,9 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
     }
     if (id === 'gestiona') {
       setActiveGestionaSubSection(null);
+    }
+    if (id === 'acompana') {
+      setActiveAcompanaSubSection(null);
     }
     setMobileMenuOpen(false);
   }
@@ -239,6 +247,11 @@ export default function Home({ initialSection }: { initialSection?: MenuSectionI
               <GestionaView
                 activeSubSection={activeGestionaSubSection}
                 onSelectSubSection={setActiveGestionaSubSection}
+              />
+            ) : activeSection === 'acompana' ? (
+              <AcompanaView
+                activeSubSection={activeAcompanaSubSection}
+                onSelectSubSection={setActiveAcompanaSubSection}
               />
             ) : (
               currentItem && (
