@@ -122,6 +122,34 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
 ];
 
+// Placeholder UBIGEO hierarchy for previewing cascading dropdowns until linked to DB tables
+const UBIGEO_DEMO: Record<string, Record<string, string[]>> = {
+  Áncash: {
+    Huari: ['San Marcos', 'Chavín de Huántar', 'Huachis', 'Huari'],
+    Huaraz: ['Huaraz', 'Independencia', 'Jangas'],
+  },
+  Apurímac: {
+    Cotabambas: ['Challhuahuacho', 'Tambobamba', 'Coyllurqui', 'Haquira'],
+    Abancay: ['Abancay', 'Tamburco', 'Curahuasi'],
+  },
+  Cajamarca: {
+    Cajamarca: ['Cajamarca', 'Baños del Inca', 'La Encañada'],
+    Hualgayoc: ['Bambamarca', 'Hualgayoc', 'Chugur'],
+  },
+  Cusco: {
+    Espinar: ['Espinar', 'Coporaque', 'Pallpata', 'Suyckutambo'],
+    Chumbivilcas: ['Santo Tomás', 'Velille', 'Livitaca'],
+  },
+  Moquegua: {
+    'Mariscal Nieto': ['Moquegua', 'Torata', 'Samegua', 'Carumas'],
+    Ilo: ['Ilo', 'El Algarrobal', 'Pacocha'],
+  },
+  Lima: {
+    Lima: ['Lima', 'Miraflores', 'San Isidro', 'Santiago de Surco'],
+    Huarochirí: ['Matucana', 'San Mateo', 'Chicla'],
+  },
+};
+
 export default function DetectaAnemiaForm() {
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -143,6 +171,18 @@ export default function DetectaAnemiaForm() {
   const [participanteMenuOpen, setParticipanteMenuOpen] = useState<
     'apellidos' | 'nombres' | null
   >(null);
+  const [departamento, setDepartamento] = useState('');
+  const [provincia, setProvincia] = useState('');
+  const [distrito, setDistrito] = useState('');
+
+  const departamentos = Object.keys(UBIGEO_DEMO);
+  const provincias = departamento
+    ? Object.keys(UBIGEO_DEMO[departamento] ?? {})
+    : [];
+  const distritos =
+    departamento && provincia
+      ? UBIGEO_DEMO[departamento]?.[provincia] ?? []
+      : [];
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
@@ -448,6 +488,9 @@ export default function DetectaAnemiaForm() {
                       setFechaNacimiento('');
                       setAutorizacionApoderado(null);
                       handleClearApoderado();
+                      setDepartamento('');
+                      setProvincia('');
+                      setDistrito('');
                     }}
                     className="sr-only"
                   />
@@ -918,6 +961,111 @@ export default function DetectaAnemiaForm() {
                     )}
                   </div>
                 </div>
+
+                {/* Distrito donde se toma la muestra: Departamento, Provincia, Distrito */}
+                <fieldset className="space-y-3 pt-1">
+                  <legend className="text-sm font-semibold text-[#000077]">
+                    Distrito donde se toma la muestra
+                  </legend>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="muestra-departamento"
+                        className="block text-xs font-semibold text-[#4D4D51]"
+                      >
+                        Departamento
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="muestra-departamento"
+                          name="departamento"
+                          value={departamento}
+                          onChange={(e) => {
+                            setDepartamento(e.target.value);
+                            setProvincia('');
+                            setDistrito('');
+                          }}
+                          className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 cursor-pointer"
+                        >
+                          <option value="">Seleccionar...</option>
+                          {departamentos.map((dep) => (
+                            <option key={dep} value={dep}>
+                              {dep}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="w-4 h-4 text-[#4D4D51]/70 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="muestra-provincia"
+                        className="block text-xs font-semibold text-[#4D4D51]"
+                      >
+                        Provincia
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="muestra-provincia"
+                          name="provincia"
+                          value={provincia}
+                          disabled={!departamento}
+                          onChange={(e) => {
+                            setProvincia(e.target.value);
+                            setDistrito('');
+                          }}
+                          className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <option value="">Seleccionar...</option>
+                          {provincias.map((prov) => (
+                            <option key={prov} value={prov}>
+                              {prov}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="w-4 h-4 text-[#4D4D51]/70 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="muestra-distrito"
+                        className="block text-xs font-semibold text-[#4D4D51]"
+                      >
+                        Distrito
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="muestra-distrito"
+                          name="distrito"
+                          value={distrito}
+                          disabled={!provincia}
+                          onChange={(e) => setDistrito(e.target.value)}
+                          className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <option value="">Seleccionar...</option>
+                          {distritos.map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="w-4 h-4 text-[#4D4D51]/70 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
               </div>
             )}
           </div>
