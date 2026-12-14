@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
+import { useLocation } from 'wouter';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 
 export default function Login() {
+  const [, setLocation] = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submittedUser, setSubmittedUser] = useState<string | null>(null);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
 
@@ -15,13 +16,13 @@ export default function Login() {
     const trimmedUser = username.trim();
 
     if (!trimmedUser || !password) {
-      setSubmittedUser(null);
       setError('Por favor, ingrese su usuario y contraseña.');
       return;
     }
 
     setError(null);
-    setSubmittedUser(trimmedUser);
+    sessionStorage.setItem('sisa_user', trimmedUser);
+    setLocation('/inicio');
   }
 
   return (
@@ -90,7 +91,6 @@ export default function Login() {
                   onChange={(e) => {
                     setUsername(e.target.value);
                     if (error) setError(null);
-                    if (submittedUser) setSubmittedUser(null);
                   }}
                   className="w-full h-12 pl-10 pr-4 rounded-lg border border-[#4D4D51]/25 bg-white text-[#000077] text-base font-normal transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
                 />
@@ -118,7 +118,6 @@ export default function Login() {
                   onChange={(e) => {
                     setPassword(e.target.value);
                     if (error) setError(null);
-                    if (submittedUser) setSubmittedUser(null);
                   }}
                   className="w-full h-12 pl-10 pr-11 rounded-lg border border-[#4D4D51]/25 bg-white text-[#000077] text-base font-normal transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
                 />
@@ -143,15 +142,6 @@ export default function Login() {
                 className="text-sm text-[#FC7000] bg-[#FC7000]/8 border border-[#FC7000]/25 rounded-lg px-3.5 py-2.5 font-medium"
               >
                 {error}
-              </p>
-            )}
-
-            {submittedUser && (
-              <p
-                role="status"
-                className="text-sm text-[#000077] bg-[#06CCCC]/12 border border-[#06CCCC]/40 rounded-lg px-3.5 py-2.5 font-medium"
-              >
-                Credenciales ingresadas para {submittedUser}. Listo para conectar con la siguiente pantalla.
               </p>
             )}
 
