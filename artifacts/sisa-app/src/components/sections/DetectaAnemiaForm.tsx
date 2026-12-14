@@ -28,6 +28,13 @@ interface ApoderadoDemo {
   nombres: string;
 }
 
+interface ParticipanteDemo {
+  id: string;
+  apoderadoId: string;
+  apellidos: string;
+  nombres: string;
+}
+
 // Placeholder list for previewing the DB lookup behavior until the backend is connected
 const RESPONSABLES_DEMO: ResponsableSisa[] = [
   {
@@ -75,6 +82,46 @@ const APODERADOS_DEMO: ApoderadoDemo[] = [
   },
 ];
 
+// Placeholder participants linked to each apoderado until the backend is connected
+const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
+  {
+    id: 'p1',
+    apoderadoId: '1',
+    apellidos: 'Chávez Quispe',
+    nombres: 'Mateo Sebastián',
+  },
+  {
+    id: 'p2',
+    apoderadoId: '1',
+    apellidos: 'Chávez Quispe',
+    nombres: 'Valeria Sofía',
+  },
+  {
+    id: 'p3',
+    apoderadoId: '2',
+    apellidos: 'Condori Mamani',
+    nombres: 'Diego Alejandro',
+  },
+  {
+    id: 'p4',
+    apoderadoId: '3',
+    apellidos: 'Vargas Salazar',
+    nombres: 'Camila Andrea',
+  },
+  {
+    id: 'p5',
+    apoderadoId: '3',
+    apellidos: 'Vargas Salazar',
+    nombres: 'Lucas Gabriel',
+  },
+  {
+    id: 'p6',
+    apoderadoId: '4',
+    apellidos: 'Rojas Huamán',
+    nombres: 'Thiago Nicolás',
+  },
+];
+
 export default function DetectaAnemiaForm() {
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,6 +138,11 @@ export default function DetectaAnemiaForm() {
   const [apoderadoMenuOpen, setApoderadoMenuOpen] = useState(false);
   const [selectedApoderado, setSelectedApoderado] =
     useState<ApoderadoDemo | null>(null);
+  const [selectedParticipante, setSelectedParticipante] =
+    useState<ParticipanteDemo | null>(null);
+  const [participanteMenuOpen, setParticipanteMenuOpen] = useState<
+    'apellidos' | 'nombres' | null
+  >(null);
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
@@ -99,6 +151,7 @@ export default function DetectaAnemiaForm() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
+  const participanteDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -114,6 +167,12 @@ export default function DetectaAnemiaForm() {
       ) {
         setApoderadoMenuOpen(false);
       }
+      if (
+        participanteDropdownRef.current &&
+        !participanteDropdownRef.current.contains(event.target as Node)
+      ) {
+        setParticipanteMenuOpen(null);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -128,6 +187,29 @@ export default function DetectaAnemiaForm() {
     const fullName = `${item.apellidos} ${item.nombres}`.toLowerCase();
     return item.dni.includes(q) || fullName.includes(q);
   });
+
+  const availableParticipantes = selectedApoderado
+    ? PARTICIPANTES_DEMO.filter(
+        (item) => item.apoderadoId === selectedApoderado.id,
+      )
+    : PARTICIPANTES_DEMO;
+
+  function syncParticipanteForApoderado(apoderado: ApoderadoDemo | null) {
+    if (!apoderado) {
+      setSelectedParticipante(null);
+      setParticipanteMenuOpen(null);
+      return;
+    }
+    const linked = PARTICIPANTES_DEMO.filter(
+      (item) => item.apoderadoId === apoderado.id,
+    );
+    if (linked.length === 1) {
+      setSelectedParticipante(linked[0]);
+    } else {
+      setSelectedParticipante(null);
+    }
+    setParticipanteMenuOpen(null);
+  }
 
   function handleSelectResponsable(item: ResponsableSisa) {
     setSelectedResponsable(item);
@@ -145,12 +227,19 @@ export default function DetectaAnemiaForm() {
     setSelectedApoderado(item);
     setDniApoderadoQuery(item.dni);
     setApoderadoMenuOpen(false);
+    syncParticipanteForApoderado(item);
   }
 
   function handleClearApoderado() {
     setSelectedApoderado(null);
     setDniApoderadoQuery('');
     setApoderadoMenuOpen(false);
+    syncParticipanteForApoderado(null);
+  }
+
+  function handleSelectParticipante(item: ParticipanteDemo) {
+    setSelectedParticipante(item);
+    setParticipanteMenuOpen(null);
   }
 
   return (
@@ -561,6 +650,7 @@ export default function DetectaAnemiaForm() {
                                 (item) => item.dni === nextValue.trim(),
                               ) ?? null;
                             setSelectedApoderado(exactMatch);
+                            syncParticipanteForApoderado(exactMatch);
                           }}
                           className="w-full h-11 pl-10 pr-16 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
                         />
@@ -676,6 +766,158 @@ export default function DetectaAnemiaForm() {
                     </div>
                   </div>
                 )}
+
+                {/* Apellidos y Nombres del participante (selectable, linked to apoderado) */}
+                <div
+                  className="grid grid-cols-1 md:grid-cols-2 gap-5"
+                  ref={participanteDropdownRef}
+                >
+                  <div className="space-y-2 relative">
+                    <label
+                      htmlFor="apellidos-participante"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      Apellidos del participante
+                    </label>
+                    <button
+                      id="apellidos-participante"
+                      type="button"
+                      aria-expanded={participanteMenuOpen === 'apellidos'}
+                      onClick={() =>
+                        setParticipanteMenuOpen((prev) =>
+                          prev === 'apellidos' ? null : 'apellidos',
+                        )
+                      }
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-left flex items-center justify-between gap-2 transition-colors hover:border-[#1367FF] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 cursor-pointer"
+                    >
+                      <span
+                        className={
+                          selectedParticipante
+                            ? 'text-[#000077] truncate'
+                            : 'text-[#4D4D51]/55 truncate'
+                        }
+                      >
+                        {selectedParticipante?.apellidos ??
+                          'Seleccionar participante...'}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#4D4D51]/70 shrink-0 transition-transform ${
+                          participanteMenuOpen === 'apellidos'
+                            ? 'rotate-180'
+                            : ''
+                        }`}
+                      />
+                    </button>
+
+                    {participanteMenuOpen === 'apellidos' && (
+                      <ul
+                        role="listbox"
+                        className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
+                      >
+                        {availableParticipantes.map((item) => {
+                          const isSelected =
+                            selectedParticipante?.id === item.id;
+                          return (
+                            <li
+                              key={item.id}
+                              role="option"
+                              aria-selected={isSelected}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleSelectParticipante(item)}
+                                className={`w-full px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer flex flex-col ${
+                                  isSelected
+                                    ? 'bg-[#000077]/8 text-[#000077] font-semibold'
+                                    : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
+                                }`}
+                              >
+                                <span className="font-medium text-[#000077]">
+                                  {item.apellidos}
+                                </span>
+                                <span className="text-xs text-[#4D4D51]/75">
+                                  {item.nombres}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 relative">
+                    <label
+                      htmlFor="nombres-participante"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      Nombres del participante
+                    </label>
+                    <button
+                      id="nombres-participante"
+                      type="button"
+                      aria-expanded={participanteMenuOpen === 'nombres'}
+                      onClick={() =>
+                        setParticipanteMenuOpen((prev) =>
+                          prev === 'nombres' ? null : 'nombres',
+                        )
+                      }
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-left flex items-center justify-between gap-2 transition-colors hover:border-[#1367FF] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 cursor-pointer"
+                    >
+                      <span
+                        className={
+                          selectedParticipante
+                            ? 'text-[#000077] truncate'
+                            : 'text-[#4D4D51]/55 truncate'
+                        }
+                      >
+                        {selectedParticipante?.nombres ??
+                          'Seleccionar participante...'}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#4D4D51]/70 shrink-0 transition-transform ${
+                          participanteMenuOpen === 'nombres' ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {participanteMenuOpen === 'nombres' && (
+                      <ul
+                        role="listbox"
+                        className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
+                      >
+                        {availableParticipantes.map((item) => {
+                          const isSelected =
+                            selectedParticipante?.id === item.id;
+                          return (
+                            <li
+                              key={item.id}
+                              role="option"
+                              aria-selected={isSelected}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleSelectParticipante(item)}
+                                className={`w-full px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer flex flex-col ${
+                                  isSelected
+                                    ? 'bg-[#000077]/8 text-[#000077] font-semibold'
+                                    : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
+                                }`}
+                              >
+                                <span className="font-medium text-[#000077]">
+                                  {item.nombres}
+                                </span>
+                                <span className="text-xs text-[#4D4D51]/75">
+                                  {item.apellidos}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
