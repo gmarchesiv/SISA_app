@@ -34,10 +34,23 @@ export default function FichaAnemiaAdolescentes({
     q9Enabled && hemoglobinaObservada.trim() !== ''
       ? Number(hemoglobinaObservada)
       : Number.NaN;
-  const hemoglobinaAjustada =
+  const adjustedHbValue =
     q9Enabled && !Number.isNaN(parsedObservedHb)
-      ? Math.max(0, parsedObservedHb - 2.0).toFixed(1)
-      : '';
+      ? Math.max(0, parsedObservedHb - 2.0)
+      : null;
+  const hemoglobinaAjustada =
+    adjustedHbValue !== null ? adjustedHbValue.toFixed(1) : '';
+  const clasificacionAnemia:
+    | 'sin_anemia'
+    | 'anemia_leve'
+    | 'anemia_moderada'
+    | 'anemia_severa'
+    | null =
+    adjustedHbValue === null
+      ? null
+      : adjustedHbValue > 12
+        ? 'sin_anemia'
+        : 'anemia_moderada';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -462,6 +475,71 @@ export default function FichaAnemiaAdolescentes({
                 />
               </div>
             </div>
+
+            {/* Question 11 (automatic based on Q10) */}
+            <fieldset
+              disabled={!q9Enabled}
+              className={`space-y-3 rounded-xl transition-all ${
+                !q9Enabled
+                  ? 'bg-[#4D4D51]/10 border border-[#4D4D51]/15 p-4 opacity-55 select-none cursor-not-allowed'
+                  : 'bg-[#000077]/[0.02] border border-[#000077]/10 p-4'
+              }`}
+            >
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                11. Clasificación de la anemia según la hemoglobina ajustada y la edad y el sexo
+              </legend>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+                {(
+                  [
+                    { value: 'sin_anemia', label: 'Sin Anemia' },
+                    { value: 'anemia_leve', label: 'Anemia leve' },
+                    { value: 'anemia_moderada', label: 'Anemia moderada' },
+                    { value: 'anemia_severa', label: 'Anemia severa' },
+                  ] as const
+                ).map((option) => {
+                  const isChecked = clasificacionAnemia === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className="inline-flex items-center gap-3 select-none cursor-default"
+                    >
+                      <input
+                        type="radio"
+                        name="clasificacion_anemia"
+                        value={option.value}
+                        checked={isChecked}
+                        readOnly
+                        disabled={!q9Enabled}
+                        tabIndex={-1}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          isChecked
+                            ? 'border-[#000077] bg-[#000077]/5'
+                            : 'border-[#4D4D51]/35 bg-[#4D4D51]/5'
+                        }`}
+                      >
+                        {isChecked && (
+                          <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
+                        )}
+                      </span>
+                      <span
+                        className={`text-sm sm:text-base font-medium ${
+                          isChecked
+                            ? 'text-[#000077] font-semibold'
+                            : 'text-[#4D4D51]/75'
+                        }`}
+                      >
+                        {option.label}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
           </section>
         </div>
       </form>
