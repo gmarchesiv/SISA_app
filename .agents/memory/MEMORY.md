@@ -1,0 +1,1 @@
+- [SISA Salud project rules and branding](sisa-project-rules.md) — build strictly screen-by-screen from user prompts in Spanish using Sistemas Analíticos Brand Book colors and logo.
