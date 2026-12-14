@@ -237,6 +237,9 @@ export default function DetectaAnemiaForm() {
   const [departamentoResidencia, setDepartamentoResidencia] = useState('');
   const [provinciaResidencia, setProvinciaResidencia] = useState('');
   const [distritoResidencia, setDistritoResidencia] = useState('');
+  const [estaGestando, setEstaGestando] = useState<
+    'si' | 'no' | 'no_sabe' | null
+  >(null);
 
   const departamentos = Object.keys(UBIGEO_DEMO);
   const provincias = departamento
@@ -577,6 +580,7 @@ export default function DetectaAnemiaForm() {
                       setDepartamentoResidencia('');
                       setProvinciaResidencia('');
                       setDistritoResidencia('');
+                      setEstaGestando(null);
                     }}
                     className="sr-only"
                   />
@@ -1320,6 +1324,61 @@ export default function DetectaAnemiaForm() {
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-medium text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
                 </div>
+
+                {/* ¿Está gestando? */}
+                <fieldset className="space-y-3 pt-1">
+                  <legend className="text-sm font-semibold text-[#000077]">
+                    ¿Está gestando?
+                  </legend>
+
+                  <div className="flex flex-wrap items-center gap-6 pt-1">
+                    {(
+                      [
+                        { value: 'si', label: 'Sí' },
+                        { value: 'no', label: 'No' },
+                        { value: 'no_sabe', label: 'No sabe' },
+                      ] as const
+                    ).map((option) => {
+                      const isChecked = estaGestando === option.value;
+                      return (
+                        <label
+                          key={option.value}
+                          className="inline-flex items-center gap-3 cursor-pointer select-none group"
+                        >
+                          <input
+                            type="radio"
+                            name="esta_gestando"
+                            value={option.value}
+                            checked={isChecked}
+                            onChange={() => setEstaGestando(option.value)}
+                            className="sr-only"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                              isChecked
+                                ? 'border-[#000077] bg-[#000077]/5'
+                                : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
+                            }`}
+                          >
+                            {isChecked && (
+                              <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
+                            )}
+                          </span>
+                          <span
+                            className={`text-sm sm:text-base font-medium ${
+                              isChecked
+                                ? 'text-[#000077] font-semibold'
+                                : 'text-[#4D4D51]'
+                            }`}
+                          >
+                            {option.label}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
               </div>
             )}
           </div>
@@ -1331,7 +1390,7 @@ export default function DetectaAnemiaForm() {
               className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm"
             >
               <FileEdit className="w-4 h-4 shrink-0" />
-              <span>Crear o editar cuestionario</span>
+              <span>Crear ficha</span>
             </button>
           </div>
         </div>
