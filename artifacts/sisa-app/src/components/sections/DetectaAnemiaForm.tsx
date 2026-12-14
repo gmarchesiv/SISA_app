@@ -1,5 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, ChevronDown, Search, X } from 'lucide-react';
+import { Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
+
+function calculateAge(isoDate: string): number | null {
+  if (!isoDate) return null;
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  const [year, month, day] = parts;
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  const monthDiff = today.getMonth() + 1 - month;
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+    age -= 1;
+  }
+  return age >= 0 ? age : null;
+}
 
 interface ResponsableSisa {
   id: string;
@@ -40,8 +54,13 @@ export default function DetectaAnemiaForm() {
     null,
   );
   const [fechaNacimiento, setFechaNacimiento] = useState('');
+  const [autorizacionApoderado, setAutorizacionApoderado] = useState<
+    'si' | 'no' | null
+  >(null);
 
   const todayIso = new Date().toISOString().split('T')[0];
+  const participantAge = calculateAge(fechaNacimiento);
+  const isMinor = participantAge !== null && participantAge < 18;
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -278,6 +297,7 @@ export default function DetectaAnemiaForm() {
                     onChange={() => {
                       setAceptaParticipar('no');
                       setFechaNacimiento('');
+                      setAutorizacionApoderado(null);
                     }}
                     className="sr-only"
                   />
@@ -307,30 +327,132 @@ export default function DetectaAnemiaForm() {
             </fieldset>
 
             {aceptaParticipar === 'si' && (
-              <div className="space-y-2 max-w-sm pt-1">
-                <label
-                  htmlFor="fecha-nacimiento-participante"
-                  className="block text-sm font-semibold text-[#000077]"
-                >
-                  Fecha de nacimiento
-                </label>
-                <div className="relative">
-                  <Calendar
-                    className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="fecha-nacimiento-participante"
-                    name="fecha_nacimiento"
-                    type="date"
-                    max={todayIso}
-                    value={fechaNacimiento}
-                    onChange={(e) => setFechaNacimiento(e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
-                  />
+              <div className="space-y-5 pt-1">
+                <div className="space-y-2 max-w-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="fecha-nacimiento-participante"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      Fecha de nacimiento
+                    </label>
+                    {participantAge !== null && (
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#000077]/8 text-[#000077]">
+                        {participantAge}{' '}
+                        {participantAge === 1 ? 'año' : 'años'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Calendar
+                      className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="fecha-nacimiento-participante"
+                      name="fecha_nacimiento"
+                      type="date"
+                      max={todayIso}
+                      value={fechaNacimiento}
+                      onChange={(e) => {
+                        const nextDate = e.target.value;
+                        setFechaNacimiento(nextDate);
+                        const nextAge = calculateAge(nextDate);
+                        if (nextAge === null || nextAge >= 18) {
+                          setAutorizacionApoderado(null);
+                        }
+                      }}
+                      className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                    />
+                  </div>
                 </div>
+
+                {isMinor && (
+                  <fieldset className="space-y-3">
+                    <legend className="text-sm font-semibold text-[#000077]">
+                      ¿El menor de edad cuenta con la autorización del apoderado?
+                    </legend>
+
+                    <div className="flex flex-wrap items-center gap-6 pt-1">
+                      <label className="inline-flex items-center gap-3 cursor-pointer select-none group">
+                        <input
+                          type="radio"
+                          name="autorizacion_apoderado"
+                          value="si"
+                          checked={autorizacionApoderado === 'si'}
+                          onChange={() => setAutorizacionApoderado('si')}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                            autorizacionApoderado === 'si'
+                              ? 'border-[#000077] bg-[#000077]/5'
+                              : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
+                          }`}
+                        >
+                          {autorizacionApoderado === 'si' && (
+                            <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
+                          )}
+                        </span>
+                        <span
+                          className={`text-sm sm:text-base font-medium ${
+                            autorizacionApoderado === 'si'
+                              ? 'text-[#000077] font-semibold'
+                              : 'text-[#4D4D51]'
+                          }`}
+                        >
+                          Sí
+                        </span>
+                      </label>
+
+                      <label className="inline-flex items-center gap-3 cursor-pointer select-none group">
+                        <input
+                          type="radio"
+                          name="autorizacion_apoderado"
+                          value="no"
+                          checked={autorizacionApoderado === 'no'}
+                          onChange={() => setAutorizacionApoderado('no')}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                            autorizacionApoderado === 'no'
+                              ? 'border-[#000077] bg-[#000077]/5'
+                              : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
+                          }`}
+                        >
+                          {autorizacionApoderado === 'no' && (
+                            <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
+                          )}
+                        </span>
+                        <span
+                          className={`text-sm sm:text-base font-medium ${
+                            autorizacionApoderado === 'no'
+                              ? 'text-[#000077] font-semibold'
+                              : 'text-[#4D4D51]'
+                          }`}
+                        >
+                          No
+                        </span>
+                      </label>
+                    </div>
+                  </fieldset>
+                )}
               </div>
             )}
+          </div>
+
+          {/* Action button at the end of the form */}
+          <div className="pt-4 border-t border-[#000077]/10 flex justify-end">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm"
+            >
+              <FileEdit className="w-4 h-4 shrink-0" />
+              <span>Crear o editar cuestionario</span>
+            </button>
           </div>
         </div>
       </form>
