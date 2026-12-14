@@ -60,7 +60,8 @@ export default function DetectaAnemiaForm() {
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
-  const isMinor = participantAge !== null && participantAge < 18;
+  const showMinorAuthorization =
+    participantAge === null || participantAge < 18;
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -328,46 +329,63 @@ export default function DetectaAnemiaForm() {
 
             {aceptaParticipar === 'si' && (
               <div className="space-y-5 pt-1">
-                <div className="space-y-2 max-w-sm">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-2">
                     <label
                       htmlFor="fecha-nacimiento-participante"
                       className="block text-sm font-semibold text-[#000077]"
                     >
                       Fecha de nacimiento
                     </label>
-                    {participantAge !== null && (
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#000077]/8 text-[#000077]">
-                        {participantAge}{' '}
-                        {participantAge === 1 ? 'año' : 'años'}
-                      </span>
-                    )}
+                    <div className="relative">
+                      <Calendar
+                        className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="fecha-nacimiento-participante"
+                        name="fecha_nacimiento"
+                        type="date"
+                        max={todayIso}
+                        value={fechaNacimiento}
+                        onChange={(e) => {
+                          const nextDate = e.target.value;
+                          setFechaNacimiento(nextDate);
+                          const nextAge = calculateAge(nextDate);
+                          if (nextAge !== null && nextAge >= 18) {
+                            setAutorizacionApoderado(null);
+                          }
+                        }}
+                        className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                      />
+                    </div>
                   </div>
-                  <div className="relative">
-                    <Calendar
-                      className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                      aria-hidden="true"
-                    />
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="edad-participante"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      Edad
+                    </label>
                     <input
-                      id="fecha-nacimiento-participante"
-                      name="fecha_nacimiento"
-                      type="date"
-                      max={todayIso}
-                      value={fechaNacimiento}
-                      onChange={(e) => {
-                        const nextDate = e.target.value;
-                        setFechaNacimiento(nextDate);
-                        const nextAge = calculateAge(nextDate);
-                        if (nextAge === null || nextAge >= 18) {
-                          setAutorizacionApoderado(null);
-                        }
-                      }}
-                      className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                      id="edad-participante"
+                      type="text"
+                      readOnly
+                      value={
+                        participantAge !== null
+                          ? `${participantAge} ${
+                              participantAge === 1 ? 'año' : 'años'
+                            }`
+                          : ''
+                      }
+                      placeholder="Se calcula automáticamente"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-medium text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                     />
                   </div>
                 </div>
 
-                {isMinor && (
+                {showMinorAuthorization && (
                   <fieldset className="space-y-3">
                     <legend className="text-sm font-semibold text-[#000077]">
                       ¿El menor de edad cuenta con la autorización del apoderado?
