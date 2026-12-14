@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
+import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -240,6 +241,7 @@ export default function DetectaAnemiaForm() {
   const [estaGestando, setEstaGestando] = useState<
     'si' | 'no' | 'no_sabe' | null
   >(null);
+  const [showFicha, setShowFicha] = useState(false);
 
   const departamentos = Object.keys(UBIGEO_DEMO);
   const provincias = departamento
@@ -366,6 +368,20 @@ export default function DetectaAnemiaForm() {
   function handleSelectParticipante(item: ParticipanteDemo) {
     setSelectedParticipante(item);
     setParticipanteMenuOpen(null);
+  }
+
+  if (showFicha) {
+    const participantFullName = selectedParticipante
+      ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
+      : undefined;
+
+    return (
+      <FichaAnemiaAdolescentes
+        participantName={participantFullName}
+        participantAge={participantAge}
+        onBack={() => setShowFicha(false)}
+      />
+    );
   }
 
   return (
@@ -1387,6 +1403,7 @@ export default function DetectaAnemiaForm() {
           <div className="pt-4 border-t border-[#000077]/10 flex justify-end">
             <button
               type="button"
+              onClick={() => setShowFicha(true)}
               className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm"
             >
               <FileEdit className="w-4 h-4 shrink-0" />
