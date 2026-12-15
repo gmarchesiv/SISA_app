@@ -364,7 +364,7 @@ function FerritinaPcrGestantes({ trimestre }: { trimestre: string }) {
 
       <CampoDecimal
         id="resultado-pcr-gestantes"
-        label="16. Resultado de proteína C reactiva (mg/L)"
+        label="15. Resultado de proteína C reactiva (mg/L)"
         value={resultadoPcr}
         onChange={setResultadoPcr}
         placeholder="Ej. 4.2"
