@@ -28,6 +28,7 @@ export default function FichaAnemiaAdolescentes({
   >(null);
   const [motivoNoTomaOtro, setMotivoNoTomaOtro] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const [triajeValues, setTriajeValues] = useState<Record<string, string>>({});
 
   const q8Disabled = seTomoHemoglobina === 'si';
   const q9Enabled = seTomoHemoglobina === 'si';
@@ -245,9 +246,19 @@ export default function FichaAnemiaAdolescentes({
                   <input
                     id={`triaje-${field.name}`}
                     name={field.name}
-                    type="number"
+                    type="text"
                     inputMode="decimal"
-                    step="any"
+                    pattern="[0-9]*[.,]?[0-9]*"
+                    value={triajeValues[field.name] ?? ''}
+                    onChange={(event) => {
+                      const nextValue = event.target.value;
+                      if (/^\d*([.,]\d*)?$/.test(nextValue)) {
+                        setTriajeValues((current) => ({
+                          ...current,
+                          [field.name]: nextValue,
+                        }));
+                      }
+                    }}
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
                   />
                 </div>
