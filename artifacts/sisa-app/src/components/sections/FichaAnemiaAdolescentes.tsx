@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import AccionSegunResultado, { type ClasificacionAnemia } from './AccionSegunResultado';
+import CierreDerivacion from './CierreDerivacion';
 
 interface FichaAnemiaAdolescentesProps {
   participantName?: string;
@@ -545,6 +546,7 @@ export default function FichaAnemiaAdolescentes({
           {clasificacionAnemia !== null && (
             <AccionSegunResultado clasificacion={clasificacionAnemia} />
           )}
+          <CierreDerivacion />
         </div>
       </form>
     </div>
