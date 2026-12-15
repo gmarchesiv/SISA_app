@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
+import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnAno';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -286,6 +287,8 @@ export default function DetectaAnemiaForm({
   >(null);
   const [showGestantesQuestionnaire, setShowGestantesQuestionnaire] =
     useState(false);
+  const [showMenoresUnAnoQuestionnaire, setShowMenoresUnAnoQuestionnaire] =
+    useState(false);
   const [showFicha, setShowFicha] = useState(false);
 
   const departamentos = Object.keys(UBIGEO_DEMO);
@@ -453,6 +456,20 @@ export default function DetectaAnemiaForm({
     setSelectedParticipante(null);
     setDniParticipanteQuery('');
     setParticipanteDniMenuOpen(false);
+  }
+
+  if (showMenoresUnAnoQuestionnaire) {
+    return (
+      <FichaAnemiaMenoresUnAno
+        participantName={
+          selectedParticipante
+            ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
+            : undefined
+        }
+        participantAge={participantAge}
+        onBack={() => setShowMenoresUnAnoQuestionnaire(false)}
+      />
+    );
   }
 
   if (showGestantesQuestionnaire) {
@@ -1587,7 +1604,9 @@ export default function DetectaAnemiaForm({
             <button
               type="button"
               onClick={() => {
-                if (estaGestando === 'si') {
+                if (participantAge === 0) {
+                  setShowMenoresUnAnoQuestionnaire(true);
+                } else if (estaGestando === 'si') {
                   setShowGestantesQuestionnaire(true);
                 } else {
                   setShowFicha(true);
