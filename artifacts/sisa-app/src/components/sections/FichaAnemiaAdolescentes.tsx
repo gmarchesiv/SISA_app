@@ -41,12 +41,14 @@ export default function FichaAnemiaAdolescentes({
       : null;
   const hemoglobinaAjustada =
     adjustedHbValue !== null ? adjustedHbValue.toFixed(1) : '';
-  const clasificacionAnemia: ClasificacionAnemia | null =
-    adjustedHbValue === null
-      ? null
-      : adjustedHbValue > 12
-        ? 'sin_anemia'
-        : 'anemia_moderada';
+  // Demo thresholds use the value displayed in question 10.
+  let clasificacionAnemia: ClasificacionAnemia | null = null;
+  if (hemoglobinaAjustada !== '') {
+    const hb = Number(hemoglobinaAjustada);
+    if (hb < 9) clasificacionAnemia = 'anemia_severa';
+    else if (hb > 12) clasificacionAnemia = 'sin_anemia';
+    else clasificacionAnemia = 'anemia_moderada';
+  }
 
   return (
     <div className="py-6 w-full max-w-3xl">
