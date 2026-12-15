@@ -1672,7 +1672,7 @@ export default function DetectaAnemiaForm({
               onClick={() => {
                 if (participantAge === 0) {
                   setShowMenoresUnAnoQuestionnaire(true);
-                } else if (participantAge === 1) {
+                } else if (participantAge === 1 || participantAge === 2) {
                   setShowNinosUnoADosQuestionnaire(true);
                 } else if (estaGestando === 'si') {
                   setShowGestantesQuestionnaire(true);

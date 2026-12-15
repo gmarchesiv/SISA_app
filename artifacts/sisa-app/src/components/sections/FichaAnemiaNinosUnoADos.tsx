@@ -34,16 +34,10 @@ export default function FichaAnemiaNinosUnoADos({
     hemoglobinaAjustadaValor !== null
       ? hemoglobinaAjustadaValor.toFixed(1)
       : '';
-  const clasificacionAnemia =
-    participantAge === 1 && hemoglobinaAjustadaValor !== null
-      ? hemoglobinaAjustadaValor < 7
-        ? 'Anemia severa'
-        : hemoglobinaAjustadaValor >= 10.5
-          ? 'Sin anemia'
-          : hemoglobinaAjustadaValor >= 9.5
-            ? 'Anemia leve'
-            : 'Anemia moderada'
-      : '';
+  const clasificacionAnemia = clasificarAnemiaNinosUnoDos(
+    participantAge,
+    hemoglobinaAjustadaValor,
+  );
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&
     hemoglobinaObservada.trim() !== '' &&
@@ -75,7 +69,7 @@ export default function FichaAnemiaNinosUnoADos({
               ETAPA: DETECTA
             </span>
             <h2 className="font-[Montserrat] text-lg sm:text-xl font-bold tracking-tight text-[#000077]">
-              Ficha de anemia · Niños de 1 a 2 años
+              Ficha de anemia · Niños de 1 y 2 años
             </h2>
           </div>
           {(participantName || participantAge !== undefined) && (
@@ -360,6 +354,29 @@ export default function FichaAnemiaNinosUnoADos({
       </section>
     </div>
   );
+}
+
+function clasificarAnemiaNinosUnoDos(
+  participantAge: number | null | undefined,
+  hemoglobinaAjustada: number | null,
+): string {
+  if (
+    (participantAge !== 1 && participantAge !== 2) ||
+    hemoglobinaAjustada === null
+  ) {
+    return '';
+  }
+  if (hemoglobinaAjustada < 7) return 'Anemia severa';
+
+  if (participantAge === 1) {
+    if (hemoglobinaAjustada >= 10.5) return 'Sin anemia';
+    if (hemoglobinaAjustada >= 9.5) return 'Anemia leve';
+    return 'Anemia moderada';
+  }
+
+  if (hemoglobinaAjustada >= 11) return 'Sin anemia';
+  if (hemoglobinaAjustada >= 10) return 'Anemia leve';
+  return 'Anemia moderada';
 }
 
 function CampoDecimalNino({
