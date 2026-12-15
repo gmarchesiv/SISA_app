@@ -2,9 +2,11 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function FichaAnemiaGestantes({
   participantName,
+  participantAge,
   onBack,
 }: {
   participantName?: string;
+  participantAge?: number | null;
   onBack: () => void;
 }) {
   return (
@@ -35,8 +37,13 @@ export default function FichaAnemiaGestantes({
             </h2>
           </div>
           {participantName && (
-            <div className="text-sm font-semibold text-[#000077] bg-[#000077]/[0.03] border border-[#000077]/10 rounded-lg px-3.5 py-2">
-              {participantName}
+            <div className="text-sm text-[#000077] bg-[#000077]/[0.03] border border-[#000077]/10 rounded-lg px-3.5 py-2">
+              <div className="font-semibold">{participantName}</div>
+              {participantAge !== null && participantAge !== undefined && (
+                <div className="text-xs text-[#4D4D51]/80">
+                  {participantAge} {participantAge === 1 ? 'año' : 'años'}
+                </div>
+              )}
             </div>
           )}
         </div>

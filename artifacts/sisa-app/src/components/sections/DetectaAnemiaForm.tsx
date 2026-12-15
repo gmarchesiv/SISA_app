@@ -459,6 +459,7 @@ export default function DetectaAnemiaForm() {
             ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
             : undefined
         }
+        participantAge={participantAge}
         onBack={() => {
           setShowGestantesQuestionnaire(false);
           setEstaGestando(null);
@@ -1541,12 +1542,7 @@ export default function DetectaAnemiaForm() {
                             name="esta_gestando"
                             value={option.value}
                             checked={isChecked}
-                            onChange={() => {
-                              setEstaGestando(option.value);
-                              setShowGestantesQuestionnaire(
-                                option.value === 'si',
-                              );
-                            }}
+                            onChange={() => setEstaGestando(option.value)}
                             className="sr-only"
                           />
                           <span
@@ -1585,7 +1581,13 @@ export default function DetectaAnemiaForm() {
           <div className="pt-4 border-t border-[#000077]/10 flex justify-end">
             <button
               type="button"
-              onClick={() => setShowFicha(true)}
+              onClick={() => {
+                if (estaGestando === 'si') {
+                  setShowGestantesQuestionnaire(true);
+                } else {
+                  setShowFicha(true);
+                }
+              }}
               className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm"
             >
               <FileEdit className="w-4 h-4 shrink-0" />
