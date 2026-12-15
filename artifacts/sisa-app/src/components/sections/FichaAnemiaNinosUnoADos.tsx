@@ -13,6 +13,9 @@ export default function FichaAnemiaNinosUnoADos({
   const [suplementoHierro, setSuplementoHierro] = useState('');
   const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
   const [triaje, setTriaje] = useState<Record<string, string>>({});
+  const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
+  const [motivoNoTomaHemoglobina, setMotivoNoTomaHemoglobina] = useState('');
+  const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -180,6 +183,99 @@ export default function FichaAnemiaNinosUnoADos({
                 />
               ))}
             </div>
+          </section>
+
+          <section
+            aria-labelledby="hemoglobina-ninos-uno-dos-heading"
+            className="space-y-5 pt-2"
+          >
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+              <span
+                className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+                aria-hidden="true"
+              />
+              <h3
+                id="hemoglobina-ninos-uno-dos-heading"
+                className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+              >
+                HEMOGLOBINA
+              </h3>
+            </div>
+
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                7. ¿Se tomó la muestra de hemoglobina?
+              </legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="muestra_hemoglobina_ninos_uno_dos"
+                      value={option.value}
+                      checked={seTomoHemoglobina === option.value}
+                      onChange={() => {
+                        setSeTomoHemoglobina(option.value);
+                        setMotivoNoTomaHemoglobina('');
+                        setHemoglobinaObservada('');
+                      }}
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {seTomoHemoglobina === 'no' && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                  8. Motivo por el que no se tomó
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    'La persona o el apoderado no aceptó',
+                    'No fue posible tomarla',
+                    'Otro',
+                  ].map((motivo) => (
+                    <label
+                      key={motivo}
+                      className="inline-flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        name="motivo_no_toma_hemoglobina_ninos_uno_dos"
+                        value={motivo}
+                        checked={motivoNoTomaHemoglobina === motivo}
+                        onChange={() => setMotivoNoTomaHemoglobina(motivo)}
+                        className="w-5 h-5 accent-[#FC7000]"
+                      />
+                      <span className="text-sm sm:text-base text-[#4D4D51]">
+                        {motivo}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {seTomoHemoglobina === 'si' && (
+              <CampoDecimalNino
+                id="hemoglobina-observada-ninos-uno-dos"
+                label="9. Hemoglobina observada (g/dL)"
+                value={hemoglobinaObservada}
+                placeholder="Ej. 12.5"
+                onChange={setHemoglobinaObservada}
+              />
+            )}
           </section>
         </div>
       </section>
