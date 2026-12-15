@@ -265,6 +265,7 @@ export default function FichaAnemiaMenoresUnAno({
   const [resultadoPcr, setResultadoPcr] = useState('');
   const [resultadoFerritina, setResultadoFerritina] = useState('');
   const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
+  const [accionConAnemia, setAccionConAnemia] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -304,6 +305,12 @@ export default function FichaAnemiaMenoresUnAno({
   const mostrarPcrFerritina =
     resultadoClasificacion.valor !== '' &&
     resultadoClasificacion.valor !== 'Sin anemia';
+  const mostrarAccionAnemia =
+    resultadoClasificacion.valor === 'Anemia leve' ||
+    resultadoClasificacion.valor === 'Anemia moderada' ||
+    (resultadoClasificacion.valor === 'Con anemia' &&
+      edadMeses !== null &&
+      edadMeses < 6);
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -586,7 +593,8 @@ export default function FichaAnemiaMenoresUnAno({
             </section>
           )}
 
-          {resultadoClasificacion.valor === 'Sin anemia' && (
+          {(resultadoClasificacion.valor === 'Sin anemia' ||
+            mostrarAccionAnemia) && (
             <section
               aria-labelledby="accion-anemia-menores-heading"
               className="space-y-5 pt-2"
@@ -594,40 +602,72 @@ export default function FichaAnemiaMenoresUnAno({
               <SectionHeading id="accion-anemia-menores-heading">
                 ACCIÓN SEGÚN EL RESULTADO
               </SectionHeading>
-              <fieldset className="space-y-3">
-                <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                  18. Sin anemia: acción realizada
-                </legend>
-                <div className="flex flex-col gap-3">
-                  {[
-                    'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
-                    'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
-                  ].map((accion) => (
-                    <label
-                      key={accion}
-                      className="flex items-start gap-3 cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        name="accion_menores_18"
-                        value={accion}
-                        checked={accionesSinAnemia.includes(accion)}
-                        onChange={(event) =>
-                          setAccionesSinAnemia((current) =>
-                            event.target.checked
-                              ? [...current, accion]
-                              : current.filter((item) => item !== accion),
-                          )
-                        }
-                        className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
-                      />
-                      <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
-                        {accion}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              {resultadoClasificacion.valor === 'Sin anemia' && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    18. Sin anemia: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
+                      'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          name="accion_menores_18"
+                          value={accion}
+                          checked={accionesSinAnemia.includes(accion)}
+                          onChange={(event) =>
+                            setAccionesSinAnemia((current) =>
+                              event.target.checked
+                                ? [...current, accion]
+                                : current.filter((item) => item !== accion),
+                            )
+                          }
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {mostrarAccionAnemia && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    19. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Derivación al establecimiento de salud, con seguimiento hasta confirmar su asistencia',
+                      'La persona o el apoderado rechazó la derivación',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="accion_menores_19"
+                          value={accion}
+                          checked={accionConAnemia === accion}
+                          onChange={() => setAccionConAnemia(accion)}
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
             </section>
           )}
         </div>
