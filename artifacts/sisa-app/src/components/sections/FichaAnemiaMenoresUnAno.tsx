@@ -205,6 +205,47 @@ export function clasificarAnemiaMenorDeUnAno(
   };
 }
 
+export function clasificarPcrMenor(resultadoPcr: number | null): string {
+  if (
+    resultadoPcr === null ||
+    !Number.isFinite(resultadoPcr) ||
+    resultadoPcr < 0
+  ) {
+    return '';
+  }
+  return resultadoPcr <= 5 ? 'Sin inflamación' : 'Con inflamación';
+}
+
+export function clasificarFerritinaMenor(
+  clasificacionPcr: string,
+  resultadoFerritina: number | null,
+): string {
+  if (
+    resultadoFerritina === null ||
+    !Number.isFinite(resultadoFerritina) ||
+    resultadoFerritina < 0
+  ) {
+    return '';
+  }
+  if (clasificacionPcr === 'Sin inflamación') {
+    return resultadoFerritina < 12
+      ? 'Deficiencia de hierro'
+      : 'Sin deficiencia de hierro';
+  }
+  if (clasificacionPcr === 'Con inflamación') {
+    return resultadoFerritina < 30
+      ? 'Deficiencia de hierro'
+      : 'Sin deficiencia de hierro';
+  }
+  return '';
+}
+
+function parseDecimalInput(value: string): number | null {
+  if (value.trim() === '') return null;
+  const parsed = Number(value.replace(',', '.'));
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
 export default function FichaAnemiaMenoresUnAno({
   participantName,
   participantDateOfBirth,
@@ -221,6 +262,8 @@ export default function FichaAnemiaMenoresUnAno({
   const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
   const [motivoNoToma, setMotivoNoToma] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const [resultadoPcr, setResultadoPcr] = useState('');
+  const [resultadoFerritina, setResultadoFerritina] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -250,6 +293,16 @@ export default function FichaAnemiaMenoresUnAno({
           edadMeses,
           respuestas[1] ?? '',
         );
+  const valorPcr = parseDecimalInput(resultadoPcr);
+  const clasificacionPcr = clasificarPcrMenor(valorPcr);
+  const valorFerritina = parseDecimalInput(resultadoFerritina);
+  const clasificacionFerritina = clasificarFerritinaMenor(
+    clasificacionPcr,
+    valorFerritina,
+  );
+  const mostrarPcrFerritina =
+    resultadoClasificacion.valor !== '' &&
+    resultadoClasificacion.valor !== 'Sin anemia';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -470,6 +523,67 @@ export default function FichaAnemiaMenoresUnAno({
               </>
             )}
           </section>
+
+          {mostrarPcrFerritina && (
+            <section
+              aria-labelledby="pcr-ferritina-menores-heading"
+              className="space-y-5 pt-2"
+            >
+              <SectionHeading id="pcr-ferritina-menores-heading">
+                PROTEÍNA C REACTIVA (PCR) Y FERRITINA
+              </SectionHeading>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <CampoDecimalMenor
+                  id="resultado-pcr-menores"
+                  label="14. Resultado de proteína C reactiva (mg/L)"
+                  value={resultadoPcr}
+                  placeholder="Ej. 5.2"
+                  onChange={setResultadoPcr}
+                />
+                <div className="space-y-2">
+                  <label
+                    htmlFor="clasificacion-pcr-menores"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    15. Clasificación de la PCR
+                  </label>
+                  <input
+                    id="clasificacion-pcr-menores"
+                    name="clasificacion_pcr_menores"
+                    type="text"
+                    readOnly
+                    value={clasificacionPcr}
+                    placeholder="Se calcula automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                </div>
+                <CampoDecimalMenor
+                  id="resultado-ferritina-menores"
+                  label="16. Resultado de ferritina (µg/L)"
+                  value={resultadoFerritina}
+                  placeholder="Ej. 12.5"
+                  onChange={setResultadoFerritina}
+                />
+                <div className="space-y-2">
+                  <label
+                    htmlFor="clasificacion-ferritina-menores"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    17. Clasificación de la ferritina
+                  </label>
+                  <input
+                    id="clasificacion-ferritina-menores"
+                    name="clasificacion_ferritina_menores"
+                    type="text"
+                    readOnly
+                    value={clasificacionFerritina}
+                    placeholder="Se calcula automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       </section>
     </div>
