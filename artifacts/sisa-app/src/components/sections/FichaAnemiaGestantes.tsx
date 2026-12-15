@@ -11,6 +11,12 @@ export default function FichaAnemiaGestantes({
   onBack: () => void;
 }) {
   const [semanasGestacion, setSemanasGestacion] = useState('');
+  const [controlPrenatal, setControlPrenatal] = useState('');
+  const [tomaSulfatoHierro, setTomaSulfatoHierro] = useState('');
+  const [anemiaEnEmbarazo, setAnemiaEnEmbarazo] = useState('');
+  const [peso, setPeso] = useState('');
+  const [talla, setTalla] = useState('');
+  const [temperatura, setTemperatura] = useState('');
   const semanas = semanasGestacion === '' ? Number.NaN : Number(semanasGestacion);
   const trimestre =
     !Number.isFinite(semanas) || semanas < 0 || !Number.isInteger(semanas)
@@ -98,8 +104,149 @@ export default function FichaAnemiaGestantes({
               />
             </div>
           </div>
+
+          <PreguntaSiNo
+            numero={2}
+            pregunta="¿Tiene control prenatal en un establecimiento de salud?"
+            valor={controlPrenatal}
+            onChange={setControlPrenatal}
+          />
+          <PreguntaSiNo
+            numero={3}
+            pregunta="¿Toma sulfato ferroso con ácido fólico?"
+            valor={tomaSulfatoHierro}
+            onChange={setTomaSulfatoHierro}
+          />
+          <PreguntaSiNo
+            numero={4}
+            pregunta="¿Le han dicho antes que tiene anemia en este embarazo?"
+            valor={anemiaEnEmbarazo}
+            onChange={setAnemiaEnEmbarazo}
+            incluyeNoSabe
+          />
+
+          <section aria-labelledby="triaje-gestantes-heading" className="space-y-5 pt-2">
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+              <span className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0" aria-hidden="true" />
+              <h3
+                id="triaje-gestantes-heading"
+                className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+              >
+                TRIAJE
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <CampoDecimal
+                id="peso-gestantes"
+                label="18. Peso (kg)"
+                value={peso}
+                onChange={setPeso}
+                placeholder="Ej. 62.5"
+              />
+              <CampoDecimal
+                id="talla-gestantes"
+                label="19. Talla (cm)"
+                value={talla}
+                onChange={setTalla}
+                placeholder="Ej. 158.5"
+              />
+              <CampoDecimal
+                id="temperatura-gestantes"
+                label="20. Temperatura (°C)"
+                value={temperatura}
+                onChange={setTemperatura}
+                placeholder="Ej. 36.5"
+              />
+            </div>
+          </section>
         </div>
       </section>
+    </div>
+  );
+}
+
+function PreguntaSiNo({
+  numero,
+  pregunta,
+  valor,
+  onChange,
+  incluyeNoSabe = false,
+}: {
+  numero: number;
+  pregunta: string;
+  valor: string;
+  onChange: (value: string) => void;
+  incluyeNoSabe?: boolean;
+}) {
+  const opciones = incluyeNoSabe
+    ? [
+        { value: 'si', label: 'Sí' },
+        { value: 'no', label: 'No' },
+        { value: 'no_sabe', label: 'No sabe' },
+      ]
+    : [
+        { value: 'si', label: 'Sí' },
+        { value: 'no', label: 'No' },
+      ];
+
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+        {numero}. {pregunta}
+      </legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        {opciones.map((opcion) => (
+          <label key={opcion.value} className="inline-flex items-center gap-2.5 cursor-pointer">
+            <input
+              type="radio"
+              name={`pregunta_${numero}_gestantes`}
+              value={opcion.value}
+              checked={valor === opcion.value}
+              onChange={() => onChange(opcion.value)}
+              className="w-5 h-5 accent-[#FC7000]"
+            />
+            <span className="text-sm sm:text-base text-[#4D4D51]">{opcion.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function CampoDecimal({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-[#000077]">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type="text"
+        inputMode="decimal"
+        pattern="[0-9]*[.,]?[0-9]*"
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+          if (/^\d*([.,]\d*)?$/.test(nextValue)) {
+            onChange(nextValue);
+          }
+        }}
+        className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/50 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+      />
     </div>
   );
 }
