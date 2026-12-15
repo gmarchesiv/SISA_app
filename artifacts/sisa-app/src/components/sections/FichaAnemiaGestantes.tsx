@@ -138,21 +138,21 @@ export default function FichaAnemiaGestantes({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <CampoDecimal
                 id="peso-gestantes"
-                label="18. Peso (kg)"
+                label="5. Peso (kg)"
                 value={peso}
                 onChange={setPeso}
                 placeholder="Ej. 62.5"
               />
               <CampoDecimal
                 id="talla-gestantes"
-                label="19. Talla (cm)"
+                label="6. Talla (cm)"
                 value={talla}
                 onChange={setTalla}
                 placeholder="Ej. 158.5"
               />
               <CampoDecimal
                 id="temperatura-gestantes"
-                label="20. Temperatura (°C)"
+                label="7. Temperatura (°C)"
                 value={temperatura}
                 onChange={setTemperatura}
                 placeholder="Ej. 36.5"
