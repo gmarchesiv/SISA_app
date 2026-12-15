@@ -20,6 +20,8 @@ export default function FichaAnemiaGestantes({
   const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
   const [motivoNoTomaHemoglobina, setMotivoNoTomaHemoglobina] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const [resultadoFerritina, setResultadoFerritina] = useState('');
+  const [resultadoPcr, setResultadoPcr] = useState('');
   const semanas = semanasGestacion === '' ? Number.NaN : Number(semanasGestacion);
   const trimestre =
     !Number.isFinite(semanas) || semanas < 0 || !Number.isInteger(semanas)
@@ -61,6 +63,26 @@ export default function FichaAnemiaGestantes({
       clasificacionAnemia = 'Anemia moderada';
     }
   }
+  const valorFerritina =
+    resultadoFerritina.trim() === ''
+      ? Number.NaN
+      : Number(resultadoFerritina.replace(',', '.'));
+  let clasificacionFerritina = '';
+  if (trimestre === 'Primer trimestre' && Number.isFinite(valorFerritina)) {
+    clasificacionFerritina =
+      valorFerritina >= 15
+        ? 'Sin deficiencia de hierro'
+        : 'Deficiencia de hierro';
+  } else if (
+    trimestre === 'Segundo trimestre' ||
+    trimestre === 'Tercer trimestre'
+  ) {
+    clasificacionFerritina = 'Sin corte definido en la norma';
+  }
+  const laboratoriosCompletos =
+    resultadoFerritina.trim() !== '' &&
+    clasificacionFerritina !== '' &&
+    resultadoPcr.trim() !== '';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -291,7 +313,23 @@ export default function FichaAnemiaGestantes({
                 </div>
                 {clasificacionAnemia !== '' &&
                   clasificacionAnemia !== 'Sin anemia' && (
-                    <FerritinaPcrGestantes trimestre={trimestre} />
+                    <FerritinaPcrGestantes
+                      trimestre={trimestre}
+                      resultadoFerritina={resultadoFerritina}
+                      onChangeFerritina={setResultadoFerritina}
+                      clasificacionFerritina={clasificacionFerritina}
+                      resultadoPcr={resultadoPcr}
+                      onChangePcr={setResultadoPcr}
+                    />
+                  )}
+                {clasificacionAnemia === 'Sin anemia' && (
+                  <AccionGestantes clasificacion={clasificacionAnemia} />
+                )}
+                {laboratoriosCompletos &&
+                  (clasificacionAnemia === 'Anemia leve' ||
+                    clasificacionAnemia === 'Anemia moderada' ||
+                    clasificacionAnemia === 'Anemia severa') && (
+                    <AccionGestantes clasificacion={clasificacionAnemia} />
                   )}
               </>
             )}
@@ -302,27 +340,21 @@ export default function FichaAnemiaGestantes({
   );
 }
 
-function FerritinaPcrGestantes({ trimestre }: { trimestre: string }) {
-  const [resultadoFerritina, setResultadoFerritina] = useState('');
-  const [resultadoPcr, setResultadoPcr] = useState('');
-  const ferritina =
-    resultadoFerritina.trim() === ''
-      ? Number.NaN
-      : Number(resultadoFerritina.replace(',', '.'));
-
-  let clasificacionFerritina = '';
-  if (trimestre === 'Primer trimestre' && Number.isFinite(ferritina)) {
-    clasificacionFerritina =
-      ferritina >= 15
-        ? 'Sin deficiencia de hierro'
-        : 'Deficiencia de hierro';
-  } else if (
-    trimestre === 'Segundo trimestre' ||
-    trimestre === 'Tercer trimestre'
-  ) {
-    clasificacionFerritina = 'Sin corte definido en la norma';
-  }
-
+function FerritinaPcrGestantes({
+  trimestre,
+  resultadoFerritina,
+  onChangeFerritina,
+  clasificacionFerritina,
+  resultadoPcr,
+  onChangePcr,
+}: {
+  trimestre: string;
+  resultadoFerritina: string;
+  onChangeFerritina: (value: string) => void;
+  clasificacionFerritina: string;
+  resultadoPcr: string;
+  onChangePcr: (value: string) => void;
+}) {
   return (
     <section aria-labelledby="ferritina-pcr-gestantes-heading" className="space-y-5 pt-2">
       <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
@@ -340,7 +372,7 @@ function FerritinaPcrGestantes({ trimestre }: { trimestre: string }) {
           id="resultado-ferritina-gestantes"
           label="13. Resultado de ferritina (µg/L)"
           value={resultadoFerritina}
-          onChange={setResultadoFerritina}
+          onChange={onChangeFerritina}
           placeholder="Ej. 24.5"
         />
         <div className="space-y-2">
@@ -366,13 +398,81 @@ function FerritinaPcrGestantes({ trimestre }: { trimestre: string }) {
         id="resultado-pcr-gestantes"
         label="15. Resultado de proteína C reactiva (mg/L)"
         value={resultadoPcr}
-        onChange={setResultadoPcr}
+        onChange={onChangePcr}
         placeholder="Ej. 4.2"
       />
 
       <p className="rounded-lg border border-[#1367FF]/15 bg-[#1367FF]/[0.04] px-4 py-3 text-sm leading-6 text-[#4D4D51]">
         Nota: La norma técnica no da un valor de PCR para gestantes ni ajusta la ferritina por inflamación en el embarazo. El resultado se registra como un referencia para el médico del establecimiento de salud.
       </p>
+    </section>
+  );
+}
+
+function AccionGestantes({
+  clasificacion,
+}: {
+  clasificacion: 'Sin anemia' | 'Anemia leve' | 'Anemia moderada' | 'Anemia severa';
+}) {
+  const question =
+    clasificacion === 'Sin anemia'
+      ? 16
+      : clasificacion === 'Anemia leve'
+        ? 17
+        : 18;
+  const title =
+    question === 16
+      ? 'Sin anemia: acción realizada'
+      : question === 17
+        ? 'Anemia leve: acción realizada'
+        : 'Anemia moderada o severa: acción realizada';
+  const options =
+    question === 16
+      ? [
+          'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
+          'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
+        ]
+      : question === 17
+        ? [
+            'Derivación a obstetricia del establecimiento, con seguimiento hasta confirmar su asistencia',
+            'La gestante rechazó la derivación',
+          ]
+        : [
+            'Derivación o referencia inmediata a obstetricia o atención especializada',
+            'La gestante rechazó la referencia',
+          ];
+
+  return (
+    <section aria-labelledby="accion-gestantes-heading" className="space-y-5 pt-2">
+      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+        <span className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0" aria-hidden="true" />
+        <h3
+          id="accion-gestantes-heading"
+          className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+        >
+          ACCIÓN SEGÚN EL RESULTADO
+        </h3>
+      </div>
+      <fieldset className="space-y-3">
+        <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+          {question}. {title}
+        </legend>
+        <div className="flex flex-col gap-3">
+          {options.map((option) => (
+            <label key={option} className="flex items-start gap-3 cursor-pointer">
+              <input
+                type={question === 16 ? 'checkbox' : 'radio'}
+                name={`accion_gestantes_${question}`}
+                value={option}
+                className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+              />
+              <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                {option}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </section>
   );
 }
