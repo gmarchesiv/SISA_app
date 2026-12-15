@@ -33,10 +33,34 @@ export default function FichaAnemiaGestantes({
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
       : Number(hemoglobinaObservada.replace(',', '.'));
+  const precisionHb =
+    hemoglobinaObservada.match(/[.,](\d*)$/)?.[1]?.length ?? 0;
   const hemoglobinaAjustada =
     seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
-      ? (valorHbObservada - 2).toFixed(1)
+      ? (valorHbObservada - 2).toFixed(precisionHb)
       : '';
+  const hemoglobinaAjustadaNumero =
+    hemoglobinaAjustada === '' ? Number.NaN : Number(hemoglobinaAjustada);
+  let clasificacionAnemia = '';
+  if (trimestre && Number.isFinite(hemoglobinaAjustadaNumero)) {
+    if (hemoglobinaAjustadaNumero < 7) {
+      clasificacionAnemia = 'Anemia severa';
+    } else if (trimestre === 'Segundo trimestre') {
+      if (hemoglobinaAjustadaNumero >= 10.5) {
+        clasificacionAnemia = 'Sin anemia';
+      } else if (hemoglobinaAjustadaNumero >= 9.5) {
+        clasificacionAnemia = 'Anemia leve';
+      } else {
+        clasificacionAnemia = 'Anemia moderada';
+      }
+    } else if (hemoglobinaAjustadaNumero >= 11) {
+      clasificacionAnemia = 'Sin anemia';
+    } else if (hemoglobinaAjustadaNumero >= 10) {
+      clasificacionAnemia = 'Anemia leve';
+    } else {
+      clasificacionAnemia = 'Anemia moderada';
+    }
+  }
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -221,32 +245,51 @@ export default function FichaAnemiaGestantes({
             )}
 
             {seTomoHemoglobina === 'si' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <CampoDecimal
-                  id="hemoglobina-observada-gestantes"
-                  label="10. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
-                  value={hemoglobinaObservada}
-                  onChange={setHemoglobinaObservada}
-                  placeholder="Ej. 12.5"
-                />
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <CampoDecimal
+                    id="hemoglobina-observada-gestantes"
+                    label="10. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
+                    value={hemoglobinaObservada}
+                    onChange={setHemoglobinaObservada}
+                    placeholder="Ej. 12.5"
+                  />
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="hemoglobina-ajustada-gestantes"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      11. Hemoglobina ajustada por altitud (g/dL)
+                    </label>
+                    <input
+                      id="hemoglobina-ajustada-gestantes"
+                      name="hemoglobina_ajustada_gestantes"
+                      type="text"
+                      readOnly
+                      value={hemoglobinaAjustada}
+                      placeholder="Se calcula automáticamente"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                    />
+                  </div>
+                </div>
                 <div className="space-y-2">
                   <label
-                    htmlFor="hemoglobina-ajustada-gestantes"
+                    htmlFor="clasificacion-anemia-gestantes"
                     className="block text-sm font-semibold text-[#000077]"
                   >
-                    11. Hemoglobina ajustada por altitud (g/dL)
+                    12. Clasificación de la anemia según la hemoglobina ajustada y el trimestre de gestación
                   </label>
                   <input
-                    id="hemoglobina-ajustada-gestantes"
-                    name="hemoglobina_ajustada_gestantes"
+                    id="clasificacion-anemia-gestantes"
+                    name="clasificacion_anemia_gestantes"
                     type="text"
                     readOnly
-                    value={hemoglobinaAjustada}
-                    placeholder="Se calcula automáticamente"
+                    value={clasificacionAnemia}
+                    placeholder="Se calcula automáticamente según el trimestre y la hemoglobina"
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
                 </div>
-              </div>
+              </>
             )}
           </section>
         </div>
