@@ -3,6 +3,7 @@ import { ArrowLeft, Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-re
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
 import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnAno';
+import FichaAnemiaNinosUnoADos from '@/components/sections/FichaAnemiaNinosUnoADos';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -296,6 +297,8 @@ export default function DetectaAnemiaForm({
     useState(false);
   const [showMenoresUnAnoQuestionnaire, setShowMenoresUnAnoQuestionnaire] =
     useState(false);
+  const [showNinosUnoADosQuestionnaire, setShowNinosUnoADosQuestionnaire] =
+    useState(false);
   const [showFicha, setShowFicha] = useState(false);
   const [showEdadNoConsiderada, setShowEdadNoConsiderada] = useState(false);
 
@@ -480,6 +483,20 @@ export default function DetectaAnemiaForm({
         participantDateOfBirth={fechaNacimiento}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={() => setShowMenoresUnAnoQuestionnaire(false)}
+      />
+    );
+  }
+
+  if (showNinosUnoADosQuestionnaire) {
+    return (
+      <FichaAnemiaNinosUnoADos
+        participantName={
+          selectedParticipante
+            ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
+            : undefined
+        }
+        participantAge={participantAge}
+        onBack={() => setShowNinosUnoADosQuestionnaire(false)}
       />
     );
   }
@@ -1654,6 +1671,8 @@ export default function DetectaAnemiaForm({
               onClick={() => {
                 if (participantAge === 0) {
                   setShowMenoresUnAnoQuestionnaire(true);
+                } else if (participantAge === 1) {
+                  setShowNinosUnoADosQuestionnaire(true);
                 } else if (estaGestando === 'si') {
                   setShowGestantesQuestionnaire(true);
                 } else if (edadFueraDeRango) {
