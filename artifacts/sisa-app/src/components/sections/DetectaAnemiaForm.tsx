@@ -31,7 +31,8 @@ interface ApoderadoDemo {
 
 interface ParticipanteDemo {
   id: string;
-  apoderadoId: string;
+  dni: string;
+  apoderadoId: string | null;
   apellidos: string;
   nombres: string;
   sexo: 'Masculino' | 'Femenino';
@@ -84,10 +85,11 @@ const APODERADOS_DEMO: ApoderadoDemo[] = [
   },
 ];
 
-// Placeholder participants linked to each apoderado until the backend is connected
+// Placeholder participants (minors linked to an apoderado + adults looked up by DNI) until the backend is connected
 const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   {
     id: 'p1',
+    dni: '78412503',
     apoderadoId: '1',
     apellidos: 'Chávez Quispe',
     nombres: 'Mateo Sebastián',
@@ -95,6 +97,7 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
   {
     id: 'p2',
+    dni: '78412504',
     apoderadoId: '1',
     apellidos: 'Chávez Quispe',
     nombres: 'Valeria Sofía',
@@ -102,6 +105,7 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
   {
     id: 'p3',
+    dni: '79120438',
     apoderadoId: '2',
     apellidos: 'Condori Mamani',
     nombres: 'Diego Alejandro',
@@ -109,6 +113,7 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
   {
     id: 'p4',
+    dni: '77540921',
     apoderadoId: '3',
     apellidos: 'Vargas Salazar',
     nombres: 'Camila Andrea',
@@ -116,6 +121,7 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
   {
     id: 'p5',
+    dni: '77540922',
     apoderadoId: '3',
     apellidos: 'Vargas Salazar',
     nombres: 'Lucas Gabriel',
@@ -123,10 +129,43 @@ const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
   },
   {
     id: 'p6',
+    dni: '80194326',
     apoderadoId: '4',
     apellidos: 'Rojas Huamán',
     nombres: 'Thiago Nicolás',
     sexo: 'Masculino',
+  },
+  {
+    id: 'p7',
+    dni: '41289563',
+    apoderadoId: null,
+    apellidos: 'Quispe Mamani',
+    nombres: 'Juan Carlos',
+    sexo: 'Masculino',
+  },
+  {
+    id: 'p8',
+    dni: '44718290',
+    apoderadoId: null,
+    apellidos: 'Flores Huamán',
+    nombres: 'Ana Lucía',
+    sexo: 'Femenino',
+  },
+  {
+    id: 'p9',
+    dni: '47832104',
+    apoderadoId: null,
+    apellidos: 'Salazar Ramos',
+    nombres: 'Pedro Antonio',
+    sexo: 'Masculino',
+  },
+  {
+    id: 'p10',
+    dni: '43605817',
+    apoderadoId: null,
+    apellidos: 'Mendoza Ccahuana',
+    nombres: 'Carmen Rosa',
+    sexo: 'Femenino',
   },
 ];
 
@@ -226,6 +265,8 @@ export default function DetectaAnemiaForm() {
     useState<ApoderadoDemo | null>(null);
   const [selectedParticipante, setSelectedParticipante] =
     useState<ParticipanteDemo | null>(null);
+  const [dniParticipanteQuery, setDniParticipanteQuery] = useState('');
+  const [participanteDniMenuOpen, setParticipanteDniMenuOpen] = useState(false);
   const [participanteMenuOpen, setParticipanteMenuOpen] = useState<
     'apellidos' | 'nombres' | null
   >(null);
@@ -271,12 +312,14 @@ export default function DetectaAnemiaForm() {
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
+  const isAdult = participantAge !== null && participantAge >= 18;
   const showMinorAuthorization =
     participantAge === null || participantAge < 18;
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
   const participanteDropdownRef = useRef<HTMLDivElement>(null);
+  const participanteDniDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -298,6 +341,12 @@ export default function DetectaAnemiaForm() {
       ) {
         setParticipanteMenuOpen(null);
       }
+      if (
+        participanteDniDropdownRef.current &&
+        !participanteDniDropdownRef.current.contains(event.target as Node)
+      ) {
+        setParticipanteDniMenuOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -313,11 +362,20 @@ export default function DetectaAnemiaForm() {
     return item.dni.includes(q) || fullName.includes(q);
   });
 
+  const adultParticipantes = PARTICIPANTES_DEMO.filter(
+    (item) => item.apoderadoId === null,
+  );
+  const filteredAdultParticipantes = adultParticipantes.filter((item) => {
+    const q = dniParticipanteQuery.trim().toLowerCase();
+    const fullName = `${item.apellidos} ${item.nombres}`.toLowerCase();
+    return item.dni.includes(q) || fullName.includes(q);
+  });
+
   const availableParticipantes = selectedApoderado
     ? PARTICIPANTES_DEMO.filter(
         (item) => item.apoderadoId === selectedApoderado.id,
       )
-    : PARTICIPANTES_DEMO;
+    : PARTICIPANTES_DEMO.filter((item) => item.apoderadoId !== null);
 
   function syncParticipanteForApoderado(apoderado: ApoderadoDemo | null) {
     if (!apoderado) {
@@ -365,6 +423,18 @@ export default function DetectaAnemiaForm() {
   function handleSelectParticipante(item: ParticipanteDemo) {
     setSelectedParticipante(item);
     setParticipanteMenuOpen(null);
+  }
+
+  function handleSelectParticipanteByDni(item: ParticipanteDemo) {
+    setSelectedParticipante(item);
+    setDniParticipanteQuery(item.dni);
+    setParticipanteDniMenuOpen(false);
+  }
+
+  function handleClearParticipanteDni() {
+    setSelectedParticipante(null);
+    setDniParticipanteQuery('');
+    setParticipanteDniMenuOpen(false);
   }
 
   if (showFicha) {
@@ -562,9 +632,14 @@ export default function DetectaAnemiaForm() {
                           const nextDate = e.target.value;
                           setFechaNacimiento(nextDate);
                           const nextAge = calculateAge(nextDate);
-                          if (nextAge !== null && nextAge >= 18) {
+                          const nextIsAdult =
+                            nextAge !== null && nextAge >= 18;
+                          if (nextIsAdult && !isAdult) {
                             setAutorizacionApoderado(null);
                             handleClearApoderado();
+                            handleClearParticipanteDni();
+                          } else if (!nextIsAdult && isAdult) {
+                            handleClearParticipanteDni();
                           }
                         }}
                         className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
@@ -828,11 +903,165 @@ export default function DetectaAnemiaForm() {
                   </div>
                 )}
 
-                {/* Apellidos y Nombres del participante (selectable, linked to apoderado) */}
-                <div
-                  className="grid grid-cols-1 md:grid-cols-2 gap-5"
-                  ref={participanteDropdownRef}
-                >
+                {/* Adult participant (>= 18): DNI del participante lookup + auto-populated Apellidos & Nombres */}
+                {isAdult ? (
+                  <div className="space-y-5">
+                    <div
+                      className="space-y-2 max-w-sm"
+                      ref={participanteDniDropdownRef}
+                    >
+                      <label
+                        htmlFor="dni-participante"
+                        className="block text-sm font-semibold text-[#000077]"
+                      >
+                        DNI del participante
+                      </label>
+                      <div className="relative">
+                        <Search
+                          className="w-4 h-4 text-[#000077]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                          aria-hidden="true"
+                        />
+                        <input
+                          id="dni-participante"
+                          name="dni_participante"
+                          type="text"
+                          inputMode="numeric"
+                          role="combobox"
+                          aria-expanded={participanteDniMenuOpen}
+                          aria-autocomplete="list"
+                          autoComplete="off"
+                          placeholder="Buscar DNI del participante..."
+                          value={dniParticipanteQuery}
+                          onFocus={() => setParticipanteDniMenuOpen(true)}
+                          onChange={(e) => {
+                            const nextValue = e.target.value;
+                            setDniParticipanteQuery(nextValue);
+                            setParticipanteDniMenuOpen(true);
+                            const exactMatch =
+                              adultParticipantes.find(
+                                (item) => item.dni === nextValue.trim(),
+                              ) ?? null;
+                            setSelectedParticipante(exactMatch);
+                          }}
+                          className="w-full h-11 pl-10 pr-16 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                        />
+                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                          {dniParticipanteQuery && (
+                            <button
+                              type="button"
+                              onClick={handleClearParticipanteDni}
+                              aria-label="Limpiar DNI del participante"
+                              className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setParticipanteDniMenuOpen((prev) => !prev)
+                            }
+                            aria-label="Desplegar lista de participantes"
+                            className="p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                          >
+                            <ChevronDown
+                              className={`w-4 h-4 transition-transform ${
+                                participanteDniMenuOpen ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+                        </div>
+
+                        {participanteDniMenuOpen && (
+                          <ul
+                            role="listbox"
+                            className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
+                          >
+                            {filteredAdultParticipantes.length > 0 ? (
+                              filteredAdultParticipantes.map((item) => {
+                                const isSelected =
+                                  selectedParticipante?.id === item.id;
+                                return (
+                                  <li
+                                    key={item.id}
+                                    role="option"
+                                    aria-selected={isSelected}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleSelectParticipanteByDni(item)
+                                      }
+                                      className={`w-full px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer flex flex-col ${
+                                        isSelected
+                                          ? 'bg-[#000077]/8 text-[#000077] font-semibold'
+                                          : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
+                                      }`}
+                                    >
+                                      <span className="font-medium text-[#000077]">
+                                        {item.dni}
+                                      </span>
+                                      <span className="text-xs text-[#4D4D51]/75">
+                                        {item.apellidos}, {item.nombres}
+                                      </span>
+                                    </button>
+                                  </li>
+                                );
+                              })
+                            ) : (
+                              <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
+                                No se encontraron coincidencias
+                              </li>
+                            )}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="apellidos-participante-auto"
+                          className="block text-sm font-semibold text-[#000077]"
+                        >
+                          Apellidos del participante
+                        </label>
+                        <input
+                          id="apellidos-participante-auto"
+                          name="apellidos_participante"
+                          type="text"
+                          readOnly
+                          value={selectedParticipante?.apellidos ?? ''}
+                          placeholder="Se completa automáticamente"
+                          className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="nombres-participante-auto"
+                          className="block text-sm font-semibold text-[#000077]"
+                        >
+                          Nombres del participante
+                        </label>
+                        <input
+                          id="nombres-participante-auto"
+                          name="nombres_participante"
+                          type="text"
+                          readOnly
+                          value={selectedParticipante?.nombres ?? ''}
+                          placeholder="Se completa automáticamente"
+                          className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Minor participant (< 18): Apellidos y Nombres del participante (selectable, linked to apoderado) */
+                  <div
+                    className="grid grid-cols-1 md:grid-cols-2 gap-5"
+                    ref={participanteDropdownRef}
+                  >
                   <div className="space-y-2 relative">
                     <label
                       htmlFor="apellidos-participante"
@@ -979,6 +1208,7 @@ export default function DetectaAnemiaForm() {
                     )}
                   </div>
                 </div>
+                )}
 
                 {/* Sexo del participante (preloaded from participant table) */}
                 <div className="space-y-2 max-w-sm">
