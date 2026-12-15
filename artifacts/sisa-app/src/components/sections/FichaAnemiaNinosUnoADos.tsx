@@ -296,6 +296,7 @@ export default function FichaAnemiaNinosUnoADos({
                 <CampoDecimalNino
                   id="hemoglobina-observada-ninos-uno-dos"
                   label="9. Hemoglobina observada (g/dL)"
+                  labelClassName="min-h-10 flex items-center text-sm font-semibold text-[#000077]"
                   value={hemoglobinaObservada}
                   placeholder="Ej. 12.5"
                   onChange={setHemoglobinaObservada}
@@ -303,7 +304,7 @@ export default function FichaAnemiaNinosUnoADos({
                 <div className="space-y-2">
                   <label
                     htmlFor="hemoglobina-ajustada-ninos-uno-dos"
-                    className="block text-sm font-semibold text-[#000077]"
+                    className="min-h-10 flex items-center text-[13px] leading-5 font-semibold text-[#000077]"
                   >
                     10. Hemoglobina ajustada por altitud (g/dL)
                   </label>
@@ -334,19 +335,21 @@ export default function FichaAnemiaNinosUnoADos({
 function CampoDecimalNino({
   id,
   label,
+  labelClassName = 'block text-sm font-semibold text-[#000077]',
   value,
   placeholder,
   onChange,
 }: {
   id: string;
   label: string;
+  labelClassName?: string;
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
 }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-semibold text-[#000077]">
+      <label htmlFor={id} className={labelClassName}>
         {label}
       </label>
       <input
