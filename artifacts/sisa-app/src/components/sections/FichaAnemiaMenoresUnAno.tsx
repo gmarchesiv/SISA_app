@@ -225,15 +225,13 @@ export default function FichaAnemiaMenoresUnAno({
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
       : Number(hemoglobinaObservada.replace(',', '.'));
-  const precisionHb =
-    hemoglobinaObservada.match(/[.,](\d*)$/)?.[1]?.length ?? 0;
   const hemoglobinaAjustadaNumero =
     seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
       ? calcularHemoglobinaAjustada(valorHbObservada, altitudeMsnm)
       : null;
   const hemoglobinaAjustada =
     hemoglobinaAjustadaNumero !== null
-      ? hemoglobinaAjustadaNumero.toFixed(precisionHb)
+      ? hemoglobinaAjustadaNumero.toFixed(1)
       : '';
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&

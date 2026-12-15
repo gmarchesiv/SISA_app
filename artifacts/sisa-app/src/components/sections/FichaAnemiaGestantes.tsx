@@ -44,15 +44,13 @@ export default function FichaAnemiaGestantes({
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
       : Number(hemoglobinaObservada.replace(',', '.'));
-  const precisionHb =
-    hemoglobinaObservada.match(/[.,](\d*)$/)?.[1]?.length ?? 0;
   const hemoglobinaAjustadaValor =
     seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
       ? calcularHemoglobinaAjustada(valorHbObservada, altitudeMsnm)
       : null;
   const hemoglobinaAjustada =
     hemoglobinaAjustadaValor !== null
-      ? hemoglobinaAjustadaValor.toFixed(precisionHb)
+      ? hemoglobinaAjustadaValor.toFixed(1)
       : '';
   const hemoglobinaAjustadaNumero =
     hemoglobinaAjustada === '' ? null : Number(hemoglobinaAjustada);
