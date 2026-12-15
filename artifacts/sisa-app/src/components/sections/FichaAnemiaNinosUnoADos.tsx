@@ -12,6 +12,7 @@ export default function FichaAnemiaNinosUnoADos({
 }) {
   const [suplementoHierro, setSuplementoHierro] = useState('');
   const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
+  const [triaje, setTriaje] = useState<Record<string, string>>({});
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -132,8 +133,94 @@ export default function FichaAnemiaNinosUnoADos({
               </div>
             </fieldset>
           </section>
+
+          <section
+            aria-labelledby="triaje-ninos-uno-dos-heading"
+            className="space-y-5 pt-2"
+          >
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+              <span
+                className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+                aria-hidden="true"
+              />
+              <h3
+                id="triaje-ninos-uno-dos-heading"
+                className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+              >
+                TRIAJE
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                { name: 'peso', label: '3. Peso (kg)', placeholder: 'Ej. 8.5' },
+                { name: 'talla', label: '4. Talla (cm)', placeholder: 'Ej. 72.5' },
+                {
+                  name: 'temperatura',
+                  label: '5. Temperatura (°C)',
+                  placeholder: 'Ej. 36.5',
+                },
+                {
+                  name: 'perimetro_abdominal',
+                  label: '6. Perímetro abdominal (cm)',
+                  placeholder: 'Ej. 45.5',
+                },
+              ].map((field) => (
+                <CampoDecimalNino
+                  key={field.name}
+                  id={`triaje-ninos-uno-dos-${field.name}`}
+                  label={field.label}
+                  value={triaje[field.name] ?? ''}
+                  placeholder={field.placeholder}
+                  onChange={(value) =>
+                    setTriaje((current) => ({
+                      ...current,
+                      [field.name]: value,
+                    }))
+                  }
+                />
+              ))}
+            </div>
+          </section>
         </div>
       </section>
+    </div>
+  );
+}
+
+function CampoDecimalNino({
+  id,
+  label,
+  value,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-[#000077]">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type="text"
+        inputMode="decimal"
+        pattern="[0-9]*[.,]?[0-9]*"
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+          if (/^\d*([.,]\d*)?$/.test(nextValue)) {
+            onChange(nextValue);
+          }
+        }}
+        className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/50 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+      />
     </div>
   );
 }
