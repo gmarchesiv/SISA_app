@@ -541,8 +541,61 @@ export default function FichaAnemiaAdolescentes({
               </div>
             </fieldset>
           </section>
+          {clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia' && (
+            <PcrFerritina />
+          )}
         </div>
       </form>
     </div>
+  );
+}
+
+function PcrFerritina() {
+  const [resultado, setResultado] = useState('');
+  const pcr = resultado === '' ? NaN : Number(resultado);
+  const clasificacion = !Number.isFinite(pcr) || pcr < 0 || pcr === 5
+    ? ''
+    : pcr < 5 ? 'Sin inflamación' : 'Con inflamación';
+
+  return (
+    <section aria-labelledby="pcr-heading" className="space-y-5 pt-2">
+      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+        <span className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0" aria-hidden="true" />
+        <h3 id="pcr-heading" className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]">
+          PROTEÍNA C REACTIVA (PCR) Y FERRITINA
+        </h3>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 items-end gap-5">
+        <div className="space-y-2">
+          <label htmlFor="resultado-pcr" className="block text-sm font-semibold text-[#000077]">
+            12. Resultado de proteína C reactiva (mg/L)
+          </label>
+          <input
+            id="resultado-pcr"
+            name="resultado_pcr"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            value={resultado}
+            onChange={(event) => setResultado(event.target.value)}
+            className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+          />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="clasificacion-pcr" className="block text-sm font-semibold text-[#000077]">
+            13. Clasificación de la PCR
+          </label>
+          <input
+            id="clasificacion-pcr"
+            name="clasificacion_pcr"
+            readOnly
+            value={clasificacion}
+            placeholder={pcr === 5 ? 'Sin clasificación para 5 mg/L' : 'Se calcula automáticamente'}
+            className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/70 cursor-default"
+          />
+        </div>
+      </div>
+    </section>
   );
 }
