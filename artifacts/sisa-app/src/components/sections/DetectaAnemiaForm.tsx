@@ -216,9 +216,6 @@ export default function DetectaAnemiaForm() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
     useState<ResponsableSisa | null>(null);
-  const [aceptaParticipar, setAceptaParticipar] = useState<'si' | 'no' | null>(
-    null,
-  );
   const [fechaNacimiento, setFechaNacimiento] = useState('');
   const [autorizacionApoderado, setAutorizacionApoderado] = useState<
     'si' | 'no' | null
@@ -541,93 +538,8 @@ export default function DetectaAnemiaForm() {
               </h2>
             </div>
 
-            <fieldset className="space-y-3">
-              <legend className="text-sm font-semibold text-[#000077]">
-                ¿Acepta participar?
-              </legend>
-
-              <div className="flex flex-wrap items-center gap-6 pt-1">
-                <label className="inline-flex items-center gap-3 cursor-pointer select-none group">
-                  <input
-                    type="radio"
-                    name="acepta_participar"
-                    value="si"
-                    checked={aceptaParticipar === 'si'}
-                    onChange={() => setAceptaParticipar('si')}
-                    className="sr-only"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      aceptaParticipar === 'si'
-                        ? 'border-[#000077] bg-[#000077]/5'
-                        : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
-                    }`}
-                  >
-                    {aceptaParticipar === 'si' && (
-                      <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
-                    )}
-                  </span>
-                  <span
-                    className={`text-sm sm:text-base font-medium ${
-                      aceptaParticipar === 'si'
-                        ? 'text-[#000077] font-semibold'
-                        : 'text-[#4D4D51]'
-                    }`}
-                  >
-                    Sí
-                  </span>
-                </label>
-
-                <label className="inline-flex items-center gap-3 cursor-pointer select-none group">
-                  <input
-                    type="radio"
-                    name="acepta_participar"
-                    value="no"
-                    checked={aceptaParticipar === 'no'}
-                    onChange={() => {
-                      setAceptaParticipar('no');
-                      setFechaNacimiento('');
-                      setAutorizacionApoderado(null);
-                      handleClearApoderado();
-                      setDepartamento('');
-                      setProvincia('');
-                      setDistrito('');
-                      setDepartamentoResidencia('');
-                      setProvinciaResidencia('');
-                      setDistritoResidencia('');
-                      setEstaGestando(null);
-                    }}
-                    className="sr-only"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      aceptaParticipar === 'no'
-                        ? 'border-[#000077] bg-[#000077]/5'
-                        : 'border-[#4D4D51]/45 group-hover:border-[#1367FF]'
-                    }`}
-                  >
-                    {aceptaParticipar === 'no' && (
-                      <span className="w-3 h-3 rounded-full bg-[#FC7000]" />
-                    )}
-                  </span>
-                  <span
-                    className={`text-sm sm:text-base font-medium ${
-                      aceptaParticipar === 'no'
-                        ? 'text-[#000077] font-semibold'
-                        : 'text-[#4D4D51]'
-                    }`}
-                  >
-                    No
-                  </span>
-                </label>
-              </div>
-            </fieldset>
-
-            {aceptaParticipar === 'si' && (
-              <div className="space-y-5 pt-1">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-5 pt-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-2">
                     <label
                       htmlFor="fecha-nacimiento-participante"
@@ -1395,8 +1307,7 @@ export default function DetectaAnemiaForm() {
                     })}
                   </div>
                 </fieldset>
-              </div>
-            )}
+            </div>
           </div>
 
           {/* Action button at the end of the form */}
