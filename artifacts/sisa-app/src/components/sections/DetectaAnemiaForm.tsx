@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
+import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -279,6 +280,8 @@ export default function DetectaAnemiaForm() {
   const [estaGestando, setEstaGestando] = useState<
     'si' | 'no' | 'no_sabe' | null
   >(null);
+  const [showGestantesQuestionnaire, setShowGestantesQuestionnaire] =
+    useState(false);
   const [showFicha, setShowFicha] = useState(false);
 
   const departamentos = Object.keys(UBIGEO_DEMO);
@@ -323,6 +326,7 @@ export default function DetectaAnemiaForm() {
   useEffect(() => {
     if (!showEstaGestando) {
       setEstaGestando(null);
+      setShowGestantesQuestionnaire(false);
     }
   }, [showEstaGestando]);
 
@@ -445,6 +449,22 @@ export default function DetectaAnemiaForm() {
     setSelectedParticipante(null);
     setDniParticipanteQuery('');
     setParticipanteDniMenuOpen(false);
+  }
+
+  if (showGestantesQuestionnaire) {
+    return (
+      <FichaAnemiaGestantes
+        participantName={
+          selectedParticipante
+            ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
+            : undefined
+        }
+        onBack={() => {
+          setShowGestantesQuestionnaire(false);
+          setEstaGestando(null);
+        }}
+      />
+    );
   }
 
   if (showFicha) {
@@ -1521,7 +1541,12 @@ export default function DetectaAnemiaForm() {
                             name="esta_gestando"
                             value={option.value}
                             checked={isChecked}
-                            onChange={() => setEstaGestando(option.value)}
+                            onChange={() => {
+                              setEstaGestando(option.value);
+                              setShowGestantesQuestionnaire(
+                                option.value === 'si',
+                              );
+                            }}
                             className="sr-only"
                           />
                           <span
