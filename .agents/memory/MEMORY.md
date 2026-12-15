@@ -1,2 +1,3 @@
 - [SISA Salud project rules and branding](sisa-project-rules.md) — build strictly screen-by-screen from user prompts in Spanish using Sistemas Analíticos Brand Book colors and logo.
 - [Hemoglobin altitude adjustment](hemoglobin-altitude-adjustment.md) — use the prior-four-month residence altitude and the shared correction brackets across anemia questionnaires.
+- [Infant anemia age bands](infant-anemia-age-bands.md) — use confirmed day/month cutoffs for under-six-month classification; “No sabe” follows the term-born row.

@@ -48,6 +48,163 @@ export function calculateCompletedMonths(
   return months >= 0 ? months : null;
 }
 
+export function calculateAgeInDays(
+  isoDate: string,
+  today = new Date(),
+): number | null {
+  if (!isoDate) return null;
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((part) => !Number.isInteger(part))) {
+    return null;
+  }
+  const [year, month, day] = parts;
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    return null;
+  }
+  const birthUtc = Date.UTC(year, month - 1, day);
+  const todayUtc = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const ageDays = Math.floor((todayUtc - birthUtc) / 86_400_000);
+  return ageDays >= 0 ? ageDays : null;
+}
+
+export function clasificarAnemiaMenorDeUnAno(
+  hemoglobinaAjustada: number | null,
+  edadDias: number | null,
+  edadMeses: number | null,
+  respuestaNacimiento: string,
+): { valor: string; nota: string } {
+  const resultadoVacio = { valor: '', nota: '' };
+  if (
+    hemoglobinaAjustada === null ||
+    !Number.isFinite(hemoglobinaAjustada)
+  ) {
+    return resultadoVacio;
+  }
+  if (edadMeses === null || edadMeses < 0) {
+    return {
+      valor: '',
+      nota: 'No se pudo calcular la edad desde la fecha de nacimiento.',
+    };
+  }
+
+  if (edadMeses >= 6) {
+    if (hemoglobinaAjustada < 7) {
+      return { valor: 'Anemia severa', nota: '' };
+    }
+    if (hemoglobinaAjustada < 9.5) {
+      return { valor: 'Anemia moderada', nota: '' };
+    }
+    if (hemoglobinaAjustada < 10.5) {
+      return { valor: 'Anemia leve', nota: '' };
+    }
+    return { valor: 'Sin anemia', nota: '' };
+  }
+
+  const esPrematuro = respuestaNacimiento === 'si';
+  const esTermino =
+    respuestaNacimiento === 'no' || respuestaNacimiento === 'no_sabe';
+  if (!esPrematuro && !esTermino) {
+    return {
+      valor: '',
+      nota: 'Responda la pregunta 1 para clasificar a menores de 6 meses.',
+    };
+  }
+
+  if (esPrematuro) {
+    if (edadDias === null) {
+      return {
+        valor: '',
+        nota: 'No se pudo calcular la edad desde la fecha de nacimiento.',
+      };
+    }
+    if (edadDias <= 6) {
+      return {
+        valor: hemoglobinaAjustada <= 13 ? 'Con anemia' : 'Sin anemia',
+        nota: '',
+      };
+    }
+    if (edadDias <= 27) {
+      return {
+        valor: hemoglobinaAjustada <= 10 ? 'Con anemia' : 'Sin anemia',
+        nota: '',
+      };
+    }
+    if (edadMeses < 2) {
+      return {
+        valor: hemoglobinaAjustada <= 8 ? 'Con anemia' : 'Sin anemia',
+        nota: '',
+      };
+    }
+    if (hemoglobinaAjustada < 13.5) {
+      return { valor: 'Con anemia', nota: '' };
+    }
+    if (hemoglobinaAjustada <= 18.5) {
+      return { valor: 'Sin anemia', nota: '' };
+    }
+    return {
+      valor: '',
+      nota: 'El resultado está fuera del rango indicado en la tabla para este grupo.',
+    };
+  }
+
+  if (edadMeses < 2) {
+    if (hemoglobinaAjustada < 13.5) {
+      return {
+        valor: 'Con anemia',
+        nota:
+          respuestaNacimiento === 'no_sabe'
+            ? '“No sabe” se clasifica como nacido a término.'
+            : '',
+      };
+    }
+    if (hemoglobinaAjustada <= 18.5) {
+      return {
+        valor: 'Sin anemia',
+        nota:
+          respuestaNacimiento === 'no_sabe'
+            ? '“No sabe” se clasifica como nacido a término.'
+            : '',
+      };
+    }
+    return {
+      valor: '',
+      nota: 'El resultado está fuera del rango indicado en la tabla para este grupo.',
+    };
+  }
+
+  if (hemoglobinaAjustada < 9.5) {
+    return {
+      valor: 'Con anemia',
+      nota:
+        respuestaNacimiento === 'no_sabe'
+          ? '“No sabe” se clasifica como nacido a término.'
+          : '',
+    };
+  }
+  if (hemoglobinaAjustada <= 13.5) {
+    return {
+      valor: 'Sin anemia',
+      nota:
+        respuestaNacimiento === 'no_sabe'
+          ? '“No sabe” se clasifica como nacido a término.'
+          : '',
+    };
+  }
+  return {
+    valor: '',
+    nota: 'El resultado está fuera del rango indicado en la tabla para este grupo.',
+  };
+}
+
 export default function FichaAnemiaMenoresUnAno({
   participantName,
   participantDateOfBirth,
@@ -85,6 +242,16 @@ export default function FichaAnemiaMenoresUnAno({
       ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
       : '';
   const edadMeses = calculateCompletedMonths(participantDateOfBirth);
+  const edadDias = calculateAgeInDays(participantDateOfBirth);
+  const resultadoClasificacion =
+    hemoglobinaAjustada === ''
+      ? { valor: '', nota: '' }
+      : clasificarAnemiaMenorDeUnAno(
+          Number(hemoglobinaAjustada),
+          edadDias,
+          edadMeses,
+          respuestas[1] ?? '',
+        );
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -248,37 +415,61 @@ export default function FichaAnemiaMenoresUnAno({
             )}
 
             {seTomoHemoglobina === 'si' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <CampoDecimalMenor
-                  id="hemoglobina-observada-menores"
-                  label="11. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
-                  value={hemoglobinaObservada}
-                  placeholder="Ej. 12.5"
-                  onChange={setHemoglobinaObservada}
-                />
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <CampoDecimalMenor
+                    id="hemoglobina-observada-menores"
+                    label="11. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
+                    value={hemoglobinaObservada}
+                    placeholder="Ej. 12.5"
+                    onChange={setHemoglobinaObservada}
+                  />
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="hemoglobina-ajustada-menores"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      12. Hemoglobina ajustada por altitud (g/dL)
+                    </label>
+                    <input
+                      id="hemoglobina-ajustada-menores"
+                      name="hemoglobina_ajustada_menores"
+                      type="text"
+                      readOnly
+                      value={hemoglobinaAjustada}
+                      placeholder="Se calcula automáticamente"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                    />
+                    {mensajeAjusteAltitud && (
+                      <p className="text-xs text-[#4D4D51]" role="status">
+                        {mensajeAjusteAltitud}
+                      </p>
+                    )}
+                  </div>
+                </div>
                 <div className="space-y-2">
                   <label
-                    htmlFor="hemoglobina-ajustada-menores"
+                    htmlFor="clasificacion-anemia-menores"
                     className="block text-sm font-semibold text-[#000077]"
                   >
-                    12. Hemoglobina ajustada por altitud (g/dL)
+                    13. Clasificación de la anemia según la hemoglobina ajustada y la edad
                   </label>
                   <input
-                    id="hemoglobina-ajustada-menores"
-                    name="hemoglobina_ajustada_menores"
+                    id="clasificacion-anemia-menores"
+                    name="clasificacion_anemia_menores"
                     type="text"
                     readOnly
-                    value={hemoglobinaAjustada}
+                    value={resultadoClasificacion.valor}
                     placeholder="Se calcula automáticamente"
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
-                  {mensajeAjusteAltitud && (
+                  {resultadoClasificacion.nota && (
                     <p className="text-xs text-[#4D4D51]" role="status">
-                      {mensajeAjusteAltitud}
+                      {resultadoClasificacion.nota}
                     </p>
                   )}
                 </div>
-              </div>
+              </>
             )}
           </section>
         </div>
