@@ -466,6 +466,7 @@ export default function DetectaAnemiaForm({
             ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
             : undefined
         }
+        altitudeMsnm={altitudResidenciaMsnm}
         participantDateOfBirth={fechaNacimiento}
         onBack={() => setShowMenoresUnAnoQuestionnaire(false)}
       />
@@ -481,6 +482,7 @@ export default function DetectaAnemiaForm({
             : undefined
         }
         participantAge={participantAge}
+        altitudeMsnm={altitudResidenciaMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={() => {
           setShowGestantesQuestionnaire(false);
@@ -499,6 +501,7 @@ export default function DetectaAnemiaForm({
       <FichaAnemiaAdolescentes
         participantName={participantFullName}
         participantAge={participantAge}
+        altitudeMsnm={altitudResidenciaMsnm}
         onBack={() => setShowFicha(false)}
       />
     );

@@ -1,15 +1,21 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import CierreDerivacionGestantes from './CierreDerivacionGestantes';
+import {
+  calcularHemoglobinaAjustada,
+  mensajeAjusteAltitudNoDisponible,
+} from './hemoglobinaAltitud';
 
 export default function FichaAnemiaGestantes({
   participantName,
   participantAge,
+  altitudeMsnm,
   onBack,
   onContinueAcompanaAnemia,
 }: {
   participantName?: string;
   participantAge?: number | null;
+  altitudeMsnm: number | null;
   onBack: () => void;
   onContinueAcompanaAnemia: () => void;
 }) {
@@ -40,14 +46,24 @@ export default function FichaAnemiaGestantes({
       : Number(hemoglobinaObservada.replace(',', '.'));
   const precisionHb =
     hemoglobinaObservada.match(/[.,](\d*)$/)?.[1]?.length ?? 0;
-  const hemoglobinaAjustada =
+  const hemoglobinaAjustadaValor =
     seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
-      ? (valorHbObservada - 2).toFixed(precisionHb)
+      ? calcularHemoglobinaAjustada(valorHbObservada, altitudeMsnm)
+      : null;
+  const hemoglobinaAjustada =
+    hemoglobinaAjustadaValor !== null
+      ? hemoglobinaAjustadaValor.toFixed(precisionHb)
       : '';
   const hemoglobinaAjustadaNumero =
-    hemoglobinaAjustada === '' ? Number.NaN : Number(hemoglobinaAjustada);
+    hemoglobinaAjustada === '' ? null : Number(hemoglobinaAjustada);
+  const mensajeAjusteAltitud =
+    seTomoHemoglobina === 'si' &&
+    hemoglobinaObservada.trim() !== '' &&
+    hemoglobinaAjustada === ''
+      ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
+      : '';
   let clasificacionAnemia = '';
-  if (trimestre && Number.isFinite(hemoglobinaAjustadaNumero)) {
+  if (trimestre && hemoglobinaAjustadaNumero !== null) {
     if (hemoglobinaAjustadaNumero < 7) {
       clasificacionAnemia = 'Anemia severa';
     } else if (trimestre === 'Segundo trimestre') {
@@ -295,6 +311,11 @@ export default function FichaAnemiaGestantes({
                       placeholder="Se calcula automáticamente"
                       className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                     />
+                    {mensajeAjusteAltitud && (
+                      <p className="text-xs text-[#4D4D51]" role="status">
+                        {mensajeAjusteAltitud}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="space-y-2">

@@ -2,16 +2,22 @@ import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import AccionSegunResultado, { type ClasificacionAnemia } from './AccionSegunResultado';
 import CierreDerivacion from './CierreDerivacion';
+import {
+  calcularHemoglobinaAjustada,
+  mensajeAjusteAltitudNoDisponible,
+} from './hemoglobinaAltitud';
 
 interface FichaAnemiaAdolescentesProps {
   participantName?: string;
   participantAge?: number | null;
+  altitudeMsnm: number | null;
   onBack: () => void;
 }
 
 export default function FichaAnemiaAdolescentes({
   participantName,
   participantAge,
+  altitudeMsnm,
   onBack,
 }: FichaAnemiaAdolescentesProps) {
   const [tomaSuplementoHierro, setTomaSuplementoHierro] = useState<
@@ -38,11 +44,17 @@ export default function FichaAnemiaAdolescentes({
       ? Number(hemoglobinaObservada)
       : Number.NaN;
   const adjustedHbValue =
-    q9Enabled && !Number.isNaN(parsedObservedHb)
-      ? Math.max(0, parsedObservedHb - 2.0)
+    q9Enabled && Number.isFinite(parsedObservedHb)
+      ? calcularHemoglobinaAjustada(parsedObservedHb, altitudeMsnm)
       : null;
   const hemoglobinaAjustada =
     adjustedHbValue !== null ? adjustedHbValue.toFixed(1) : '';
+  const mensajeAjusteAltitud =
+    q9Enabled &&
+    hemoglobinaObservada.trim() !== '' &&
+    hemoglobinaAjustada === ''
+      ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
+      : '';
   // Demo thresholds use the value displayed in question 10.
   let clasificacionAnemia: ClasificacionAnemia | null = null;
   if (hemoglobinaAjustada !== '') {
@@ -483,6 +495,11 @@ export default function FichaAnemiaAdolescentes({
                   placeholder="Se calcula automáticamente"
                   className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                 />
+                {mensajeAjusteAltitud && (
+                  <p className="text-xs text-[#4D4D51]" role="status">
+                    {mensajeAjusteAltitud}
+                  </p>
+                )}
               </div>
             </div>
 

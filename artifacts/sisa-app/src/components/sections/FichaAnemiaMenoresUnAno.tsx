@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import {
+  calcularHemoglobinaAjustada,
+  mensajeAjusteAltitudNoDisponible,
+} from './hemoglobinaAltitud';
 
 export function calculateCompletedMonths(
   isoDate: string,
@@ -47,10 +51,12 @@ export function calculateCompletedMonths(
 export default function FichaAnemiaMenoresUnAno({
   participantName,
   participantDateOfBirth,
+  altitudeMsnm,
   onBack,
 }: {
   participantName?: string;
   participantDateOfBirth: string;
+  altitudeMsnm: number | null;
   onBack: () => void;
 }) {
   const [respuestas, setRespuestas] = useState<Record<number, string>>({});
@@ -64,9 +70,19 @@ export default function FichaAnemiaMenoresUnAno({
       : Number(hemoglobinaObservada.replace(',', '.'));
   const precisionHb =
     hemoglobinaObservada.match(/[.,](\d*)$/)?.[1]?.length ?? 0;
-  const hemoglobinaAjustada =
+  const hemoglobinaAjustadaNumero =
     seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
-      ? (valorHbObservada - 2).toFixed(precisionHb)
+      ? calcularHemoglobinaAjustada(valorHbObservada, altitudeMsnm)
+      : null;
+  const hemoglobinaAjustada =
+    hemoglobinaAjustadaNumero !== null
+      ? hemoglobinaAjustadaNumero.toFixed(precisionHb)
+      : '';
+  const mensajeAjusteAltitud =
+    seTomoHemoglobina === 'si' &&
+    hemoglobinaObservada.trim() !== '' &&
+    hemoglobinaAjustada === ''
+      ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
       : '';
   const edadMeses = calculateCompletedMonths(participantDateOfBirth);
 
@@ -256,6 +272,11 @@ export default function FichaAnemiaMenoresUnAno({
                     placeholder="Se calcula automáticamente"
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
+                  {mensajeAjusteAltitud && (
+                    <p className="text-xs text-[#4D4D51]" role="status">
+                      {mensajeAjusteAltitud}
+                    </p>
+                  )}
                 </div>
               </div>
             )}
