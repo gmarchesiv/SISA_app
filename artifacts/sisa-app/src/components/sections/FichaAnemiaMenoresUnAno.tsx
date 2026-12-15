@@ -266,6 +266,7 @@ export default function FichaAnemiaMenoresUnAno({
   const [resultadoFerritina, setResultadoFerritina] = useState('');
   const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
   const [accionConAnemia, setAccionConAnemia] = useState('');
+  const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -594,7 +595,8 @@ export default function FichaAnemiaMenoresUnAno({
           )}
 
           {(resultadoClasificacion.valor === 'Sin anemia' ||
-            mostrarAccionAnemia) && (
+            mostrarAccionAnemia ||
+            resultadoClasificacion.valor === 'Anemia severa') && (
             <section
               aria-labelledby="accion-anemia-menores-heading"
               className="space-y-5 pt-2"
@@ -658,6 +660,36 @@ export default function FichaAnemiaMenoresUnAno({
                           value={accion}
                           checked={accionConAnemia === accion}
                           onChange={() => setAccionConAnemia(accion)}
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {resultadoClasificacion.valor === 'Anemia severa' && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    20. Anemia severa: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Referencia inmediata a un establecimiento de mayor capacidad resolutiva',
+                      'La persona o el apoderado rechazó la referencia',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="accion_menores_20"
+                          value={accion}
+                          checked={accionAnemiaSevera === accion}
+                          onChange={() => setAccionAnemiaSevera(accion)}
                           className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
                         />
                         <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
