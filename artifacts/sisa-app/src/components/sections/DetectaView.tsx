@@ -35,11 +35,13 @@ const DETECTA_BUTTONS: DetectaButtonItem[] = [
 interface DetectaViewProps {
   activeSubSection: DetectaSubSectionId | null;
   onSelectSubSection: (id: DetectaSubSectionId | null) => void;
+  onContinueAcompanaAnemia: () => void;
 }
 
 export default function DetectaView({
   activeSubSection,
   onSelectSubSection,
+  onContinueAcompanaAnemia,
 }: DetectaViewProps) {
   const currentSubItem =
     DETECTA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -68,7 +70,11 @@ export default function DetectaView({
           </button>
         </div>
         <div className="flex-1">
-          {currentSubItem.id === 'anemia' && <DetectaAnemiaForm />}
+          {currentSubItem.id === 'anemia' && (
+            <DetectaAnemiaForm
+              onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+            />
+          )}
         </div>
       </section>
     );

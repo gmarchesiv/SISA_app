@@ -251,7 +251,11 @@ const UBIGEO_DEMO: Record<string, Record<string, Record<string, number>>> = {
   },
 };
 
-export default function DetectaAnemiaForm() {
+export default function DetectaAnemiaForm({
+  onContinueAcompanaAnemia,
+}: {
+  onContinueAcompanaAnemia: () => void;
+}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
@@ -460,6 +464,7 @@ export default function DetectaAnemiaForm() {
             : undefined
         }
         participantAge={participantAge}
+        onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={() => {
           setShowGestantesQuestionnaire(false);
           setEstaGestando(null);

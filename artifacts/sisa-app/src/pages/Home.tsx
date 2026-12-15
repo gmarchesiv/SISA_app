@@ -115,6 +115,12 @@ export default function Home({
     setLocation('/');
   }
 
+  function handleContinueAcompanaAnemia() {
+    setActiveAcompanaSubSection('anemia');
+    setActiveSection('acompana');
+    setMobileMenuOpen(false);
+  }
+
   const sidebarContent = (
     <div className="h-full flex flex-col bg-[#000077] text-white select-none">
       {/* Brand header inside sidebar */}
@@ -256,6 +262,7 @@ export default function Home({
               <DetectaView
                 activeSubSection={activeDetectaSubSection}
                 onSelectSubSection={setActiveDetectaSubSection}
+                onContinueAcompanaAnemia={handleContinueAcompanaAnemia}
               />
             ) : activeSection === 'gestiona' ? (
               <GestionaView

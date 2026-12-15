@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import CierreDerivacionGestantes from './CierreDerivacionGestantes';
 
 export default function FichaAnemiaGestantes({
   participantName,
   participantAge,
   onBack,
+  onContinueAcompanaAnemia,
 }: {
   participantName?: string;
   participantAge?: number | null;
   onBack: () => void;
+  onContinueAcompanaAnemia: () => void;
 }) {
   const [semanasGestacion, setSemanasGestacion] = useState('');
   const [controlPrenatal, setControlPrenatal] = useState('');
@@ -334,6 +337,9 @@ export default function FichaAnemiaGestantes({
               </>
             )}
           </section>
+          <CierreDerivacionGestantes
+            onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+          />
         </div>
       </section>
     </div>
