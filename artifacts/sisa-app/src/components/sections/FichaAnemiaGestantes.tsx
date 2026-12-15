@@ -289,12 +289,91 @@ export default function FichaAnemiaGestantes({
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
                 </div>
+                {clasificacionAnemia !== '' &&
+                  clasificacionAnemia !== 'Sin anemia' && (
+                    <FerritinaPcrGestantes trimestre={trimestre} />
+                  )}
               </>
             )}
           </section>
         </div>
       </section>
     </div>
+  );
+}
+
+function FerritinaPcrGestantes({ trimestre }: { trimestre: string }) {
+  const [resultadoFerritina, setResultadoFerritina] = useState('');
+  const [resultadoPcr, setResultadoPcr] = useState('');
+  const ferritina =
+    resultadoFerritina.trim() === ''
+      ? Number.NaN
+      : Number(resultadoFerritina.replace(',', '.'));
+
+  let clasificacionFerritina = '';
+  if (trimestre === 'Primer trimestre' && Number.isFinite(ferritina)) {
+    clasificacionFerritina =
+      ferritina >= 15
+        ? 'Sin deficiencia de hierro'
+        : 'Deficiencia de hierro';
+  } else if (
+    trimestre === 'Segundo trimestre' ||
+    trimestre === 'Tercer trimestre'
+  ) {
+    clasificacionFerritina = 'Sin corte definido en la norma';
+  }
+
+  return (
+    <section aria-labelledby="ferritina-pcr-gestantes-heading" className="space-y-5 pt-2">
+      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+        <span className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0" aria-hidden="true" />
+        <h3
+          id="ferritina-pcr-gestantes-heading"
+          className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+        >
+          FERRITINA Y PROTEÍNA C REACTIVA (PCR)
+        </h3>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <CampoDecimal
+          id="resultado-ferritina-gestantes"
+          label="13. Resultado de ferritina (µg/L)"
+          value={resultadoFerritina}
+          onChange={setResultadoFerritina}
+          placeholder="Ej. 24.5"
+        />
+        <div className="space-y-2">
+          <label
+            htmlFor="clasificacion-ferritina-gestantes"
+            className="block text-sm font-semibold text-[#000077]"
+          >
+            14. Clasificación de la ferritina
+          </label>
+          <input
+            id="clasificacion-ferritina-gestantes"
+            name="clasificacion_ferritina_gestantes"
+            type="text"
+            readOnly
+            value={clasificacionFerritina}
+            placeholder="Se calcula automáticamente"
+            className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <CampoDecimal
+        id="resultado-pcr-gestantes"
+        label="16. Resultado de proteína C reactiva (mg/L)"
+        value={resultadoPcr}
+        onChange={setResultadoPcr}
+        placeholder="Ej. 4.2"
+      />
+
+      <p className="rounded-lg border border-[#1367FF]/15 bg-[#1367FF]/[0.04] px-4 py-3 text-sm leading-6 text-[#4D4D51]">
+        Nota: La norma técnica no da un valor de PCR para gestantes ni ajusta la ferritina por inflamación en el embarazo. El resultado se registra como un referencia para el médico del establecimiento de salud.
+      </p>
+    </section>
   );
 }
 
