@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import {
+  calcularHemoglobinaAjustada,
+  mensajeAjusteAltitudNoDisponible,
+} from './hemoglobinaAltitud';
 
 export default function FichaAnemiaNinosUnoADos({
   participantName,
   participantAge,
+  altitudeMsnm,
   onBack,
 }: {
   participantName?: string;
   participantAge?: number | null;
+  altitudeMsnm: number | null;
   onBack: () => void;
 }) {
   const [suplementoHierro, setSuplementoHierro] = useState('');
@@ -16,6 +22,24 @@ export default function FichaAnemiaNinosUnoADos({
   const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
   const [motivoNoTomaHemoglobina, setMotivoNoTomaHemoglobina] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const valorHbObservada =
+    hemoglobinaObservada.trim() === ''
+      ? Number.NaN
+      : Number(hemoglobinaObservada.replace(',', '.'));
+  const hemoglobinaAjustadaValor =
+    seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
+      ? calcularHemoglobinaAjustada(valorHbObservada, altitudeMsnm)
+      : null;
+  const hemoglobinaAjustada =
+    hemoglobinaAjustadaValor !== null
+      ? hemoglobinaAjustadaValor.toFixed(1)
+      : '';
+  const mensajeAjusteAltitud =
+    seTomoHemoglobina === 'si' &&
+    hemoglobinaObservada.trim() !== '' &&
+    hemoglobinaAjustada === ''
+      ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
+      : '';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -268,13 +292,37 @@ export default function FichaAnemiaNinosUnoADos({
             )}
 
             {seTomoHemoglobina === 'si' && (
-              <CampoDecimalNino
-                id="hemoglobina-observada-ninos-uno-dos"
-                label="9. Hemoglobina observada (g/dL)"
-                value={hemoglobinaObservada}
-                placeholder="Ej. 12.5"
-                onChange={setHemoglobinaObservada}
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <CampoDecimalNino
+                  id="hemoglobina-observada-ninos-uno-dos"
+                  label="9. Hemoglobina observada (g/dL)"
+                  value={hemoglobinaObservada}
+                  placeholder="Ej. 12.5"
+                  onChange={setHemoglobinaObservada}
+                />
+                <div className="space-y-2">
+                  <label
+                    htmlFor="hemoglobina-ajustada-ninos-uno-dos"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    10. Hemoglobina ajustada por altitud (g/dL)
+                  </label>
+                  <input
+                    id="hemoglobina-ajustada-ninos-uno-dos"
+                    name="hemoglobina_ajustada_ninos_uno_dos"
+                    type="text"
+                    readOnly
+                    value={hemoglobinaAjustada}
+                    placeholder="Se calcula automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                  {mensajeAjusteAltitud && (
+                    <p className="text-xs text-[#4D4D51]" role="status">
+                      {mensajeAjusteAltitud}
+                    </p>
+                  )}
+                </div>
+              </div>
             )}
           </section>
         </div>
