@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 export default function FichaAnemiaNinosUnoADos({
@@ -9,6 +10,9 @@ export default function FichaAnemiaNinosUnoADos({
   participantAge?: number | null;
   onBack: () => void;
 }) {
+  const [suplementoHierro, setSuplementoHierro] = useState('');
+  const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
+
   return (
     <div className="py-6 w-full max-w-3xl">
       <div className="mb-4">
@@ -48,6 +52,86 @@ export default function FichaAnemiaNinosUnoADos({
               )}
             </div>
           )}
+        </div>
+        <div className="p-6 sm:p-8 space-y-7">
+          <section
+            aria-labelledby="antecedentes-ninos-uno-dos-heading"
+            className="space-y-5"
+          >
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+              <span
+                className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+                aria-hidden="true"
+              />
+              <h3
+                id="antecedentes-ninos-uno-dos-heading"
+                className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+              >
+                ANTECEDENTES
+              </h3>
+            </div>
+
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                1. ¿Recibe suplemento de hierro o micronutrientes?
+              </legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="suplemento_hierro_ninos_uno_dos"
+                      value={option.value}
+                      checked={suplementoHierro === option.value}
+                      onChange={() => setSuplementoHierro(option.value)}
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                2. ¿Le han dicho antes que tiene anemia?
+              </legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                  { value: 'no_sabe', label: 'No sabe' },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="diagnostico_previo_anemia_ninos_uno_dos"
+                      value={option.value}
+                      checked={diagnosticoPrevioAnemia === option.value}
+                      onChange={() =>
+                        setDiagnosticoPrevioAnemia(option.value)
+                      }
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </section>
         </div>
       </section>
     </div>
