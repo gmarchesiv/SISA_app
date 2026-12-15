@@ -314,7 +314,7 @@ export default function DetectaAnemiaForm() {
   const participantAge = calculateAge(fechaNacimiento);
   const isAdult = participantAge !== null && participantAge >= 18;
   const showMinorAuthorization =
-    participantAge === null || participantAge < 18;
+    participantAge !== null && participantAge < 18;
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
@@ -671,6 +671,8 @@ export default function DetectaAnemiaForm() {
                   </div>
                 </div>
 
+                {participantAge !== null && (
+                  <>
                 {showMinorAuthorization && (
                   <fieldset className="space-y-3">
                     <legend className="text-sm font-semibold text-[#000077]">
@@ -1537,6 +1539,8 @@ export default function DetectaAnemiaForm() {
                     })}
                   </div>
                 </fieldset>
+                  </>
+                )}
             </div>
           </div>
 
