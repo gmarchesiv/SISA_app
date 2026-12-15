@@ -12,6 +12,19 @@ export default function FichaAnemiaMenoresUnAno({
 }) {
   const [respuestas, setRespuestas] = useState<Record<number, string>>({});
   const [triaje, setTriaje] = useState<Record<string, string>>({});
+  const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
+  const [motivoNoToma, setMotivoNoToma] = useState('');
+  const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const valorHbObservada =
+    hemoglobinaObservada.trim() === ''
+      ? Number.NaN
+      : Number(hemoglobinaObservada.replace(',', '.'));
+  const precisionHb =
+    hemoglobinaObservada.match(/[.,](\d*)$/)?.[1]?.length ?? 0;
+  const hemoglobinaAjustada =
+    seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
+      ? (valorHbObservada - 2).toFixed(precisionHb)
+      : '';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -125,6 +138,84 @@ export default function FichaAnemiaMenoresUnAno({
               ))}
             </div>
           </section>
+
+          <section aria-labelledby="hemoglobina-menores-heading" className="space-y-5 pt-2">
+            <SectionHeading id="hemoglobina-menores-heading">
+              HEMOGLOBINA
+            </SectionHeading>
+            <PreguntaAntecedentes
+              numero={9}
+              grupo="muestra_hemoglobina_menores"
+              pregunta="¿Se tomó la muestra de hemoglobina?"
+              valor={seTomoHemoglobina}
+              onChange={(valor) => {
+                setSeTomoHemoglobina(valor);
+                setMotivoNoToma('');
+                setHemoglobinaObservada('');
+              }}
+            />
+
+            {seTomoHemoglobina === 'no' && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                  10. Motivo por el que no se tomó
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    'La persona o el apoderado no aceptó',
+                    'No fue posible tomarla',
+                    'Otro',
+                  ].map((motivo) => (
+                    <label
+                      key={motivo}
+                      className="inline-flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        name="motivo_no_toma_hemoglobina_menores"
+                        value={motivo}
+                        checked={motivoNoToma === motivo}
+                        onChange={() => setMotivoNoToma(motivo)}
+                        className="w-5 h-5 accent-[#FC7000]"
+                      />
+                      <span className="text-sm sm:text-base text-[#4D4D51]">
+                        {motivo}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {seTomoHemoglobina === 'si' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <CampoDecimalMenor
+                  id="hemoglobina-observada-menores"
+                  label="11. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
+                  value={hemoglobinaObservada}
+                  placeholder="Ej. 12.5"
+                  onChange={setHemoglobinaObservada}
+                />
+                <div className="space-y-2">
+                  <label
+                    htmlFor="hemoglobina-ajustada-menores"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    12. Hemoglobina ajustada por altitud (g/dL)
+                  </label>
+                  <input
+                    id="hemoglobina-ajustada-menores"
+                    name="hemoglobina_ajustada_menores"
+                    type="text"
+                    readOnly
+                    value={hemoglobinaAjustada}
+                    placeholder="Se calcula automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       </section>
     </div>
@@ -153,12 +244,14 @@ function SectionHeading({
 
 function PreguntaAntecedentes({
   numero,
+  grupo,
   pregunta,
   valor,
   onChange,
   incluyeNoSabe = false,
 }: {
   numero: number;
+  grupo?: string;
   pregunta: string;
   valor: string;
   onChange: (value: string) => void;
@@ -188,7 +281,7 @@ function PreguntaAntecedentes({
           >
             <input
               type="radio"
-              name={`antecedente_menores_${numero}`}
+              name={`${grupo ?? 'antecedente_menores'}_${numero}`}
               value={opcion.value}
               checked={valor === opcion.value}
               onChange={() => onChange(opcion.value)}
