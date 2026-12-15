@@ -1,13 +1,56 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
+export function calculateCompletedMonths(
+  isoDate: string,
+  today = new Date(),
+): number | null {
+  if (!isoDate) return null;
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((part) => !Number.isInteger(part))) {
+    return null;
+  }
+  const [year, month, day] = parts;
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    return null;
+  }
+
+  let months =
+    (today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month);
+  if (months < 0) return null;
+
+  const anniversaryYear = year + Math.floor((month - 1 + months) / 12);
+  const anniversaryMonthIndex = (month - 1 + months) % 12;
+  const anniversaryMonth = anniversaryMonthIndex + 1;
+  const lastDayOfAnniversaryMonth = new Date(
+    anniversaryYear,
+    anniversaryMonth,
+    0,
+  ).getDate();
+  const anniversaryDay = Math.min(day, lastDayOfAnniversaryMonth);
+  const isBeforeMonthlyAnniversary =
+    today.getFullYear() < anniversaryYear ||
+    (today.getFullYear() === anniversaryYear &&
+      today.getMonth() + 1 < anniversaryMonth) ||
+    (today.getFullYear() === anniversaryYear &&
+      today.getMonth() + 1 === anniversaryMonth &&
+      today.getDate() < anniversaryDay);
+  if (isBeforeMonthlyAnniversary) months -= 1;
+  return months >= 0 ? months : null;
+}
+
 export default function FichaAnemiaMenoresUnAno({
   participantName,
-  participantAge,
+  participantDateOfBirth,
   onBack,
 }: {
   participantName?: string;
-  participantAge?: number | null;
+  participantDateOfBirth: string;
   onBack: () => void;
 }) {
   const [respuestas, setRespuestas] = useState<Record<number, string>>({});
@@ -25,6 +68,7 @@ export default function FichaAnemiaMenoresUnAno({
     seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
       ? (valorHbObservada - 2).toFixed(precisionHb)
       : '';
+  const edadMeses = calculateCompletedMonths(participantDateOfBirth);
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -56,9 +100,9 @@ export default function FichaAnemiaMenoresUnAno({
           {participantName && (
             <div className="text-sm text-[#000077] bg-[#000077]/[0.03] border border-[#000077]/10 rounded-lg px-3.5 py-2">
               <div className="font-semibold">{participantName}</div>
-              {participantAge !== null && participantAge !== undefined && (
+              {edadMeses !== null && (
                 <div className="text-xs text-[#4D4D51]/80">
-                  {participantAge} {participantAge === 1 ? 'año' : 'años'}
+                  {edadMeses} {edadMeses === 1 ? 'mes' : 'meses'}
                 </div>
               )}
             </div>

@@ -466,7 +466,7 @@ export default function DetectaAnemiaForm({
             ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
             : undefined
         }
-        participantAge={participantAge}
+        participantDateOfBirth={fechaNacimiento}
         onBack={() => setShowMenoresUnAnoQuestionnaire(false)}
       />
     );
