@@ -552,10 +552,23 @@ export default function FichaAnemiaAdolescentes({
 
 function PcrFerritina() {
   const [resultado, setResultado] = useState('');
+  const [resultadoFerritina, setResultadoFerritina] = useState('');
   const pcr = resultado === '' ? NaN : Number(resultado);
   const clasificacion = !Number.isFinite(pcr) || pcr < 0 || pcr === 5
     ? ''
     : pcr < 5 ? 'Sin inflamación' : 'Con inflamación';
+  const ferritina = resultadoFerritina === '' ? NaN : Number(resultadoFerritina);
+  const sinCriterio = clasificacion === 'Sin inflamación' && ferritina === 15;
+  let clasificacionFerritina = '';
+  if (clasificacion && Number.isFinite(ferritina) && ferritina >= 0 && !sinCriterio) {
+    // Demo only: confirm the direction of the inflammation cutoff before clinical use.
+    const deficiencia = clasificacion === 'Sin inflamación'
+      ? ferritina < 15
+      : ferritina >= 70;
+    clasificacionFerritina = deficiencia
+      ? 'Con deficiencia de hierro'
+      : 'Sin deficiencia de hierro';
+  }
 
   return (
     <section aria-labelledby="pcr-heading" className="space-y-5 pt-2">
@@ -592,6 +605,35 @@ function PcrFerritina() {
             readOnly
             value={clasificacion}
             placeholder={pcr === 5 ? 'Sin clasificación para 5 mg/L' : 'Se calcula automáticamente'}
+            className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/70 cursor-default"
+          />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="resultado-ferritina" className="block text-sm font-semibold text-[#000077]">
+            14. Resultado de ferritina (µg/L)
+          </label>
+          <input
+            id="resultado-ferritina"
+            name="resultado_ferritina"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            value={resultadoFerritina}
+            onChange={(event) => setResultadoFerritina(event.target.value)}
+            className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+          />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="clasificacion-ferritina" className="block text-sm font-semibold text-[#000077]">
+            15. Clasificación de la ferritina
+          </label>
+          <input
+            id="clasificacion-ferritina"
+            name="clasificacion_ferritina"
+            readOnly
+            value={clasificacionFerritina}
+            placeholder={sinCriterio ? 'Sin clasificación para 15 µg/L' : 'Se calcula automáticamente'}
             className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/70 cursor-default"
           />
         </div>
