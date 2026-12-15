@@ -5,6 +5,11 @@ import {
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
 
+const ESTABLECIMIENTOS_DEMO = [
+  'Hospital Regional Docente de Huaraz',
+  'Hospital de Apoyo de Huari',
+];
+
 export function calculateCompletedMonths(
   isoDate: string,
   today = new Date(),
@@ -250,11 +255,13 @@ export default function FichaAnemiaMenoresUnAno({
   participantName,
   participantDateOfBirth,
   altitudeMsnm,
+  onContinueAcompanaAnemia,
   onBack,
 }: {
   participantName?: string;
   participantDateOfBirth: string;
   altitudeMsnm: number | null;
+  onContinueAcompanaAnemia: () => void;
   onBack: () => void;
 }) {
   const [respuestas, setRespuestas] = useState<Record<number, string>>({});
@@ -267,6 +274,11 @@ export default function FichaAnemiaMenoresUnAno({
   const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
   const [accionConAnemia, setAccionConAnemia] = useState('');
   const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
+  const [derivacion, setDerivacion] = useState('');
+  const [establecimientoDerivacion, setEstablecimientoDerivacion] =
+    useState('');
+  const [responsableDerivacion, setResponsableDerivacion] = useState('');
+  const [observaciones, setObservaciones] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -726,6 +738,132 @@ export default function FichaAnemiaMenoresUnAno({
                 setRespuestas((current) => ({ ...current, 22: valor }))
               }
             />
+          </section>
+
+          <section
+            aria-labelledby="derivacion-menores-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="derivacion-menores-heading">
+              DERIVACIÓN
+            </SectionHeading>
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                23. ¿Se derivó al menor a un establecimiento de salud?
+              </legend>
+              <div className="flex flex-col gap-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                  {
+                    value: 'acompanamiento_sisa',
+                    label: 'Continúa el acompañamiento con SISA',
+                  },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="derivacion_menores"
+                      value={option.value}
+                      checked={derivacion === option.value}
+                      onChange={() => {
+                        setDerivacion(option.value);
+                        if (option.value === 'acompanamiento_sisa') {
+                          onContinueAcompanaAnemia();
+                        }
+                      }}
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {derivacion === 'si' && (
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="establecimiento-derivacion-menores"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    24. Nombre del establecimiento de salud al que se derivó
+                  </label>
+                  <select
+                    id="establecimiento-derivacion-menores"
+                    name="establecimiento_derivacion_menores"
+                    value={establecimientoDerivacion}
+                    onChange={(event) =>
+                      setEstablecimientoDerivacion(event.target.value)
+                    }
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  >
+                    <option value="" disabled>
+                      Seleccionar establecimiento...
+                    </option>
+                    {ESTABLECIMIENTOS_DEMO.map((nombre) => (
+                      <option key={nombre} value={nombre}>
+                        {nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="responsable-establecimiento-menores"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    25. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
+                  </label>
+                  <input
+                    id="responsable-establecimiento-menores"
+                    name="responsable_establecimiento_menores"
+                    type="text"
+                    value={responsableDerivacion}
+                    onChange={(event) =>
+                      setResponsableDerivacion(event.target.value)
+                    }
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section
+            aria-labelledby="observaciones-menores-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="observaciones-menores-heading">
+              OBSERVACIONES
+            </SectionHeading>
+            <div className="space-y-2">
+              <label
+                htmlFor="observaciones-menores"
+                className="block text-sm font-semibold text-[#000077]"
+              >
+                26. Observaciones
+              </label>
+              <textarea
+                id="observaciones-menores"
+                name="observaciones_menores"
+                rows={4}
+                value={observaciones}
+                onChange={(event) => setObservaciones(event.target.value)}
+                className="w-full px-3.5 py-3 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] resize-y focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+              />
+              {derivacion === 'no' && observaciones.trim() !== '' && (
+                <p className="text-sm font-semibold text-[#000077]" role="status">
+                  Caso cerrado
+                </p>
+              )}
+            </div>
           </section>
         </div>
       </section>
