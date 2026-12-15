@@ -29,6 +29,14 @@ export default function FichaAnemiaGestantes({
         : semanas < 25
           ? 'Segundo trimestre'
           : 'Tercer trimestre';
+  const valorHbObservada =
+    hemoglobinaObservada.trim() === ''
+      ? Number.NaN
+      : Number(hemoglobinaObservada.replace(',', '.'));
+  const hemoglobinaAjustada =
+    seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
+      ? (valorHbObservada - 2).toFixed(1)
+      : '';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -213,13 +221,32 @@ export default function FichaAnemiaGestantes({
             )}
 
             {seTomoHemoglobina === 'si' && (
-              <CampoDecimal
-                id="hemoglobina-observada-gestantes"
-                label="10. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
-                value={hemoglobinaObservada}
-                onChange={setHemoglobinaObservada}
-                placeholder="Ej. 12.5"
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <CampoDecimal
+                  id="hemoglobina-observada-gestantes"
+                  label="10. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
+                  value={hemoglobinaObservada}
+                  onChange={setHemoglobinaObservada}
+                  placeholder="Ej. 12.5"
+                />
+                <div className="space-y-2">
+                  <label
+                    htmlFor="hemoglobina-ajustada-gestantes"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    11. Hemoglobina ajustada por altitud (g/dL)
+                  </label>
+                  <input
+                    id="hemoglobina-ajustada-gestantes"
+                    name="hemoglobina_ajustada_gestantes"
+                    type="text"
+                    readOnly
+                    value={hemoglobinaAjustada}
+                    placeholder="Se calcula automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                </div>
+              </div>
             )}
           </section>
         </div>
