@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import AccionSegunResultado, { type ClasificacionAnemia } from './AccionSegunResultado';
 
 interface FichaAnemiaAdolescentesProps {
   participantName?: string;
@@ -40,12 +41,7 @@ export default function FichaAnemiaAdolescentes({
       : null;
   const hemoglobinaAjustada =
     adjustedHbValue !== null ? adjustedHbValue.toFixed(1) : '';
-  const clasificacionAnemia:
-    | 'sin_anemia'
-    | 'anemia_leve'
-    | 'anemia_moderada'
-    | 'anemia_severa'
-    | null =
+  const clasificacionAnemia: ClasificacionAnemia | null =
     adjustedHbValue === null
       ? null
       : adjustedHbValue > 12
@@ -543,6 +539,9 @@ export default function FichaAnemiaAdolescentes({
           </section>
           {clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia' && (
             <PcrFerritina />
+          )}
+          {clasificacionAnemia !== null && (
+            <AccionSegunResultado clasificacion={clasificacionAnemia} />
           )}
         </div>
       </form>
