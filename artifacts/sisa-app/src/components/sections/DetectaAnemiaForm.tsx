@@ -315,6 +315,16 @@ export default function DetectaAnemiaForm() {
   const isAdult = participantAge !== null && participantAge >= 18;
   const showMinorAuthorization =
     participantAge !== null && participantAge < 18;
+  const showEstaGestando =
+    selectedParticipante?.sexo === 'Femenino' &&
+    participantAge !== null &&
+    participantAge >= 12;
+
+  useEffect(() => {
+    if (!showEstaGestando) {
+      setEstaGestando(null);
+    }
+  }, [showEstaGestando]);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
@@ -1485,7 +1495,8 @@ export default function DetectaAnemiaForm() {
                   />
                 </div>
 
-                {/* ¿Está gestando? */}
+                {/* ¿Está gestando? (only if Femenino and age >= 12) */}
+                {showEstaGestando && (
                 <fieldset className="space-y-3 pt-1">
                   <legend className="text-sm font-semibold text-[#000077]">
                     ¿Está gestando?
@@ -1539,6 +1550,7 @@ export default function DetectaAnemiaForm() {
                     })}
                   </div>
                 </fieldset>
+                )}
                   </>
                 )}
             </div>
