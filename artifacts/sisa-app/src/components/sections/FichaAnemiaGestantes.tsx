@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 export default function FichaAnemiaGestantes({
@@ -9,6 +10,17 @@ export default function FichaAnemiaGestantes({
   participantAge?: number | null;
   onBack: () => void;
 }) {
+  const [semanasGestacion, setSemanasGestacion] = useState('');
+  const semanas = semanasGestacion === '' ? Number.NaN : Number(semanasGestacion);
+  const trimestre =
+    !Number.isFinite(semanas) || semanas < 0 || !Number.isInteger(semanas)
+      ? ''
+      : semanas <= 12
+        ? 'Primer trimestre'
+        : semanas < 25
+          ? 'Segundo trimestre'
+          : 'Tercer trimestre';
+
   return (
     <div className="py-6 w-full max-w-3xl">
       <div className="mb-4">
@@ -47,7 +59,46 @@ export default function FichaAnemiaGestantes({
             </div>
           )}
         </div>
-        <div className="min-h-48" aria-label="Cuestionario de gestantes pendiente de completar" />
+        <div className="p-6 sm:p-8 space-y-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-2">
+              <label
+                htmlFor="semanas-gestacion"
+                className="block text-sm font-semibold text-[#000077]"
+              >
+                1. Semanas de gestación
+              </label>
+              <input
+                id="semanas-gestacion"
+                name="semanas_gestacion"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                value={semanasGestacion}
+                onChange={(event) => setSemanasGestacion(event.target.value)}
+                className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+              />
+            </div>
+            <div className="space-y-2">
+              <label
+                htmlFor="trimestre-gestacion"
+                className="block text-sm font-semibold text-[#000077]"
+              >
+                Trimestre
+              </label>
+              <input
+                id="trimestre-gestacion"
+                name="trimestre_gestacion"
+                type="text"
+                readOnly
+                value={trimestre}
+                placeholder="Se calcula automáticamente"
+                className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
