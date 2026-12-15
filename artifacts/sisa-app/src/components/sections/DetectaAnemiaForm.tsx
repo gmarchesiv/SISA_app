@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
+import { ArrowLeft, Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
 import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnAno';
@@ -16,6 +16,13 @@ function calculateAge(isoDate: string): number | null {
     age -= 1;
   }
   return age >= 0 ? age : null;
+}
+
+export function isAdultMaleOutsideEnabledRange(
+  sexo: ParticipanteDemo['sexo'] | undefined,
+  age: number | null,
+): boolean {
+  return sexo === 'Masculino' && age !== null && age > 17;
 }
 
 interface ResponsableSisa {
@@ -290,6 +297,7 @@ export default function DetectaAnemiaForm({
   const [showMenoresUnAnoQuestionnaire, setShowMenoresUnAnoQuestionnaire] =
     useState(false);
   const [showFicha, setShowFicha] = useState(false);
+  const [showEdadNoConsiderada, setShowEdadNoConsiderada] = useState(false);
 
   const departamentos = Object.keys(UBIGEO_DEMO);
   const provincias = departamento
@@ -322,6 +330,8 @@ export default function DetectaAnemiaForm({
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
+  const edadFueraDeRango =
+    isAdultMaleOutsideEnabledRange(selectedParticipante?.sexo, participantAge);
   const isAdult = participantAge !== null && participantAge >= 18;
   const showMinorAuthorization =
     participantAge !== null && participantAge < 18;
@@ -489,6 +499,40 @@ export default function DetectaAnemiaForm({
           setEstaGestando(null);
         }}
       />
+    );
+  }
+
+  if (showEdadNoConsiderada) {
+    return (
+      <div className="py-6 w-full max-w-3xl">
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => setShowEdadNoConsiderada(false)}
+            className="inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Volver a datos del participante</span>
+          </button>
+        </div>
+        <section className="bg-white rounded-2xl border border-[#000077]/14 shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)] overflow-hidden">
+          <div
+            className="h-1.5 w-full bg-gradient-to-r from-white via-[#FFAD5F] to-[#FC7000]"
+            aria-hidden="true"
+          />
+          <div className="px-6 sm:px-8 py-8 sm:py-10">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider uppercase bg-[#FC7000]/12 text-[#FC7000] border border-[#FC7000]/25">
+              ETAPA: DETECTA
+            </span>
+            <h2 className="mt-4 font-[Montserrat] text-lg sm:text-xl font-bold tracking-tight text-[#000077]">
+              Fin de la ficha
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#4D4D51]" role="status">
+              El rango de edad no está considerado dentro de los casos habilitados.
+            </p>
+          </div>
+        </section>
+      </div>
     );
   }
 
@@ -1611,6 +1655,8 @@ export default function DetectaAnemiaForm({
                   setShowMenoresUnAnoQuestionnaire(true);
                 } else if (estaGestando === 'si') {
                   setShowGestantesQuestionnaire(true);
+                } else if (edadFueraDeRango) {
+                  setShowEdadNoConsiderada(true);
                 } else {
                   setShowFicha(true);
                 }
