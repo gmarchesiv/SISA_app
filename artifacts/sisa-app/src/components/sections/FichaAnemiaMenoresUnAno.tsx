@@ -702,6 +702,31 @@ export default function FichaAnemiaMenoresUnAno({
               )}
             </section>
           )}
+
+          <section
+            aria-labelledby="cierre-menores-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="cierre-menores-heading">CIERRE</SectionHeading>
+            <PreguntaAntecedentes
+              numero={21}
+              grupo="cierre_menores"
+              pregunta="¿Se brindó consejería sobre alimentación, suplementación e higiene?"
+              valor={respuestas[21] ?? ''}
+              onChange={(valor) =>
+                setRespuestas((current) => ({ ...current, 21: valor }))
+              }
+            />
+            <PreguntaAntecedentes
+              numero={22}
+              grupo="cierre_menores"
+              pregunta="¿Se entregó la constancia con el resultado?"
+              valor={respuestas[22] ?? ''}
+              onChange={(valor) =>
+                setRespuestas((current) => ({ ...current, 22: valor }))
+              }
+            />
+          </section>
         </div>
       </section>
     </div>
