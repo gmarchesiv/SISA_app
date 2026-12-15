@@ -264,6 +264,7 @@ export default function FichaAnemiaMenoresUnAno({
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [resultadoPcr, setResultadoPcr] = useState('');
   const [resultadoFerritina, setResultadoFerritina] = useState('');
+  const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -582,6 +583,51 @@ export default function FichaAnemiaMenoresUnAno({
                   />
                 </div>
               </div>
+            </section>
+          )}
+
+          {resultadoClasificacion.valor === 'Sin anemia' && (
+            <section
+              aria-labelledby="accion-anemia-menores-heading"
+              className="space-y-5 pt-2"
+            >
+              <SectionHeading id="accion-anemia-menores-heading">
+                ACCIÓN SEGÚN EL RESULTADO
+              </SectionHeading>
+              <fieldset className="space-y-3">
+                <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                  18. Sin anemia: acción realizada
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
+                    'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
+                  ].map((accion) => (
+                    <label
+                      key={accion}
+                      className="flex items-start gap-3 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        name="accion_menores_18"
+                        value={accion}
+                        checked={accionesSinAnemia.includes(accion)}
+                        onChange={(event) =>
+                          setAccionesSinAnemia((current) =>
+                            event.target.checked
+                              ? [...current, accion]
+                              : current.filter((item) => item !== accion),
+                          )
+                        }
+                        className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                      />
+                      <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                        {accion}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </section>
           )}
         </div>
