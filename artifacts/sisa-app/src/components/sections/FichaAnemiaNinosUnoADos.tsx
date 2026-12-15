@@ -34,6 +34,16 @@ export default function FichaAnemiaNinosUnoADos({
     hemoglobinaAjustadaValor !== null
       ? hemoglobinaAjustadaValor.toFixed(1)
       : '';
+  const clasificacionAnemia =
+    participantAge === 1 && hemoglobinaAjustadaValor !== null
+      ? hemoglobinaAjustadaValor < 7
+        ? 'Anemia severa'
+        : hemoglobinaAjustadaValor >= 10.5
+          ? 'Sin anemia'
+          : hemoglobinaAjustadaValor >= 9.5
+            ? 'Anemia leve'
+            : 'Anemia moderada'
+      : '';
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&
     hemoglobinaObservada.trim() !== '' &&
@@ -323,6 +333,26 @@ export default function FichaAnemiaNinosUnoADos({
                     </p>
                   )}
                 </div>
+              </div>
+            )}
+            {seTomoHemoglobina === 'si' && (
+              <div className="space-y-2">
+                <label
+                  htmlFor="clasificacion-anemia-ninos-uno-dos"
+                  className="block text-sm font-semibold text-[#000077]"
+                >
+                  11. Clasificación de la anemia según la hemoglobina ajustada y
+                  la edad
+                </label>
+                <input
+                  id="clasificacion-anemia-ninos-uno-dos"
+                  name="clasificacion_anemia_ninos_uno_dos"
+                  type="text"
+                  readOnly
+                  value={clasificacionAnemia}
+                  placeholder="Se calcula automáticamente"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                />
               </div>
             )}
           </section>
