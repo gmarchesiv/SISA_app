@@ -1,33 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
-import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
-import FichaAnemiaMenores1Ano from '@/components/sections/FichaAnemiaMenores1Ano';
-import FichaAnemiaNinos1a2 from '@/components/sections/FichaAnemiaNinos1a2';
-import FichaAnemiaNinos2a5 from '@/components/sections/FichaAnemiaNinos2a5';
-import FichaAnemiaNinos5a11 from '@/components/sections/FichaAnemiaNinos5a11';
-
-type FichaAnemiaCategory =
-  | 'gestantes'
-  | 'menores_1'
-  | 'ninos_1_2'
-  | 'ninos_2_5'
-  | 'ninos_5_11'
-  | 'adolescentes';
-
-function resolveFichaCategory(
-  age: number | null,
-  estaGestando: 'si' | 'no' | 'no_sabe' | null,
-): FichaAnemiaCategory | null {
-  if (estaGestando === 'si') return 'gestantes';
-  if (age === null) return null;
-  if (age === 0) return 'menores_1';
-  if (age === 1) return 'ninos_1_2';
-  if (age >= 2 && age <= 4) return 'ninos_2_5';
-  if (age >= 5 && age <= 11) return 'ninos_5_11';
-  if (age >= 12 && age <= 17) return 'adolescentes';
-  return null;
-}
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -306,10 +279,7 @@ export default function DetectaAnemiaForm() {
   const [estaGestando, setEstaGestando] = useState<
     'si' | 'no' | 'no_sabe' | null
   >(null);
-  const [activeFicha, setActiveFicha] = useState<FichaAnemiaCategory | null>(
-    null,
-  );
-  const [fichaNotice, setFichaNotice] = useState<string | null>(null);
+  const [showFicha, setShowFicha] = useState(false);
 
   const departamentos = Object.keys(UBIGEO_DEMO);
   const provincias = departamento
@@ -355,10 +325,6 @@ export default function DetectaAnemiaForm() {
       setEstaGestando(null);
     }
   }, [showEstaGestando]);
-
-  useEffect(() => {
-    setFichaNotice(null);
-  }, [fechaNacimiento, estaGestando]);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
@@ -481,44 +447,18 @@ export default function DetectaAnemiaForm() {
     setParticipanteDniMenuOpen(false);
   }
 
-  function handleCrearFicha() {
-    const category = resolveFichaCategory(participantAge, estaGestando);
-    if (!category) {
-      setFichaNotice(
-        participantAge === null
-          ? 'Ingrese la fecha de nacimiento para determinar la ficha correspondiente.'
-          : 'No hay una ficha configurada para adultos (18 años o más) que no estén gestando.',
-      );
-      return;
-    }
-    setFichaNotice(null);
-    setActiveFicha(category);
-  }
-
-  if (activeFicha) {
+  if (showFicha) {
     const participantFullName = selectedParticipante
       ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
       : undefined;
-    const sharedProps = {
-      participantName: participantFullName,
-      participantAge,
-      onBack: () => setActiveFicha(null),
-    };
 
-    switch (activeFicha) {
-      case 'gestantes':
-        return <FichaAnemiaGestantes {...sharedProps} />;
-      case 'menores_1':
-        return <FichaAnemiaMenores1Ano {...sharedProps} />;
-      case 'ninos_1_2':
-        return <FichaAnemiaNinos1a2 {...sharedProps} />;
-      case 'ninos_2_5':
-        return <FichaAnemiaNinos2a5 {...sharedProps} />;
-      case 'ninos_5_11':
-        return <FichaAnemiaNinos5a11 {...sharedProps} />;
-      case 'adolescentes':
-        return <FichaAnemiaAdolescentes {...sharedProps} />;
-    }
+    return (
+      <FichaAnemiaAdolescentes
+        participantName={participantFullName}
+        participantAge={participantAge}
+        onBack={() => setShowFicha(false)}
+      />
+    );
   }
 
   return (
@@ -1617,15 +1557,10 @@ export default function DetectaAnemiaForm() {
           </div>
 
           {/* Action button at the end of the form */}
-          <div className="pt-4 border-t border-[#000077]/10 flex flex-wrap items-center justify-end gap-4">
-            {fichaNotice && (
-              <p className="text-xs sm:text-sm text-[#FC7000] font-medium mr-auto">
-                {fichaNotice}
-              </p>
-            )}
+          <div className="pt-4 border-t border-[#000077]/10 flex justify-end">
             <button
               type="button"
-              onClick={handleCrearFicha}
+              onClick={() => setShowFicha(true)}
               className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm"
             >
               <FileEdit className="w-4 h-4 shrink-0" />
