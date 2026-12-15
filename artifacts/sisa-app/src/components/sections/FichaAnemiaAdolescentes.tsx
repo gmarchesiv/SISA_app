@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 
 type ClasificacionAnemia =
@@ -66,6 +66,20 @@ export default function FichaAnemiaAdolescentes({
 
   const showPcrFerritina =
     clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia';
+  const nextSection = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = nextSection.current;
+    if (!section) return;
+    // Reveal the follow-up without moving focus away from the numeric input.
+    const input = document.getElementById('hemoglobina-observada');
+    if (!input) return;
+    const needed = section.getBoundingClientRect().top + 160 - window.innerHeight;
+    const available = input.getBoundingClientRect().top - 60;
+    if (needed > 0 && available > 0) {
+      window.scrollBy({ top: Math.min(needed, available), behavior: 'instant' });
+    }
+  }, [clasificacionAnemia]);
 
   const parsedPcr =
     showPcrFerritina && pcrResultado.trim() !== ''
@@ -583,9 +597,7 @@ export default function FichaAnemiaAdolescentes({
                         name="clasificacion_anemia"
                         value={option.value}
                         checked={isChecked}
-                        readOnly
-                        disabled={!q9Enabled}
-                        tabIndex={-1}
+                        disabled
                         className="sr-only"
                       />
                       <span
@@ -613,12 +625,20 @@ export default function FichaAnemiaAdolescentes({
                   );
                 })}
               </div>
+              <p role="status" className="text-sm text-[#000077]">
+                {clasificacionAnemia === null
+                  ? 'La clasificación se calcula automáticamente con la hemoglobina observada de la pregunta 9.'
+                  : showPcrFerritina
+                    ? '↓ Continúe con la pregunta 12: PCR y ferritina.'
+                    : '↓ Continúe con la pregunta 16: acción realizada.'}
+              </p>
             </fieldset>
           </section>
 
           {/* PROTEÍNA C REACTIVA (PCR) Y FERRITINA (only when Q11 is not Sin Anemia) */}
           {showPcrFerritina && (
             <section
+              ref={nextSection}
               aria-labelledby="pcr-ferritina-heading"
               className="space-y-5 pt-2"
             >
@@ -724,6 +744,7 @@ export default function FichaAnemiaAdolescentes({
           {/* ACCIÓN SEGÚN EL RESULTADO */}
           {clasificacionAnemia !== null && (
             <section
+              ref={showPcrFerritina ? undefined : nextSection}
               aria-labelledby="accion-resultado-heading"
               className="space-y-5 pt-2"
             >
