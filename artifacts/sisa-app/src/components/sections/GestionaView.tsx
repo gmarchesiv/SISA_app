@@ -127,14 +127,21 @@ export default function GestionaView({
       casoEnGestion.esNinosUnoDos ||
       casoEnGestion.edad === 1 ||
       casoEnGestion.edad === 2;
-    const esCasoNino = esCasoMenorUnAno || esCasoNinosUnoDos;
+    const esCasoNinosTresCuatro =
+      casoEnGestion.esNinosTresCuatro ||
+      casoEnGestion.edad === 3 ||
+      casoEnGestion.edad === 4;
+    const esCasoNino =
+      esCasoMenorUnAno || esCasoNinosUnoDos || esCasoNinosTresCuatro;
     const fichaTitle = esCasoGestante
       ? 'Ficha Gestiona Anemia - Gestantes'
       : esCasoMenorUnAno
         ? 'Ficha Gestiona Anemia - Niños Menores de 1 Año'
         : esCasoNinosUnoDos
           ? 'Ficha Gestiona Anemia - Niños 1 y 2 años'
-        : 'Ficha Gestiona Anemia - Adolescentes';
+          : esCasoNinosTresCuatro
+            ? 'Ficha Gestiona Anemia - Niños 3 y 4 años'
+            : 'Ficha Gestiona Anemia - Adolescentes';
     const preguntaContactoLlamada = esCasoGestante
       ? '3. ¿Se logró el contacto por llamada con la gestante o su apoderado?'
       : esCasoNino

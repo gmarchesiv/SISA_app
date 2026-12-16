@@ -392,6 +392,7 @@ export default function DetectaAnemiaForm({
       esGestante: estaGestando === 'si',
       esMenorUnAno: participantAge === 0,
       esNinosUnoDos: participantAge === 1 || participantAge === 2,
+      esNinosTresCuatro: participantAge === 3 || participantAge === 4,
     };
 
     if (
@@ -408,7 +409,8 @@ export default function DetectaAnemiaForm({
       casoCreado.telefonoParticipante === payload.telefonoParticipante &&
       casoCreado.esGestante === payload.esGestante &&
       casoCreado.esMenorUnAno === payload.esMenorUnAno &&
-      casoCreado.esNinosUnoDos === payload.esNinosUnoDos
+      casoCreado.esNinosUnoDos === payload.esNinosUnoDos &&
+      casoCreado.esNinosTresCuatro === payload.esNinosTresCuatro
     ) {
       abrirFichaSeleccionada();
       return;

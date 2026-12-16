@@ -35,6 +35,7 @@ export interface CasoInput {
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
+  esNinosTresCuatro: boolean;
 }
 
 export interface Caso {
@@ -58,6 +59,7 @@ export interface Caso {
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
+  esNinosTresCuatro: boolean;
 }
 
 export interface ErrorResponse {

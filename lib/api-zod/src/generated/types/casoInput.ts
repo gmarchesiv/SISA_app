@@ -32,4 +32,5 @@ export interface CasoInput {
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
+  esNinosTresCuatro: boolean;
 }

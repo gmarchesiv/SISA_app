@@ -27,4 +27,5 @@ export interface Caso {
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
+  esNinosTresCuatro: boolean;
 }
