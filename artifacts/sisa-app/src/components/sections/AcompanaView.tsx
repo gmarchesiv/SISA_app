@@ -1,14 +1,21 @@
-import { useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import type { Caso } from '@workspace/api-client-react';
 import {
   ArrowLeft,
+  ChevronDown,
   Droplet,
   HeartHandshake,
   HeartPulse,
+  Search,
   Stethoscope,
   Thermometer,
+  X,
 } from 'lucide-react';
 import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
+import {
+  RESPONSABLES_DEMO,
+  type ResponsableSisa,
+} from '@/components/sections/responsablesSisa';
 
 export type AcompanaSubSectionId =
   | 'anemia'
@@ -43,8 +50,45 @@ export default function AcompanaView({
   onSelectSubSection,
 }: AcompanaViewProps) {
   const [casoEnAcompana, setCasoEnAcompana] = useState<Caso | null>(null);
+  const [responsableQuery, setResponsableQuery] = useState('');
+  const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
+  const [selectedResponsable, setSelectedResponsable] =
+    useState<ResponsableSisa | null>(null);
+  const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     ACOMPANA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        responsableDropdownRef.current &&
+        !responsableDropdownRef.current.contains(event.target as Node)
+      ) {
+        setResponsableMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const filteredResponsables = RESPONSABLES_DEMO.filter((responsable) =>
+    responsable.nombre
+      .toLowerCase()
+      .includes(responsableQuery.trim().toLowerCase()),
+  );
+
+  function selectResponsable(responsable: ResponsableSisa) {
+    setSelectedResponsable(responsable);
+    setResponsableQuery(responsable.nombre);
+    setResponsableMenuOpen(false);
+  }
+
+  function clearResponsable() {
+    setSelectedResponsable(null);
+    setResponsableQuery('');
+    setResponsableMenuOpen(false);
+  }
 
   if (activeSubSection === 'anemia' && casoEnAcompana) {
     const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
@@ -88,7 +132,149 @@ export default function AcompanaView({
               {casoEnAcompana.numeroCaso}
             </p>
           </div>
-          <div className="min-h-40 p-6 sm:p-8" />
+          <div className="space-y-7 p-6 sm:p-8">
+            <section aria-labelledby="acompana-datos-visita">
+              <div className="mb-5 flex items-center gap-2.5 border-b border-[#000077]/12 pb-2.5">
+                <span
+                  className="h-5 w-1 shrink-0 rounded-full bg-[#FC7000]"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="acompana-datos-visita"
+                  className="font-[Montserrat] text-sm font-bold tracking-wider text-[#000077] sm:text-base"
+                >
+                  DATOS DE LA VISITA
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <fieldset className="space-y-3">
+                  <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                    1. Responsable de SISA en ACOMPAÑA: apellidos y nombres
+                  </legend>
+                  <div className="relative" ref={responsableDropdownRef}>
+                    <Search
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#000077]/70"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="responsable-sisa-acompana"
+                      data-testid="input-responsable-sisa-acompana"
+                      type="text"
+                      role="combobox"
+                      aria-expanded={responsableMenuOpen}
+                      aria-controls="lista-responsables-sisa-acompana"
+                      aria-autocomplete="list"
+                      autoComplete="off"
+                      placeholder="Buscar responsable..."
+                      value={responsableQuery}
+                      onFocus={() => setResponsableMenuOpen(true)}
+                      onChange={(event) => {
+                        const nextValue = event.target.value;
+                        setResponsableQuery(nextValue);
+                        setResponsableMenuOpen(true);
+                        if (
+                          selectedResponsable &&
+                          nextValue !== selectedResponsable.nombre
+                        ) {
+                          setSelectedResponsable(null);
+                        }
+                      }}
+                      className="h-11 w-full rounded-lg border border-[#4D4D51]/25 bg-white pl-10 pr-16 text-sm text-[#000077] placeholder:text-[#4D4D51]/55 transition-colors focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                    />
+                    <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
+                      {responsableQuery && (
+                        <button
+                          type="button"
+                          data-testid="button-clear-responsable-sisa-acompana"
+                          onClick={clearResponsable}
+                          aria-label="Limpiar selección"
+                          className="cursor-pointer rounded-md p-1 text-[#4D4D51]/70 transition-colors hover:text-[#000077]"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        data-testid="button-toggle-responsables-sisa-acompana"
+                        onClick={() =>
+                          setResponsableMenuOpen((previous) => !previous)
+                        }
+                        aria-label="Desplegar lista de responsables"
+                        className="cursor-pointer rounded-md p-1 text-[#4D4D51]/70 transition-colors hover:text-[#000077]"
+                      >
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${
+                            responsableMenuOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+                    {responsableMenuOpen && (
+                      <ul
+                        id="lista-responsables-sisa-acompana"
+                        role="listbox"
+                        className="absolute z-20 mt-1.5 max-h-56 w-full overflow-y-auto rounded-xl border border-[#000077]/15 bg-white py-1.5 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)]"
+                      >
+                        {filteredResponsables.length > 0 ? (
+                          filteredResponsables.map((responsable) => {
+                            const isSelected =
+                              selectedResponsable?.id === responsable.id;
+                            return (
+                              <li
+                                key={responsable.id}
+                                role="option"
+                                aria-selected={isSelected}
+                              >
+                                <button
+                                  type="button"
+                                  data-testid={`option-responsable-sisa-acompana-${responsable.id}`}
+                                  onClick={() => selectResponsable(responsable)}
+                                  className={`flex w-full cursor-pointer flex-col px-3.5 py-2.5 text-left text-sm transition-colors ${
+                                    isSelected
+                                      ? 'bg-[#000077]/8 font-semibold text-[#000077]'
+                                      : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
+                                  }`}
+                                >
+                                  <span>{responsable.nombre}</span>
+                                  <span className="text-xs text-[#4D4D51]/75">
+                                    {responsable.cargo}
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })
+                        ) : (
+                          <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
+                            No se encontraron coincidencias
+                          </li>
+                        )}
+                      </ul>
+                    )}
+                  </div>
+                </fieldset>
+
+                <div className="space-y-3">
+                  <label
+                    htmlFor="cargo-responsable-sisa-acompana"
+                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+                  >
+                    2. Responsable de SISA en ACOMPAÑA: cargo
+                  </label>
+                  <input
+                    id="cargo-responsable-sisa-acompana"
+                    data-testid="input-cargo-responsable-sisa-acompana"
+                    type="text"
+                    readOnly
+                    value={selectedResponsable?.cargo ?? ''}
+                    placeholder="Se completa automáticamente"
+                    className="h-11 w-full cursor-default rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] px-3.5 text-sm text-[#000077] placeholder:text-[#4D4D51]/50 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
       </section>
     );
