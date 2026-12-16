@@ -134,6 +134,7 @@ export default function AcompanaCierrePlan({
     adjustedValue !== null ? adjustedValue.toFixed(1) : '';
   const showNoSampleReason = !esUltimaVisita || muestraCierre === 'no';
   const showClosingResults = !esUltimaVisita || muestraCierre === 'si';
+  const showFollowupClosingDetails = permitirMotivoCierre || esUltimaVisita;
 
   return (
     <section
@@ -294,7 +295,7 @@ export default function AcompanaCierrePlan({
         </fieldset>
       </fieldset>
 
-      {permitirMotivoCierre && (
+      {showFollowupClosingDetails && (
         <>
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
