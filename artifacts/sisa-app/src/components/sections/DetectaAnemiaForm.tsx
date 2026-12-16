@@ -38,6 +38,7 @@ interface ApoderadoDemo {
   dni: string;
   apellidos: string;
   nombres: string;
+  telefono?: string | null;
 }
 
 interface ParticipanteDemo {
@@ -47,11 +48,17 @@ interface ParticipanteDemo {
   apellidos: string;
   nombres: string;
   sexo: 'Masculino' | 'Femenino';
+  telefono?: string | null;
 }
 
 // Placeholder list for previewing the guardian DNI lookup until the backend is connected
 const APODERADOS_DEMO: ApoderadoDemo[] = [
-  { id: '1', dni: '42851934', apellidos: 'Chávez Medina', nombres: 'Rosaura' },
+  {
+    id: '1',
+    dni: '42851934',
+    apellidos: 'Chávez Medina',
+    nombres: 'Rosaura',
+  },
   {
     id: '2',
     dni: '45120876',
@@ -501,6 +508,8 @@ export default function DetectaAnemiaForm({
       nombresApoderado: apoderado?.nombres ?? null,
       apellidosApoderado: apoderado?.apellidos ?? null,
       dniApoderado: apoderado?.dni ?? null,
+      telefonoApoderado: apoderado?.telefono ?? null,
+      telefonoParticipante: selectedParticipante.telefono ?? null,
     };
 
     if (
@@ -512,7 +521,9 @@ export default function DetectaAnemiaForm({
       casoCreado.dniParticipante === payload.dniParticipante &&
       casoCreado.nombresApoderado === payload.nombresApoderado &&
       casoCreado.apellidosApoderado === payload.apellidosApoderado &&
-      casoCreado.dniApoderado === payload.dniApoderado
+      casoCreado.dniApoderado === payload.dniApoderado &&
+      casoCreado.telefonoApoderado === payload.telefonoApoderado &&
+      casoCreado.telefonoParticipante === payload.telefonoParticipante
     ) {
       abrirFichaSeleccionada();
       return;

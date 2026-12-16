@@ -11,6 +11,8 @@ export const casosTable = pgTable("casos", {
   nombresApoderado: text("nombres_apoderado"),
   apellidosApoderado: text("apellidos_apoderado"),
   dniApoderado: text("dni_apoderado"),
+  telefonoApoderado: text("telefono_apoderado"),
+  telefonoParticipante: text("telefono_participante"),
 });
 
 export const insertCasoSchema = createInsertSchema(casosTable).omit({

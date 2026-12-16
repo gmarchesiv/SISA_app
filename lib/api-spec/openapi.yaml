@@ -123,6 +123,10 @@ components:
           type: ["string", "null"]
         dniApoderado:
           type: ["string", "null"]
+        telefonoApoderado:
+          type: ["string", "null"]
+        telefonoParticipante:
+          type: ["string", "null"]
       required:
         - nombresParticipante
         - apellidosParticipante
@@ -132,6 +136,8 @@ components:
         - nombresApoderado
         - apellidosApoderado
         - dniApoderado
+        - telefonoApoderado
+        - telefonoParticipante
     Caso:
       type: object
       properties:
@@ -154,6 +160,10 @@ components:
           type: ["string", "null"]
         dniApoderado:
           type: ["string", "null"]
+        telefonoApoderado:
+          type: ["string", "null"]
+        telefonoParticipante:
+          type: ["string", "null"]
       required:
         - numeroCaso
         - nombresParticipante
@@ -164,6 +174,8 @@ components:
         - nombresApoderado
         - apellidosApoderado
         - dniApoderado
+        - telefonoApoderado
+        - telefonoParticipante
     ErrorResponse:
       type: object
       properties:

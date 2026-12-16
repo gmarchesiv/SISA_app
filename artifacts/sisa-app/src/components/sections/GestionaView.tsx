@@ -89,6 +89,14 @@ export default function GestionaView({
     const edad = `${casoEnGestion.edad} ${
       casoEnGestion.edad === 1 ? 'año' : 'años'
     }`;
+    const telefonoSeguimiento =
+      casoEnGestion.edad < 18
+        ? casoEnGestion.telefonoApoderado
+        : casoEnGestion.telefonoParticipante;
+    const etiquetaTelefono =
+      casoEnGestion.edad < 18
+        ? 'Teléfono del apoderado'
+        : 'Teléfono del participante';
 
     return (
       <section
@@ -127,6 +135,12 @@ export default function GestionaView({
                 className="text-xs text-[#4D4D51]/80"
               >
                 {edad}
+              </p>
+              <p
+                data-testid="text-telefono-seguimiento"
+                className="mt-1 text-xs text-[#4D4D51]"
+              >
+                {etiquetaTelefono}: {telefonoSeguimiento || 'No registrado'}
               </p>
             </div>
           </div>

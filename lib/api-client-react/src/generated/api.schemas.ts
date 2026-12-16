@@ -28,6 +28,10 @@ export interface CasoInput {
   apellidosApoderado: string | null;
   /** @nullable */
   dniApoderado: string | null;
+  /** @nullable */
+  telefonoApoderado: string | null;
+  /** @nullable */
+  telefonoParticipante: string | null;
 }
 
 export interface Caso {
@@ -44,6 +48,10 @@ export interface Caso {
   apellidosApoderado: string | null;
   /** @nullable */
   dniApoderado: string | null;
+  /** @nullable */
+  telefonoApoderado: string | null;
+  /** @nullable */
+  telefonoParticipante: string | null;
 }
 
 export interface ErrorResponse {

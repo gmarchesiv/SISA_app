@@ -48,6 +48,14 @@ export default function GestionaAnemiaLookup({
   }
 
   const caso = casoQuery.data;
+  const telefonoSeguimiento =
+    caso && caso.edad < 18
+      ? caso.telefonoApoderado
+      : caso?.telefonoParticipante;
+  const etiquetaTelefono =
+    caso && caso.edad < 18
+      ? 'Teléfono del apoderado'
+      : 'Teléfono del participante';
 
   return (
     <div className="mx-auto w-full max-w-3xl py-6">
@@ -177,6 +185,17 @@ export default function GestionaAnemiaLookup({
                     </dd>
                   </div>
                 )}
+                <div>
+                  <dt className="text-xs font-semibold text-[#4D4D51]">
+                    {etiquetaTelefono}
+                  </dt>
+                  <dd
+                    data-testid="text-telefono-seguimiento"
+                    className="mt-0.5 text-sm text-[#000077]"
+                  >
+                    {telefonoSeguimiento || 'No registrado'}
+                  </dd>
+                </div>
               </dl>
               <button
                 type="button"

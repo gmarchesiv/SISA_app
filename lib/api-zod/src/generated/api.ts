@@ -40,7 +40,9 @@ export const CreateCasoBody = zod.object({
   "dniParticipante": zod.string().min(createCasoBodyDniParticipanteMin),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
-  "dniApoderado": zod.string().nullable()
+  "dniApoderado": zod.string().nullable(),
+  "telefonoApoderado": zod.string().nullable(),
+  "telefonoParticipante": zod.string().nullable()
 })
 
 export const createCasoResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
@@ -55,7 +57,9 @@ export const CreateCasoResponse = zod.object({
   "dniParticipante": zod.string(),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
-  "dniApoderado": zod.string().nullable()
+  "dniApoderado": zod.string().nullable(),
+  "telefonoApoderado": zod.string().nullable(),
+  "telefonoParticipante": zod.string().nullable()
 })
 
 
@@ -82,7 +86,9 @@ export const GetCasoByNumeroResponse = zod.object({
   "dniParticipante": zod.string(),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
-  "dniApoderado": zod.string().nullable()
+  "dniApoderado": zod.string().nullable(),
+  "telefonoApoderado": zod.string().nullable(),
+  "telefonoParticipante": zod.string().nullable()
 })
 
 
