@@ -7,7 +7,7 @@ import {
 interface AcompanaCierrePlanProps {
   visita: number;
   esUltimaVisita: boolean;
-  permitirMotivoCierre: boolean;
+  mostrarDetallesCierre: boolean;
   esMenor?: boolean;
   numeroAdicional?: number;
   altitudResidenciaMsnm: number | null;
@@ -93,7 +93,7 @@ function RadioOptions({
 export default function AcompanaCierrePlan({
   visita,
   esUltimaVisita,
-  permitirMotivoCierre,
+  mostrarDetallesCierre,
   esMenor = false,
   numeroAdicional: numeroAdicionalProp,
   altitudResidenciaMsnm,
@@ -134,7 +134,6 @@ export default function AcompanaCierrePlan({
     adjustedValue !== null ? adjustedValue.toFixed(1) : '';
   const showNoSampleReason = !esUltimaVisita || muestraCierre === 'no';
   const showClosingResults = !esUltimaVisita || muestraCierre === 'si';
-  const showFollowupClosingDetails = permitirMotivoCierre || esUltimaVisita;
 
   return (
     <section
@@ -295,7 +294,7 @@ export default function AcompanaCierrePlan({
         </fieldset>
       </fieldset>
 
-      {showFollowupClosingDetails && (
+      {mostrarDetallesCierre && (
         <>
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">

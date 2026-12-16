@@ -178,6 +178,12 @@ export default function AcompanaView({
     const numeroAdicionalCierre = esAdolescente ? 3 : numeroAdicional;
     const numeroAdicionalSuplementacion =
       esMenor && !esAdolescente ? 1 : 0;
+    const esUltimaVisitaAcompana =
+      (planAcompanamiento === '6_meses' && numeroVisita === 6) ||
+      (planAcompanamiento === '12_meses' && numeroVisita === 12);
+    const mostrarDetallesCierre =
+      esUltimaVisitaAcompana ||
+      contactoAcompana === 'no_quiere_continuar';
     const sexoParticipante = participantes.find(
       (participante) => participante.dni === casoEnAcompana.dniParticipante,
     )?.sexo;
@@ -688,12 +694,7 @@ export default function AcompanaView({
                     esAdolescente={esAdolescente}
                     esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicional}
-                    esUltimaVisita={
-                      (planAcompanamiento === '6_meses' &&
-                        numeroVisita === 6) ||
-                      (planAcompanamiento === '12_meses' &&
-                        numeroVisita === 12)
-                    }
+                    esUltimaVisita={esUltimaVisitaAcompana}
                   />
                   <AcompanaCondicionesHogar
                     active={numeroVisita === 1}
@@ -709,15 +710,8 @@ export default function AcompanaView({
                   <AcompanaCierrePlan
                     key={`cierre-plan-${numeroVisita ?? 'sin-visita'}`}
                     visita={numeroVisita ?? 0}
-                    esUltimaVisita={
-                      (planAcompanamiento === '6_meses' &&
-                        numeroVisita === 6) ||
-                      (planAcompanamiento === '12_meses' &&
-                        numeroVisita === 12)
-                    }
-                    permitirMotivoCierre={
-                      contactoAcompana === 'no_quiere_continuar'
-                    }
+                    esUltimaVisita={esUltimaVisitaAcompana}
+                    mostrarDetallesCierre={mostrarDetallesCierre}
                     esMenor={esMenor}
                     numeroAdicional={numeroAdicionalCierre}
                     altitudResidenciaMsnm={
