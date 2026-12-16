@@ -7,6 +7,10 @@ import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnA
 import FichaAnemiaNinosUnoADos from '@/components/sections/FichaAnemiaNinosUnoADos';
 import FichaAnemiaNinosTresACuatro from '@/components/sections/FichaAnemiaNinosTresACuatro';
 import FichaAnemiaNinosCincoOnce from '@/components/sections/FichaAnemiaNinosCincoOnce';
+import {
+  RESPONSABLES_DEMO,
+  type ResponsableSisa,
+} from '@/components/sections/responsablesSisa';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -29,12 +33,6 @@ export function isAdultMaleOutsideEnabledRange(
   return sexo === 'Masculino' && age !== null && age > 17;
 }
 
-interface ResponsableSisa {
-  id: string;
-  nombre: string;
-  cargo: string;
-}
-
 interface ApoderadoDemo {
   id: string;
   dni: string;
@@ -50,30 +48,6 @@ interface ParticipanteDemo {
   nombres: string;
   sexo: 'Masculino' | 'Femenino';
 }
-
-// Placeholder list for previewing the DB lookup behavior until the backend is connected
-const RESPONSABLES_DEMO: ResponsableSisa[] = [
-  {
-    id: '1',
-    nombre: 'Dra. María Elena Quispe Torres',
-    cargo: 'Médico Ocupacional',
-  },
-  {
-    id: '2',
-    nombre: 'Lic. Carlos Alberto Mendoza Ríos',
-    cargo: 'Enfermero de Campo',
-  },
-  {
-    id: '3',
-    nombre: 'Téc. Lucía Fernanda Paredes Rojas',
-    cargo: 'Técnica de Laboratorio Clínico',
-  },
-  {
-    id: '4',
-    nombre: 'Lic. Jorge Luis Huamán Salazar',
-    cargo: 'Coordinador de Campaña SISA',
-  },
-];
 
 // Placeholder list for previewing the guardian DNI lookup until the backend is connected
 const APODERADOS_DEMO: ApoderadoDemo[] = [
