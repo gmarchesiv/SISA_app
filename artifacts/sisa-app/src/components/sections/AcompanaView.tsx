@@ -718,6 +718,7 @@ export default function AcompanaView({
                     active={numeroVisita === 1}
                     esMenor={esMenor}
                     esAdolescente={esCopiaFichaAdolescentes}
+                    esMenorUnAno={esMenorUnAno}
                     numeroAdicional={numeroAdicional}
                   />
                 </>

@@ -5,6 +5,7 @@ interface AcompanaCondicionesHogarProps {
   active: boolean;
   esMenor?: boolean;
   esAdolescente?: boolean;
+  esMenorUnAno?: boolean;
   numeroAdicional?: number;
 }
 
@@ -147,6 +148,7 @@ export default function AcompanaCondicionesHogar({
   active,
   esMenor = false,
   esAdolescente = false,
+  esMenorUnAno = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaCondicionesHogarProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -284,7 +286,8 @@ export default function AcompanaCondicionesHogar({
         <>
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              {33 + numeroAdicional}. Cuidador principal del adolescente
+              {33 + numeroAdicional}. Cuidador principal del{' '}
+              {esMenorUnAno ? 'niño' : 'adolescente'}
             </legend>
             <div className="flex flex-col gap-3">
               {CAREGIVER_OPTIONS.map((option) => (
@@ -306,7 +309,8 @@ export default function AcompanaCondicionesHogar({
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              {34 + numeroAdicional}. Seguro de salud del adolescente
+              {34 + numeroAdicional}. Seguro de salud del{' '}
+              {esMenorUnAno ? 'niño' : 'adolescente'}
             </legend>
             <div className="flex flex-wrap gap-3">
               {ADOLESCENT_INSURANCE_OPTIONS.map((option) => (
