@@ -110,6 +110,35 @@ const SOCIAL_PROGRAMS = [
   { value: 'ninguno', label: 'Ninguno' },
 ] as const;
 
+const ADOLESCENT_SOCIAL_PROGRAMS = [
+  { value: 'juntos', label: 'Juntos' },
+  { value: 'vaso_leche', label: 'Vaso de Leche' },
+  { value: 'cuna_mas', label: 'Cuna Más' },
+  { value: 'ninguno', label: 'Ninguno' },
+  { value: 'otro', label: 'Otro' },
+] as const;
+
+const CAREGIVER_OPTIONS = [
+  { value: 'madre', label: 'Madre' },
+  { value: 'otro_familiar', label: 'Otro familiar' },
+  { value: 'padre', label: 'Padre' },
+  { value: 'otra_persona', label: 'Otra persona' },
+  { value: 'abuela_abuelo', label: 'Abuela o abuelo' },
+] as const;
+
+const ADOLESCENT_INSURANCE_OPTIONS = [
+  { value: 'sis', label: 'SIS' },
+  { value: 'essalud', label: 'EsSalud' },
+  { value: 'otro_seguro', label: 'Otro seguro' },
+  { value: 'ninguno', label: 'Ninguno' },
+] as const;
+
+const TRANSPORT_TIME_OPTIONS = [
+  { value: 'menos_30', label: 'Menos de 30 minutos' },
+  { value: '30_60', label: '30 a 60 minutos' },
+  { value: 'mas_60', label: 'Más de 60 minutos' },
+] as const;
+
 const optionLabelClass =
   'inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]';
 
@@ -126,6 +155,10 @@ export default function AcompanaCondicionesHogar({
     habitaciones: '',
   });
   const [socialPrograms, setSocialPrograms] = useState<string[]>([]);
+  const [caregiver, setCaregiver] = useState('');
+  const [adolescentInsurance, setAdolescentInsurance] = useState('');
+  const [otherSocialProgram, setOtherSocialProgram] = useState('');
+  const [transportTime, setTransportTime] = useState('');
   const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
   const isRemovedAdolescentQuestion = (number: number) =>
     esAdolescente && number >= 35 && number <= 38;
@@ -244,6 +277,146 @@ export default function AcompanaCondicionesHogar({
             ))}
           </div>
         </fieldset>
+      )}
+
+      {esAdolescente && (
+        <>
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+              35. Cuidador principal del adolescente
+            </legend>
+            <div className="flex flex-col gap-3">
+              {CAREGIVER_OPTIONS.map((option) => (
+                <label key={option.value} className={optionLabelClass}>
+                  <input
+                    type="radio"
+                    name="acompana-cuidador-principal-adolescente"
+                    value={option.value}
+                    checked={caregiver === option.value}
+                    data-testid={`radio-cuidador-principal-${option.value}`}
+                    onChange={() => setCaregiver(option.value)}
+                    className="accent-[#000077]"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+              36. Seguro de salud del adolescente
+            </legend>
+            <div className="flex flex-wrap gap-3">
+              {ADOLESCENT_INSURANCE_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                >
+                  <input
+                    type="radio"
+                    name="acompana-seguro-adolescente"
+                    value={option.value}
+                    checked={adolescentInsurance === option.value}
+                    data-testid={`radio-seguro-adolescente-${option.value}`}
+                    onChange={() => setAdolescentInsurance(option.value)}
+                    className="accent-[#000077]"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+              37. Programas sociales que recibe el hogar *
+            </legend>
+            <details className="w-full max-w-md rounded-lg border border-[#4D4D51]/25 bg-white">
+              <summary
+                aria-label="Seleccionar programas sociales"
+                className="cursor-pointer px-3.5 py-3 text-sm text-[#000077]"
+              >
+                {socialPrograms.length > 0
+                  ? ADOLESCENT_SOCIAL_PROGRAMS.filter((program) =>
+                      socialPrograms.includes(program.value),
+                    )
+                      .map((program) => program.label)
+                      .join(', ')
+                  : 'Seleccionar una o más opciones'}
+              </summary>
+              <div className="space-y-3 border-t border-[#000077]/10 px-3.5 py-3">
+                {ADOLESCENT_SOCIAL_PROGRAMS.map((program) => (
+                  <label
+                    key={program.value}
+                    className="flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                  >
+                    <input
+                      type="checkbox"
+                      value={program.value}
+                      checked={socialPrograms.includes(program.value)}
+                      data-testid={`checkbox-programa-social-adolescente-${program.value}`}
+                      onChange={() => toggleSocialProgram(program.value)}
+                      className="accent-[#000077]"
+                    />
+                    {program.label}
+                  </label>
+                ))}
+              </div>
+            </details>
+            {socialPrograms.includes('otro') && (
+              <div className="space-y-2">
+                <label
+                  htmlFor="programa-social-otro-adolescente"
+                  className="block text-sm font-semibold text-[#000077]"
+                >
+                  Especifique otro programa social
+                </label>
+                <input
+                  id="programa-social-otro-adolescente"
+                  data-testid="input-programa-social-otro-adolescente"
+                  type="text"
+                  value={otherSocialProgram}
+                  onChange={(event) =>
+                    setOtherSocialProgram(event.target.value)
+                  }
+                  className="h-11 w-full max-w-md rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                />
+              </div>
+            )}
+          </fieldset>
+
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+              38. Tiempo de traslado al establecimiento de salud más cercano *
+            </legend>
+            <div className="flex flex-col gap-3">
+              {TRANSPORT_TIME_OPTIONS.map((option) => (
+                <label key={option.value} className={optionLabelClass}>
+                  <input
+                    type="radio"
+                    name="acompana-tiempo-traslado-adolescente"
+                    value={option.value}
+                    checked={transportTime === option.value}
+                    data-testid={`radio-tiempo-traslado-adolescente-${option.value}`}
+                    onChange={() => setTransportTime(option.value)}
+                    className="accent-[#000077]"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-[#000077]">
+              39. Ubicación de la vivienda (coordenadas)
+            </p>
+            <p className="text-sm text-[#4D4D51]">
+              Funcionalidad GPS aún no habilitada
+            </p>
+          </div>
+        </>
       )}
 
       {showGpsLocation && (

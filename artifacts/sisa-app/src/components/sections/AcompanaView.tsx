@@ -175,6 +175,7 @@ export default function AcompanaView({
       casoEnAcompana.edad >= 12 &&
       casoEnAcompana.edad <= 17;
     const numeroAdicional = esAdolescente ? 2 : esMenor ? 1 : 0;
+    const numeroAdicionalCierre = esAdolescente ? 3 : numeroAdicional;
     const numeroAdicionalSuplementacion =
       esMenor && !esAdolescente ? 1 : 0;
     const sexoParticipante = participantes.find(
@@ -714,7 +715,7 @@ export default function AcompanaView({
                       contactoAcompana === 'no_quiere_continuar'
                     }
                     esMenor={esMenor}
-                    numeroAdicional={numeroAdicional}
+                    numeroAdicional={numeroAdicionalCierre}
                     altitudResidenciaMsnm={
                       casoEnAcompana.altitudResidenciaMsnm
                     }
