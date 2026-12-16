@@ -388,6 +388,7 @@ export default function GestionaView({
                         setContactoLlamada(option.value);
                         setSegundoContacto(null);
                         setAsistioEstablecimiento(null);
+                        setFaseGestionaCerrada(false);
                       }}
                       className="accent-[#000077]"
                     />
@@ -926,6 +927,29 @@ export default function GestionaView({
               >
                 Se cierra la fase Gestiona
               </p>
+            )}
+
+            {contactoLlamada === 'no_quiere_continuar' && (
+              <>
+                <button
+                  type="button"
+                  data-testid="button-close-gestiona-after-question-3"
+                  disabled={faseGestionaCerrada}
+                  onClick={() => setFaseGestionaCerrada(true)}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
+                >
+                  Cierre de Fase Gestiona
+                </button>
+                {faseGestionaCerrada && (
+                  <p
+                    data-testid="status-gestiona-closed-after-question-3"
+                    role="status"
+                    className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                  >
+                    Fase Gestiona cerrada
+                  </p>
+                )}
+              </>
             )}
 
             {segundoContacto === 'no' && (
