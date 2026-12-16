@@ -131,6 +131,8 @@ components:
           type: boolean
         esMenorUnAno:
           type: boolean
+        esNinosUnoDos:
+          type: boolean
       required:
         - nombresParticipante
         - apellidosParticipante
@@ -144,6 +146,7 @@ components:
         - telefonoParticipante
         - esGestante
         - esMenorUnAno
+        - esNinosUnoDos
     Caso:
       type: object
       properties:
@@ -174,6 +177,8 @@ components:
           type: boolean
         esMenorUnAno:
           type: boolean
+        esNinosUnoDos:
+          type: boolean
       required:
         - numeroCaso
         - nombresParticipante
@@ -188,6 +193,7 @@ components:
         - telefonoParticipante
         - esGestante
         - esMenorUnAno
+        - esNinosUnoDos
     ErrorResponse:
       type: object
       properties:

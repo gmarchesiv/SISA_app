@@ -31,4 +31,5 @@ export interface CasoInput {
   telefonoParticipante: string | null;
   esGestante: boolean;
   esMenorUnAno: boolean;
+  esNinosUnoDos: boolean;
 }
