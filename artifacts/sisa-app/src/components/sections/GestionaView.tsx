@@ -82,6 +82,7 @@ export default function GestionaView({
   const [motivoCierreGestiona, setMotivoCierreGestiona] = useState('');
   const [observacionesGestiona, setObservacionesGestiona] = useState('');
   const [faseGestionaCerrada, setFaseGestionaCerrada] = useState(false);
+  const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -389,6 +390,7 @@ export default function GestionaView({
                         setSegundoContacto(null);
                         setAsistioEstablecimiento(null);
                         setFaseGestionaCerrada(false);
+                        setFaseAcompanaCerrada(false);
                       }}
                       className="accent-[#000077]"
                     />
@@ -887,7 +889,7 @@ export default function GestionaView({
               contactoLlamada === 'numero_errado_apagado') && (
               <fieldset className="space-y-3">
                 <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                  ¿Se le contactará una segunda vez?
+                  ¿Se le intentó contactar por segunda vez sin éxito?
                 </legend>
                 <div className="flex flex-wrap gap-3">
                   {[
@@ -908,7 +910,10 @@ export default function GestionaView({
                         value={option.value}
                         checked={segundoContacto === option.value}
                         data-testid={`radio-segundo-contacto-${option.value}`}
-                        onChange={() => setSegundoContacto(option.value)}
+                        onChange={() => {
+                          setSegundoContacto(option.value);
+                          setFaseAcompanaCerrada(false);
+                        }}
                         className="accent-[#000077]"
                       />
                       {option.label}
@@ -918,14 +923,23 @@ export default function GestionaView({
               </fieldset>
             )}
 
-            {(contactoLlamada === 'no_quiere_continuar' ||
-              segundoContacto === 'si') && (
+            {contactoLlamada === 'no_quiere_continuar' && (
               <p
                 data-testid="status-gestiona-caso-cerrado"
                 role="status"
                 className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
               >
                 Se cierra la fase Gestiona
+              </p>
+            )}
+
+            {segundoContacto === 'si' && (
+              <p
+                data-testid="status-acompana-caso-cerrado"
+                role="status"
+                className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+              >
+                Se cierra la fase Acompaña
               </p>
             )}
 
@@ -947,6 +961,29 @@ export default function GestionaView({
                     className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
                   >
                     Fase Gestiona cerrada
+                  </p>
+                )}
+              </>
+            )}
+
+            {segundoContacto === 'si' && (
+              <>
+                <button
+                  type="button"
+                  data-testid="button-close-acompana-after-second-contact"
+                  disabled={faseAcompanaCerrada}
+                  onClick={() => setFaseAcompanaCerrada(true)}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
+                >
+                  Cierre Acompaña
+                </button>
+                {faseAcompanaCerrada && (
+                  <p
+                    data-testid="status-acompana-closed-from-gestiona"
+                    role="status"
+                    className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                  >
+                    Fase Acompaña cerrada
                   </p>
                 )}
               </>
