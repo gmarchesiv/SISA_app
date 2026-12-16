@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import AcompanaMultiSelectDropdown from '@/components/sections/AcompanaMultiSelectDropdown';
 
 interface AcompanaSuplementacionAdherenciaProps {
   visita: number;
   esMenor?: boolean;
+  esMenorUnAno?: boolean;
   numeroAdicional?: number;
 }
 
@@ -37,6 +39,7 @@ const optionLabelClass =
 export default function AcompanaSuplementacionAdherencia({
   visita,
   esMenor = false,
+  esMenorUnAno = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaSuplementacionAdherenciaProps) {
   const [frecuencia, setFrecuencia] = useState<string | null>(null);
@@ -163,24 +166,34 @@ export default function AcompanaSuplementacionAdherencia({
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
             {16 + numeroAdicional}. ¿Por qué no lo toma bien?
           </legend>
-          <div className="flex flex-col gap-3">
-            {REASONS_FOR_NOT_TAKING.map((option) => (
-              <label
-                key={option.value}
-                className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
-              >
-                <input
-                  type="checkbox"
-                  value={option.value}
-                  checked={motivos.includes(option.value)}
-                  data-testid={`checkbox-motivo-suplemento-${option.value}-${visita}`}
-                  onChange={() => toggleMotivo(option.value)}
-                  className="accent-[#000077]"
-                />
-                {option.label}
-              </label>
-            ))}
-          </div>
+          {esMenorUnAno ? (
+            <AcompanaMultiSelectDropdown
+              ariaLabel="Seleccionar motivos por los que no toma bien el suplemento"
+              testIdPrefix={`checkbox-motivo-suplemento-${visita}`}
+              options={REASONS_FOR_NOT_TAKING}
+              selectedValues={motivos}
+              onToggle={toggleMotivo}
+            />
+          ) : (
+            <div className="flex flex-col gap-3">
+              {REASONS_FOR_NOT_TAKING.map((option) => (
+                <label
+                  key={option.value}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                >
+                  <input
+                    type="checkbox"
+                    value={option.value}
+                    checked={motivos.includes(option.value)}
+                    data-testid={`checkbox-motivo-suplemento-${option.value}-${visita}`}
+                    onChange={() => toggleMotivo(option.value)}
+                    className="accent-[#000077]"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+          )}
         </fieldset>
       )}
 
