@@ -697,7 +697,7 @@ function clasificarAnemiaNinos(
 ): string {
   const cortes =
     ageBand === '5-11'
-      ? { anemiaSevera: 7, sinAnemia: 11, anemiaLeve: 10 }
+      ? { anemiaSevera: 8, sinAnemia: 11.5, anemiaLeve: 11 }
       : { anemiaSevera: 7, sinAnemia: 11, anemiaLeve: 10 };
   if (hemoglobinaAjustada < cortes.anemiaSevera) return 'Anemia severa';
   if (hemoglobinaAjustada >= cortes.sinAnemia) return 'Sin anemia';
