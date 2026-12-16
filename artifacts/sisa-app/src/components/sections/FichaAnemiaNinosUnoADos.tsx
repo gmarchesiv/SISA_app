@@ -24,6 +24,9 @@ export default function FichaAnemiaNinosUnoADos({
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [proteinaCReactiva, setProteinaCReactiva] = useState('');
   const [ferritina, setFerritina] = useState('');
+  const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
+  const [accionConAnemia, setAccionConAnemia] = useState('');
+  const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -60,6 +63,9 @@ export default function FichaAnemiaNinosUnoADos({
       : '';
   const mostrarFerritinaPcr =
     clasificacionAnemia !== '' && clasificacionAnemia !== 'Sin anemia';
+  const mostrarAccionAnemia =
+    clasificacionAnemia === 'Anemia leve' ||
+    clasificacionAnemia === 'Anemia moderada';
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&
     hemoglobinaObservada.trim() !== '' &&
@@ -445,6 +451,121 @@ export default function FichaAnemiaNinosUnoADos({
               </section>
             )}
           </section>
+          {clasificacionAnemia !== '' && (
+            <section
+              aria-labelledby="accion-anemia-ninos-uno-dos-heading"
+              className="space-y-5 pt-2"
+            >
+              <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+                <span
+                  className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+                  aria-hidden="true"
+                />
+                <h3
+                  id="accion-anemia-ninos-uno-dos-heading"
+                  className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+                >
+                  ACCIÓN SEGÚN EL RESULTADO
+                </h3>
+              </div>
+              {clasificacionAnemia === 'Sin anemia' && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    16. Sin anemia: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
+                      'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          name="accion_ninos_uno_dos_sin_anemia"
+                          value={accion}
+                          checked={accionesSinAnemia.includes(accion)}
+                          onChange={(event) =>
+                            setAccionesSinAnemia((current) =>
+                              event.target.checked
+                                ? [...current, accion]
+                                : current.filter((item) => item !== accion),
+                            )
+                          }
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {mostrarAccionAnemia && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    17. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Derivación al establecimiento de salud, con seguimiento hasta confirmar su asistencia',
+                      'La persona o el apoderado rechazó la derivación',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="accion_ninos_uno_dos_anemia"
+                          value={accion}
+                          checked={accionConAnemia === accion}
+                          onChange={() => setAccionConAnemia(accion)}
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {clasificacionAnemia === 'Anemia severa' && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    18. Anemia severa: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Referencia inmediata a un establecimiento de mayor capacidad resolutiva',
+                      'La persona o el apoderado rechazó la referencia',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="accion_ninos_uno_dos_anemia_severa"
+                          value={accion}
+                          checked={accionAnemiaSevera === accion}
+                          onChange={() => setAccionAnemiaSevera(accion)}
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+            </section>
+          )}
         </div>
       </section>
     </div>
