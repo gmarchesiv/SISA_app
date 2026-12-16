@@ -4,6 +4,7 @@ import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescent
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
 import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnAno';
 import FichaAnemiaNinosUnoADos from '@/components/sections/FichaAnemiaNinosUnoADos';
+import FichaAnemiaNinosTresACuatro from '@/components/sections/FichaAnemiaNinosTresACuatro';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -299,6 +300,10 @@ export default function DetectaAnemiaForm({
     useState(false);
   const [showNinosUnoADosQuestionnaire, setShowNinosUnoADosQuestionnaire] =
     useState(false);
+  const [
+    showNinosTresACuatroQuestionnaire,
+    setShowNinosTresACuatroQuestionnaire,
+  ] = useState(false);
   const [showFicha, setShowFicha] = useState(false);
   const [showEdadNoConsiderada, setShowEdadNoConsiderada] = useState(false);
 
@@ -499,6 +504,20 @@ export default function DetectaAnemiaForm({
         altitudeMsnm={altitudResidenciaMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={() => setShowNinosUnoADosQuestionnaire(false)}
+      />
+    );
+  }
+
+  if (showNinosTresACuatroQuestionnaire) {
+    return (
+      <FichaAnemiaNinosTresACuatro
+        participantName={
+          selectedParticipante
+            ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
+            : undefined
+        }
+        participantAge={participantAge}
+        onBack={() => setShowNinosTresACuatroQuestionnaire(false)}
       />
     );
   }
@@ -1675,6 +1694,8 @@ export default function DetectaAnemiaForm({
                   setShowMenoresUnAnoQuestionnaire(true);
                 } else if (participantAge === 1 || participantAge === 2) {
                   setShowNinosUnoADosQuestionnaire(true);
+                } else if (participantAge === 3 || participantAge === 4) {
+                  setShowNinosTresACuatroQuestionnaire(true);
                 } else if (estaGestando === 'si') {
                   setShowGestantesQuestionnaire(true);
                 } else if (edadFueraDeRango) {
