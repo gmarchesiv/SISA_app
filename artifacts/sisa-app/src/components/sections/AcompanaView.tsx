@@ -1,4 +1,5 @@
-import { type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
+import type { Caso } from '@workspace/api-client-react';
 import {
   ArrowLeft,
   Droplet,
@@ -7,6 +8,7 @@ import {
   Stethoscope,
   Thermometer,
 } from 'lucide-react';
+import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
 
 export type AcompanaSubSectionId =
   | 'anemia'
@@ -40,8 +42,57 @@ export default function AcompanaView({
   activeSubSection,
   onSelectSubSection,
 }: AcompanaViewProps) {
+  const [casoEnAcompana, setCasoEnAcompana] = useState<Caso | null>(null);
   const currentSubItem =
     ACOMPANA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
+
+  if (activeSubSection === 'anemia' && casoEnAcompana) {
+    const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
+
+    return (
+      <section
+        aria-label="Ficha Acompaña Anemia"
+        className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
+      >
+        <div className="pb-4 border-b border-[#000077]/10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Droplet className="w-5 h-5 text-[#FC7000] shrink-0" />
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#000077]">
+              Ficha Acompaña Anemia
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCasoEnAcompana(null)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Volver a casos</span>
+          </button>
+        </div>
+
+        <div className="mt-6 overflow-hidden rounded-2xl border border-[#000077]/14 bg-white shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)]">
+          <div
+            className="h-1.5 w-full bg-gradient-to-r from-white via-[#06CCCC] to-[#000077]"
+            aria-hidden="true"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#000077]/10 px-6 py-5 sm:px-8">
+            <div>
+              <p className="font-semibold text-[#000077]">{participantName}</p>
+              <p className="mt-1 text-sm text-[#4D4D51]">
+                {casoEnAcompana.edad}{' '}
+                {casoEnAcompana.edad === 1 ? 'año' : 'años'}
+              </p>
+            </div>
+            <p className="font-mono text-sm font-bold text-[#000077]">
+              {casoEnAcompana.numeroCaso}
+            </p>
+          </div>
+          <div className="min-h-40 p-6 sm:p-8" />
+        </div>
+      </section>
+    );
+  }
 
   if (currentSubItem) {
     const SubIcon = currentSubItem.icon;
@@ -66,7 +117,14 @@ export default function AcompanaView({
             <span>Volver a Acompaña</span>
           </button>
         </div>
-        <div className="flex-1" />
+        {currentSubItem.id === 'anemia' ? (
+          <GestionaAnemiaLookup
+            onManageCase={setCasoEnAcompana}
+            actionLabel="Acompañar caso"
+          />
+        ) : (
+          <div className="flex-1" />
+        )}
       </section>
     );
   }

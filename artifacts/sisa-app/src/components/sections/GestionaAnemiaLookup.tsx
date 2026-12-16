@@ -18,8 +18,10 @@ function formatFecha(fecha: string): string {
 
 export default function GestionaAnemiaLookup({
   onManageCase,
+  actionLabel = 'Gestionar caso',
 }: {
   onManageCase: (caso: Caso) => void;
+  actionLabel?: string;
 }) {
   const [numeroCaso, setNumeroCaso] = useState('');
   const [numeroCasoBuscado, setNumeroCasoBuscado] = useState('');
@@ -203,7 +205,7 @@ export default function GestionaAnemiaLookup({
                 onClick={() => onManageCase(caso)}
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1367FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1367FF] focus-visible:ring-offset-2"
               >
-                Gestionar caso
+                {actionLabel}
               </button>
             </section>
           )}
