@@ -81,6 +81,7 @@ export default function GestionaView({
   const [motivoNoAcudio, setMotivoNoAcudio] = useState('');
   const [motivoCierreGestiona, setMotivoCierreGestiona] = useState('');
   const [observacionesGestiona, setObservacionesGestiona] = useState('');
+  const [faseGestionaCerrada, setFaseGestionaCerrada] = useState(false);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -761,6 +762,7 @@ export default function GestionaView({
                         onChange={() => {
                           setMotivoCierreGestiona(option.value);
                           setObservacionesGestiona('');
+                          setFaseGestionaCerrada(false);
                         }}
                         className="accent-[#000077]"
                       />
@@ -783,24 +785,48 @@ export default function GestionaView({
               )}
 
             {motivoCierreGestiona !== '' && (
-                <div className="space-y-3">
-                  <label
-                    htmlFor="observaciones-gestiona"
-                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+              <div className="space-y-3">
+                <label
+                  htmlFor="observaciones-gestiona"
+                  className="block text-sm font-semibold text-[#000077] sm:text-base"
+                >
+                  14. Observaciones
+                </label>
+                <textarea
+                  id="observaciones-gestiona"
+                  data-testid="textarea-observaciones-gestiona"
+                  value={observacionesGestiona}
+                  onChange={(event) =>
+                    setObservacionesGestiona(event.target.value)
+                  }
+                  rows={4}
+                  className="w-full resize-y rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 py-3 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                />
+              </div>
+            )}
+
+            {motivoCierreGestiona !== '' &&
+              motivoCierreGestiona !== 'atendido_tratamiento' && (
+                <>
+                  <button
+                    type="button"
+                    data-testid="button-close-gestiona-phase"
+                    disabled={faseGestionaCerrada}
+                    onClick={() => setFaseGestionaCerrada(true)}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
                   >
-                    14. Observaciones
-                  </label>
-                  <textarea
-                    id="observaciones-gestiona"
-                    data-testid="textarea-observaciones-gestiona"
-                    value={observacionesGestiona}
-                    onChange={(event) =>
-                      setObservacionesGestiona(event.target.value)
-                    }
-                    rows={4}
-                    className="w-full resize-y rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 py-3 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
-                  />
-                </div>
+                    Cierre de Fase Gestiona
+                  </button>
+                  {faseGestionaCerrada && (
+                    <p
+                      data-testid="status-gestiona-phase-closed"
+                      role="status"
+                      className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                    >
+                      Fase Gestiona cerrada
+                    </p>
+                  )}
+                </>
               )}
 
             {motivoCierreGestiona === 'atendido_tratamiento' && (
@@ -810,7 +836,7 @@ export default function GestionaView({
                 onClick={onContinueAcompanaAnemia}
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
               >
-                Continuar a Acompaña-Anemia
+                Continuar a Fase Acompaña
               </button>
             )}
 
