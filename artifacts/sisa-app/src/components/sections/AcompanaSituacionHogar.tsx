@@ -5,6 +5,7 @@ interface AcompanaSituacionHogarProps {
   visita: number;
   esMenor?: boolean;
   esAdolescente?: boolean;
+  esGestante?: boolean;
   numeroAdicional?: number;
 }
 
@@ -46,6 +47,7 @@ export default function AcompanaSituacionHogar({
   visita,
   esMenor = false,
   esAdolescente = false,
+  esGestante = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaSituacionHogarProps) {
   const [situaciones, setSituaciones] = useState<string[]>([]);
@@ -58,6 +60,7 @@ export default function AcompanaSituacionHogar({
         ? 'Tristeza, ansiedad o cansancio del menor o de quien lo cuida'
         : situacion.label,
   }));
+  const useDropdown = esAdolescente || esGestante;
 
   function toggleSituacion(value: string) {
     setSituaciones((current) =>
@@ -89,7 +92,7 @@ export default function AcompanaSituacionHogar({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {22 + numeroAdicional}. ¿Se identificó alguna de estas situaciones en el hogar?
         </legend>
-        {esAdolescente ? (
+        {useDropdown ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar situaciones identificadas en el hogar"
             testIdPrefix={`checkbox-situacion-hogar-${visita}`}

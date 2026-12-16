@@ -678,6 +678,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esAdolescente={esAdolescente}
+                    esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaAccionesSeguimiento
@@ -685,6 +686,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esAdolescente={esAdolescente}
+                    esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicional}
                     esUltimaVisita={
                       (planAcompanamiento === '6_meses' &&

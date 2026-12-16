@@ -6,6 +6,7 @@ interface AcompanaAccionesSeguimientoProps {
   esUltimaVisita: boolean;
   esMenor?: boolean;
   esAdolescente?: boolean;
+  esGestante?: boolean;
   numeroAdicional?: number;
 }
 
@@ -86,6 +87,7 @@ export default function AcompanaAccionesSeguimiento({
   esUltimaVisita,
   esMenor = false,
   esAdolescente = false,
+  esGestante = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaAccionesSeguimientoProps) {
   const [acciones, setAcciones] = useState<string[]>([]);
@@ -104,6 +106,7 @@ export default function AcompanaAccionesSeguimiento({
     label: opcion.label,
     disabled: opcion.value === 'cierre_plan' && !esUltimaVisita,
   }));
+  const useDropdown = esAdolescente || esGestante;
 
   return (
     <section
@@ -127,7 +130,7 @@ export default function AcompanaAccionesSeguimiento({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {23 + numeroAdicional}. Acciones realizadas por el personal de SISA en esta visita
         </legend>
-        {esAdolescente ? (
+        {useDropdown ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar acciones realizadas por el personal de SISA"
             testIdPrefix={`checkbox-accion-sisa-${visita}`}
@@ -165,7 +168,7 @@ export default function AcompanaAccionesSeguimiento({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {24 + numeroAdicional}. Seguimiento acordado con la familia
         </legend>
-        {esAdolescente ? (
+        {useDropdown ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar seguimiento acordado con la familia"
             testIdPrefix={`checkbox-seguimiento-familia-${visita}`}
