@@ -15,6 +15,7 @@ import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
 import AcompanaCondicionesHogar from '@/components/sections/AcompanaCondicionesHogar';
 import AcompanaTriajeVisita from '@/components/sections/AcompanaTriajeVisita';
 import AcompanaSuplementacionAdherencia from '@/components/sections/AcompanaSuplementacionAdherencia';
+import AcompanaTratamientoAntiparasitario from '@/components/sections/AcompanaTratamientoAntiparasitario';
 import AcompanaAlimentacionHigiene from '@/components/sections/AcompanaAlimentacionHigiene';
 import AcompanaSituacionHogar from '@/components/sections/AcompanaSituacionHogar';
 import AcompanaAccionesSeguimiento from '@/components/sections/AcompanaAccionesSeguimiento';
@@ -173,7 +174,9 @@ export default function AcompanaView({
       !casoEnAcompana.esGestante &&
       casoEnAcompana.edad >= 12 &&
       casoEnAcompana.edad <= 17;
-    const numeroAdicional = esMenor && !esAdolescente ? 1 : 0;
+    const numeroAdicional = esAdolescente ? 2 : esMenor ? 1 : 0;
+    const numeroAdicionalSuplementacion =
+      esMenor && !esAdolescente ? 1 : 0;
     const sexoParticipante = participantes.find(
       (participante) => participante.dni === casoEnAcompana.dniParticipante,
     )?.sexo;
@@ -654,8 +657,14 @@ export default function AcompanaView({
                     key={`suplementacion-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
-                    numeroAdicional={numeroAdicional}
+                    numeroAdicional={numeroAdicionalSuplementacion}
                   />
+                  {esAdolescente && (
+                    <AcompanaTratamientoAntiparasitario
+                      key={`tratamiento-antiparasitario-${numeroVisita}`}
+                      visita={numeroVisita}
+                    />
+                  )}
                   <AcompanaAlimentacionHigiene
                     key={`alimentacion-higiene-${numeroVisita}`}
                     visita={numeroVisita}
