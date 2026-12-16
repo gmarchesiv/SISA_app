@@ -123,6 +123,15 @@ export default function GestionaView({
     const fichaTitle = casoEnGestion.esGestante
       ? 'Ficha Gestiona Anemia - Gestantes'
       : 'Ficha Gestiona Anemia - Adolescentes';
+    const preguntaContactoLlamada = casoEnGestion.esGestante
+      ? '3. ¿Se logró el contacto por llamada con la gestante o su apoderado?'
+      : '3. ¿Se logró el contacto por llamada con el adolescente o su apoderado?';
+    const preguntaAsistenciaDestino = casoEnGestion.esGestante
+      ? '4. ¿La gestante derivada acudió al establecimiento de destino? *'
+      : '4. ¿El adolescente derivado acudió al establecimiento de destino? *';
+    const preguntaMotivoNoAcudio = casoEnGestion.esGestante
+      ? '12. Motivo por el que la gestante derivada no acudió al establecimiento de destino'
+      : '12. Motivo por el que el adolescente derivado no acudió al establecimiento de destino';
     const puedeMostrarMotivoCierre =
       (asistioEstablecimiento === 'no' && motivoNoAcudio !== '') ||
       (asistioEstablecimiento === 'si' && recibioSuplementacion !== null);
@@ -313,8 +322,7 @@ export default function GestionaView({
 
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                3. ¿Se logró el contacto por llamada con el adolescente o su
-                apoderado?
+                {preguntaContactoLlamada}
               </legend>
               <div className="flex flex-wrap gap-3">
                 {[
@@ -359,8 +367,7 @@ export default function GestionaView({
             {contactoLlamada === 'si' && (
               <fieldset className="space-y-3">
                 <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                  4. ¿El adolescente derivado acudió al establecimiento de
-                  destino? *
+                  {preguntaAsistenciaDestino}
                 </legend>
                 <div className="flex flex-wrap gap-3">
                   {[
@@ -682,8 +689,7 @@ export default function GestionaView({
             {asistioEstablecimiento === 'no' && (
               <fieldset className="space-y-3">
                 <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                  12. Motivo por el que el adolescente derivado no acudió al
-                  establecimiento de destino
+                  {preguntaMotivoNoAcudio}
                 </legend>
                 <div className="flex flex-col gap-3">
                   {[
