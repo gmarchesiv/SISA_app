@@ -111,6 +111,9 @@ export default function AcompanaView({
 
   if (activeSubSection === 'anemia' && casoEnAcompana) {
     const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
+    const fichaTitle = casoEnAcompana.esGestante
+      ? 'Ficha Acompaña Anemia - Gestantes'
+      : 'Ficha Acompaña Anemia - Menores de Edad';
 
     return (
       <section
@@ -121,7 +124,7 @@ export default function AcompanaView({
           <div className="flex items-center gap-3">
             <Droplet className="w-5 h-5 text-[#FC7000] shrink-0" />
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#000077]">
-              Ficha Acompaña Anemia - Gestantes
+              {fichaTitle}
             </h1>
           </div>
           <button
