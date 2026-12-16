@@ -14,3 +14,7 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
 - Follow-up phone numbers should come from the participant and apoderado records, not be re-entered in Detecta.
   **Why:** The user chose participant records as the phone source for case follow-up.
   **How to apply:** Keep Padrón phone values reusable in Detecta; store them on Casos and show the apoderado number for minors.
+
+- Use one shared Acompaña-Anemia ficha for every case cohort; do not create separate cohort-specific versions.
+  **Why:** The user specified that all Acompaña-Anemia cases use the same questions.
+  **How to apply:** Keep one questionnaire and pass the selected case’s participant details into it without routing by cohort.
