@@ -1,5 +1,13 @@
 import { createInsertSchema } from "drizzle-zod";
-import { boolean, date, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  date,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 export const casosTable = pgTable("casos", {
   numeroCaso: serial("numero_caso").primaryKey(),
@@ -14,6 +22,7 @@ export const casosTable = pgTable("casos", {
   telefonoApoderado: text("telefono_apoderado"),
   telefonoParticipante: text("telefono_participante"),
   altitudResidenciaMsnm: integer("altitud_residencia_msnm"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   esGestante: boolean("es_gestante").notNull().default(false),
   esMenorUnAno: boolean("es_menor_un_ano").notNull().default(false),
   esNinosUnoDos: boolean("es_ninos_uno_dos").notNull().default(false),

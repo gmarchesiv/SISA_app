@@ -38,6 +38,19 @@ export function isAdultMaleOutsideEnabledRange(
   return sexo === 'Masculino' && age !== null && age > 17;
 }
 
+function formatFechaCreacionCaso(caso: Caso): string {
+  if (!caso.createdAt) return 'Fecha de creación no disponible';
+
+  const fecha = new Date(caso.createdAt);
+  if (Number.isNaN(fecha.getTime())) return 'Fecha de creación no disponible';
+
+  const fechaLocal = new Intl.DateTimeFormat('es-PE', {
+    dateStyle: 'long',
+    timeZone: 'America/Lima',
+  }).format(fecha);
+  return `Caso creado el día ${fechaLocal}`;
+}
+
 // Placeholder UBIGEO hierarchy with altitudes (msnm) until linked to DB UBIGEO tables
 const UBIGEO_DEMO: Record<string, Record<string, Record<string, number>>> = {
   Áncash: {
@@ -447,6 +460,12 @@ export default function DetectaAnemiaForm({
             <p className="mt-1 font-mono text-lg font-bold text-[#000077]">
               {casoCreado.numeroCaso}
             </p>
+            <p
+              data-testid={`text-case-created-at-${casoCreado.numeroCaso}`}
+              className="mt-1 text-sm text-[#4D4D51]"
+            >
+              {formatFechaCreacionCaso(casoCreado)}
+            </p>
             <p className="mt-1 text-sm text-[#4D4D51]">
               Guarda este número para buscar el caso en Gestiona · Anemia.
             </p>
@@ -598,6 +617,12 @@ export default function DetectaAnemiaForm({
           </p>
           <p className="mt-1 font-mono text-lg font-bold text-[#000077]">
             {casoCreado.numeroCaso}
+          </p>
+          <p
+            data-testid={`text-case-created-at-${casoCreado.numeroCaso}`}
+            className="mt-1 text-sm text-[#4D4D51]"
+          >
+            {formatFechaCreacionCaso(casoCreado)}
           </p>
           <p className="mt-1 text-sm text-[#4D4D51]">
             Guarda este número para buscar el caso en Gestiona · Anemia.

@@ -35,6 +35,7 @@ function serializeCaso(caso: CasoRecord) {
     telefonoApoderado: caso.telefonoApoderado,
     telefonoParticipante: caso.telefonoParticipante,
     altitudResidenciaMsnm: caso.altitudResidenciaMsnm,
+    createdAt: caso.createdAt?.toISOString() ?? null,
     esGestante: caso.esGestante,
     esMenorUnAno: caso.esMenorUnAno,
     esNinosUnoDos: caso.esNinosUnoDos,

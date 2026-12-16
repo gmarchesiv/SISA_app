@@ -184,6 +184,9 @@ components:
           type: ["string", "null"]
         altitudResidenciaMsnm:
           type: ["integer", "null"]
+        createdAt:
+          type: ["string", "null"]
+          format: date-time
         esGestante:
           type: boolean
         esMenorUnAno:
@@ -207,6 +210,7 @@ components:
         - telefonoApoderado
         - telefonoParticipante
         - altitudResidenciaMsnm
+        - createdAt
         - esGestante
         - esMenorUnAno
         - esNinosUnoDos
