@@ -46,7 +46,8 @@ export const CreateCasoBody = zod.object({
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),
-  "esNinosTresCuatro": zod.boolean()
+  "esNinosTresCuatro": zod.boolean(),
+  "esNinosCincoOnce": zod.boolean()
 })
 
 export const createCasoResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
@@ -67,7 +68,8 @@ export const CreateCasoResponse = zod.object({
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),
-  "esNinosTresCuatro": zod.boolean()
+  "esNinosTresCuatro": zod.boolean(),
+  "esNinosCincoOnce": zod.boolean()
 })
 
 
@@ -100,7 +102,8 @@ export const GetCasoByNumeroResponse = zod.object({
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),
-  "esNinosTresCuatro": zod.boolean()
+  "esNinosTresCuatro": zod.boolean(),
+  "esNinosCincoOnce": zod.boolean()
 })
 
 

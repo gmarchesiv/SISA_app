@@ -28,4 +28,5 @@ export interface Caso {
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
   esNinosTresCuatro: boolean;
+  esNinosCincoOnce: boolean;
 }

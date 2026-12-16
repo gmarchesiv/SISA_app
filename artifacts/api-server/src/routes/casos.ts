@@ -38,6 +38,7 @@ function serializeCaso(caso: CasoRecord) {
     esMenorUnAno: caso.esMenorUnAno,
     esNinosUnoDos: caso.esNinosUnoDos,
     esNinosTresCuatro: caso.esNinosTresCuatro,
+    esNinosCincoOnce: caso.esNinosCincoOnce,
   };
 }
 
