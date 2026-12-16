@@ -223,7 +223,7 @@ export default function AcompanaTriajeVisita({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {9 + numeroAdicional}. ¿Tiene alguno de estos signos o síntomas?
         </legend>
-        {esNinoUnoDos ? (
+        {esFichaNinosPequenos ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar signos o síntomas"
             testIdPrefix={`checkbox-signo-sintoma-${visita}`}
