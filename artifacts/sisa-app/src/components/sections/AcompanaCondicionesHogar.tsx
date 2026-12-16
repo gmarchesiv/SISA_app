@@ -284,7 +284,7 @@ export default function AcompanaCondicionesHogar({
         <>
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              35. Cuidador principal del adolescente
+              {33 + numeroAdicional}. Cuidador principal del adolescente
             </legend>
             <div className="flex flex-col gap-3">
               {CAREGIVER_OPTIONS.map((option) => (
@@ -306,7 +306,7 @@ export default function AcompanaCondicionesHogar({
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              36. Seguro de salud del adolescente
+              {34 + numeroAdicional}. Seguro de salud del adolescente
             </legend>
             <div className="flex flex-wrap gap-3">
               {ADOLESCENT_INSURANCE_OPTIONS.map((option) => (
@@ -331,7 +331,7 @@ export default function AcompanaCondicionesHogar({
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              37. Programas sociales que recibe el hogar *
+              {35 + numeroAdicional}. Programas sociales que recibe el hogar *
             </legend>
             <AcompanaMultiSelectDropdown
               ariaLabel="Seleccionar programas sociales"
@@ -364,7 +364,7 @@ export default function AcompanaCondicionesHogar({
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              38. Tiempo de traslado al establecimiento de salud más cercano *
+              {36 + numeroAdicional}. Tiempo de traslado al establecimiento de salud más cercano *
             </legend>
             <div className="flex flex-col gap-3">
               {TRANSPORT_TIME_OPTIONS.map((option) => (
@@ -386,7 +386,7 @@ export default function AcompanaCondicionesHogar({
 
           <div className="space-y-1">
             <p className="text-sm font-semibold text-[#000077]">
-              39. Ubicación de la vivienda (coordenadas)
+              {37 + numeroAdicional}. Ubicación de la vivienda (coordenadas)
             </p>
             <p className="text-sm text-[#4D4D51]">
               Funcionalidad GPS aún no habilitada

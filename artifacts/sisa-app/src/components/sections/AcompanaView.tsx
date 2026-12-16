@@ -177,16 +177,19 @@ export default function AcompanaView({
     const esMenorUnAno =
       !casoEnAcompana.esGestante && casoEnAcompana.edad < 1;
     const esCopiaFichaAdolescentes = esAdolescente || esMenorUnAno;
-    const numeroAdicional = esCopiaFichaAdolescentes
+    const ajusteNumeroPreguntas = esMenorUnAno ? 1 : 0;
+    const numeroAdicionalBase = esCopiaFichaAdolescentes
       ? 2
       : esMenor
         ? 1
         : 0;
-    const numeroAdicionalCierre = esCopiaFichaAdolescentes
-      ? 3
-      : numeroAdicional;
+    const numeroAdicional = numeroAdicionalBase + ajusteNumeroPreguntas;
+    const numeroAdicionalCierre =
+      (esCopiaFichaAdolescentes ? 3 : numeroAdicionalBase) +
+      ajusteNumeroPreguntas;
     const numeroAdicionalSuplementacion =
-      esMenor && !esCopiaFichaAdolescentes ? 1 : 0;
+      (esCopiaFichaAdolescentes ? 0 : esMenor ? 1 : 0) +
+      ajusteNumeroPreguntas;
     const esUltimaVisitaAcompana =
       (planAcompanamiento === '6_meses' && numeroVisita === 6) ||
       (planAcompanamiento === '12_meses' && numeroVisita === 12);
@@ -683,6 +686,7 @@ export default function AcompanaView({
                       key={`${casoEnAcompana.numeroCaso}-tratamiento-antiparasitario-${numeroVisita}`}
                       numeroCaso={casoEnAcompana.numeroCaso}
                       visita={numeroVisita}
+                    numeroAdicional={esMenorUnAno ? 1 : 0}
                     />
                   )}
                   <AcompanaAlimentacionHigiene

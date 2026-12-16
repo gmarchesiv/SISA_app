@@ -134,6 +134,12 @@ export default function AcompanaTriajeVisita({
   );
   const numeroAdicional = esMenor ? 1 : 0;
   const numeroAdicionalVacunas = esMenor && !esAdolescente ? 1 : 0;
+  const numeroPreguntaVacunas = esMenorUnAno
+    ? 13
+    : 12 + numeroAdicionalVacunas;
+  const numeroPreguntaVerificacionVacunas = esMenorUnAno
+    ? 14
+    : 13 + numeroAdicionalVacunas;
   const otrasCondicionesVisibles = esMenorUnAno
     ? OTRAS_CONDICIONES_MENOR_UN_ANO
     : esMenor && sexoParticipante === 'Femenino'
@@ -301,13 +307,10 @@ export default function AcompanaTriajeVisita({
         )}
       </fieldset>
 
-      {!esAdolescente && (
+      {esMenorUnAno ? (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            {11 + numeroAdicional}.{' '}
-            {esMenor
-              ? '¿Acudió a su control de salud? *'
-              : '¿Acudió a su control prenatal? *'}
+            12. ¿Acudió al control de crecimiento y desarrollo (CRED)?
           </legend>
           <div className="flex flex-wrap gap-3">
             {[
@@ -328,10 +331,10 @@ export default function AcompanaTriajeVisita({
               >
                 <input
                   type="radio"
-                  name={`control-prenatal-${visita}`}
+                  name={`control-cred-${visita}`}
                   value={option.value}
                   checked={controlPrenatal === option.value}
-                  data-testid={`radio-control-prenatal-${option.value}-${visita}`}
+                  data-testid={`radio-control-cred-${option.value}-${visita}`}
                   onChange={() => setControlPrenatal(option.value)}
                   className="accent-[#000077]"
                 />
@@ -340,23 +343,69 @@ export default function AcompanaTriajeVisita({
             ))}
           </div>
           {controlPrenatal === 'no' && (
-            <WarningMessage>
-              {esMenor
-                ? 'SISA: es necesario coordinar el control de salud del menor'
-                : 'SISA: es necesario coordinar el control prenatal'}
-            </WarningMessage>
+            <WarningMessage>SISA coordina el control</WarningMessage>
           )}
         </fieldset>
+      ) : (
+        !esAdolescente && (
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+              {11 + numeroAdicional}.{' '}
+              {esMenor
+                ? '¿Acudió a su control de salud? *'
+                : '¿Acudió a su control prenatal? *'}
+            </legend>
+            <div className="flex flex-wrap gap-3">
+              {[
+                { value: 'si', label: 'Sí' },
+                { value: 'no', label: 'No' },
+                {
+                  value: 'todavia_no_corresponde',
+                  label: 'Todavía no le corresponde',
+                },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                    controlPrenatal === option.value
+                      ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                      : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`control-prenatal-${visita}`}
+                    value={option.value}
+                    checked={controlPrenatal === option.value}
+                    data-testid={`radio-control-prenatal-${option.value}-${visita}`}
+                    onChange={() => setControlPrenatal(option.value)}
+                    className="accent-[#000077]"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+            {controlPrenatal === 'no' && (
+              <WarningMessage>
+                {esMenor
+                  ? 'SISA: es necesario coordinar el control de salud del menor'
+                  : 'SISA: es necesario coordinar el control prenatal'}
+              </WarningMessage>
+            )}
+          </fieldset>
+        )
       )}
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          {12 + numeroAdicionalVacunas}.{' '}
-          {esAdolescente
-            ? '¿El adolescente cumple con su esquema de vacunación completo para su edad?'
-            : esMenor
-              ? '¿El menor tiene las vacunas que le corresponden según su edad?'
-              : '¿La gestante cumple con las vacunas que le corresponden durante el embarazo?'}
+          {numeroPreguntaVacunas}.{' '}
+          {esMenorUnAno
+            ? '¿El menor cumple con su esquema de vacunación completo para su edad?'
+            : esAdolescente
+              ? '¿El adolescente cumple con su esquema de vacunación completo para su edad?'
+              : esMenor
+                ? '¿El menor tiene las vacunas que le corresponden según su edad?'
+                : '¿La gestante cumple con las vacunas que le corresponden durante el embarazo?'}
         </legend>
         <div className="flex flex-wrap gap-3">
           {[
@@ -386,21 +435,25 @@ export default function AcompanaTriajeVisita({
         </div>
         {vacunasAlDia === 'no' && (
           <WarningMessage>
-            {esAdolescente
-              ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
-              : 'SISA: es necesario coordinar las vacunaciones pendientes'}
+            {esMenorUnAno
+              ? 'SISA coordina coordina la vacunación pendiente con el establecimiento de salud'
+              : esAdolescente
+                ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
+                : 'SISA: es necesario coordinar las vacunaciones pendientes'}
           </WarningMessage>
         )}
       </fieldset>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          {13 + numeroAdicionalVacunas}.{' '}
-          {esAdolescente
-            ? '¿Se verificó en el carné físico que las vacunas del adolescente están registradas con sello y firma? *'
-            : esMenor
-              ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
-              : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}
+          {numeroPreguntaVerificacionVacunas}.{' '}
+          {esMenorUnAno
+            ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
+            : esAdolescente
+              ? '¿Se verificó en el carné físico que las vacunas del adolescente están registradas con sello y firma? *'
+              : esMenor
+                ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
+                : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}
         </legend>
         <div className="flex flex-wrap gap-3">
           {VERIFICACION_VACUNAS_OPTIONS.map((option) => (
@@ -427,9 +480,11 @@ export default function AcompanaTriajeVisita({
         </div>
         {vacunasVerificadas === 'no' && (
           <WarningMessage>
-            {esAdolescente
-              ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
-              : 'SISA: es necesario coordinar las vacunaciones pendientes'}
+            {esMenorUnAno
+              ? 'SISA coordina coordina la vacunación pendiente con el establecimiento de salud'
+              : esAdolescente
+                ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
+                : 'SISA: es necesario coordinar las vacunaciones pendientes'}
           </WarningMessage>
         )}
       </fieldset>
