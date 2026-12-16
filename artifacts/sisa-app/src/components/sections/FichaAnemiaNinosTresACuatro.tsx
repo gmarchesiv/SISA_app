@@ -71,10 +71,17 @@ export default function FichaAnemiaNinosTresACuatro({
     : '';
   const valorFerritina =
     ferritina.trim() === '' ? Number.NaN : Number(ferritina.replace(',', '.'));
+  const corteFerritinaSinDeficiencia =
+    ageBand === '5-11'
+      ? clasificacionPcr === 'Sin inflamación'
+        ? 15
+        : 70
+      : clasificacionPcr === 'Sin inflamación'
+        ? 12
+        : 30;
   const clasificacionFerritina =
     clasificacionPcr !== '' && Number.isFinite(valorFerritina)
-      ? (clasificacionPcr === 'Sin inflamación' && valorFerritina >= 12) ||
-        (clasificacionPcr === 'Con inflamación' && valorFerritina >= 30)
+      ? valorFerritina >= corteFerritinaSinDeficiencia
         ? 'Sin deficiencia de hierro'
         : 'Deficiencia de hierro'
       : '';
