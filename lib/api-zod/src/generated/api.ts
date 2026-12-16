@@ -71,6 +71,7 @@ export const CreateCasoResponse = zod.object({
   "altitudResidenciaMsnm": zod.int().nullable(),
   "createdAt": zod.coerce.date().nullable(),
   "semanasGestacionDetecta": zod.int().min(createCasoResponseSemanasGestacionDetectaMin).nullable(),
+  "clasificacionAnemiaDetecta": zod.union([zod.literal('sin_anemia'),zod.literal('anemia_leve'),zod.literal('anemia_moderada'),zod.literal('anemia_severa'),zod.literal(null)]).nullable(),
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),
@@ -110,6 +111,7 @@ export const GetCasoByNumeroResponse = zod.object({
   "altitudResidenciaMsnm": zod.int().nullable(),
   "createdAt": zod.coerce.date().nullable(),
   "semanasGestacionDetecta": zod.int().min(getCasoByNumeroResponseSemanasGestacionDetectaMin).nullable(),
+  "clasificacionAnemiaDetecta": zod.union([zod.literal('sin_anemia'),zod.literal('anemia_leve'),zod.literal('anemia_moderada'),zod.literal('anemia_severa'),zod.literal(null)]).nullable(),
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),
@@ -119,8 +121,8 @@ export const GetCasoByNumeroResponse = zod.object({
 
 
 /**
- * Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
- * @summary Save the detected gestational weeks for a case
+ * Development-only endpoint for storing selected results entered in the Detecta ficha.
+ * @summary Save Detecta results for a case
  */
 export const updateCasoPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
 
@@ -134,7 +136,8 @@ export const updateCasoBodySemanasGestacionDetectaMin = 0;
 
 
 export const UpdateCasoBody = zod.object({
-  "semanasGestacionDetecta": zod.int().min(updateCasoBodySemanasGestacionDetectaMin).nullable()
+  "semanasGestacionDetecta": zod.int().min(updateCasoBodySemanasGestacionDetectaMin).nullish(),
+  "clasificacionAnemiaDetecta": zod.union([zod.literal('sin_anemia'),zod.literal('anemia_leve'),zod.literal('anemia_moderada'),zod.literal('anemia_severa'),zod.literal(null)]).nullish()
 })
 
 export const updateCasoResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
@@ -157,6 +160,7 @@ export const UpdateCasoResponse = zod.object({
   "altitudResidenciaMsnm": zod.int().nullable(),
   "createdAt": zod.coerce.date().nullable(),
   "semanasGestacionDetecta": zod.int().min(updateCasoResponseSemanasGestacionDetectaMin).nullable(),
+  "clasificacionAnemiaDetecta": zod.union([zod.literal('sin_anemia'),zod.literal('anemia_leve'),zod.literal('anemia_moderada'),zod.literal('anemia_severa'),zod.literal(null)]).nullable(),
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),

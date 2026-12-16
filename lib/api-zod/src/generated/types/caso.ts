@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CasoClasificacionAnemiaDetecta } from './casoClasificacionAnemiaDetecta';
 
 export interface Caso {
   /** @pattern ^CASO-\d{6,}$ */
@@ -33,6 +34,8 @@ export interface Caso {
      * @nullable
      */
   semanasGestacionDetecta: number | null;
+  /** @nullable */
+  clasificacionAnemiaDetecta: CasoClasificacionAnemiaDetecta;
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;

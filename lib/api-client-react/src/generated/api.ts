@@ -392,8 +392,8 @@ export const getUpdateCasoUrl = (numeroCaso: string,) => {
 }
 
 /**
- * Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
- * @summary Save the detected gestational weeks for a case
+ * Development-only endpoint for storing selected results entered in the Detecta ficha.
+ * @summary Save Detecta results for a case
  */
 export const updateCaso = async (numeroCaso: string,
     casoUpdate: CasoUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Caso> => {
@@ -446,8 +446,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCasoMutationVariables = {numeroCaso: string;data: BodyType<CasoUpdate>}
 
     /**
- * Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
- * @summary Save the detected gestational weeks for a case
+ * Development-only endpoint for storing selected results entered in the Detecta ficha.
+ * @summary Save Detecta results for a case
  */
 export const useUpdateCaso = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCaso>>, TError,UpdateCasoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

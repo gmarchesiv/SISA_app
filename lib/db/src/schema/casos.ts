@@ -24,6 +24,7 @@ export const casosTable = pgTable("casos", {
   altitudResidenciaMsnm: integer("altitud_residencia_msnm"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   semanasGestacionDetecta: integer("semanas_gestacion_detecta"),
+  clasificacionAnemiaDetecta: text("clasificacion_anemia_detecta"),
   esGestante: boolean("es_gestante").notNull().default(false),
   esMenorUnAno: boolean("es_menor_un_ano").notNull().default(false),
   esNinosUnoDos: boolean("es_ninos_uno_dos").notNull().default(false),

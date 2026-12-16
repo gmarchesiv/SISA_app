@@ -169,12 +169,26 @@ export default function AcompanaView({
   if (activeSubSection === 'anemia' && casoEnAcompana) {
     const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
     const esMenor = !casoEnAcompana.esGestante;
+    const esAdolescente =
+      !casoEnAcompana.esGestante &&
+      casoEnAcompana.edad >= 12 &&
+      casoEnAcompana.edad <= 17;
     const sexoParticipante = participantes.find(
       (participante) => participante.dni === casoEnAcompana.dniParticipante,
     )?.sexo;
     const fichaTitle = casoEnAcompana.esGestante
       ? 'Ficha Acompaña Anemia - Gestantes'
-      : 'Ficha Acompaña Anemia - Menores de Edad';
+      : esAdolescente
+        ? 'Ficha Acompaña Anemia - Adolescentes'
+        : 'Ficha Acompaña Anemia - Menores de Edad';
+    const clasificacionDetecta = casoEnAcompana.clasificacionAnemiaDetecta
+      ? {
+          sin_anemia: 'Sin anemia',
+          anemia_leve: 'Anemia leve',
+          anemia_moderada: 'Anemia moderada',
+          anemia_severa: 'Anemia severa',
+        }[casoEnAcompana.clasificacionAnemiaDetecta]
+      : undefined;
     const fechaVisitaActual =
       numeroVisita === null ? '' : (fechasVisita[numeroVisita] ?? '');
     let avisoSemanasGestacion = '';
@@ -243,6 +257,17 @@ export default function AcompanaView({
                 {casoEnAcompana.edad}{' '}
                 {casoEnAcompana.edad === 1 ? 'año' : 'años'}
               </p>
+              {esAdolescente && (
+                <p
+                  className="mt-1 text-sm text-[#4D4D51]"
+                  data-testid="text-clasificacion-detecta"
+                >
+                  Clasificación en Detecta:{' '}
+                  <span className="font-semibold text-[#000077]">
+                    {clasificacionDetecta ?? 'Sin clasificación guardada'}
+                  </span>
+                </p>
+              )}
             </div>
             <p className="font-mono text-sm font-bold text-[#000077]">
               {casoEnAcompana.numeroCaso}

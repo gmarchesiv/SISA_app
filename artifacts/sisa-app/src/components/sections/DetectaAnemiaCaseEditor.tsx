@@ -112,6 +112,8 @@ export default function DetectaAnemiaCaseEditor({
         participantName={participantName}
         participantAge={age}
         altitudeMsnm={caso.altitudResidenciaMsnm}
+        numeroCaso={caso.numeroCaso}
+        clasificacionAnemiaInitial={caso.clasificacionAnemiaDetecta}
         onBack={onBackToLookup}
       />
     );

@@ -7,7 +7,9 @@
  */
 
 export * from './caso';
+export * from './casoClasificacionAnemiaDetecta';
 export * from './casoInput';
 export * from './casoUpdate';
+export * from './casoUpdateClasificacionAnemiaDetecta';
 export * from './errorResponse';
 export * from './healthStatus';

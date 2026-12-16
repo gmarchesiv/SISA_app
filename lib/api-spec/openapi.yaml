@@ -92,8 +92,8 @@ paths:
     patch:
       operationId: updateCaso
       tags: [casos]
-      summary: Save the detected gestational weeks for a case
-      description: Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
+      summary: Save Detecta results for a case
+      description: Development-only endpoint for storing selected results entered in the Detecta ficha.
       parameters:
         - name: numeroCaso
           in: path
@@ -227,6 +227,14 @@ components:
         semanasGestacionDetecta:
           type: ["integer", "null"]
           minimum: 0
+        clasificacionAnemiaDetecta:
+          type: ["string", "null"]
+          enum:
+            - sin_anemia
+            - anemia_leve
+            - anemia_moderada
+            - anemia_severa
+            - null
         esGestante:
           type: boolean
         esMenorUnAno:
@@ -252,6 +260,7 @@ components:
         - altitudResidenciaMsnm
         - createdAt
         - semanasGestacionDetecta
+        - clasificacionAnemiaDetecta
         - esGestante
         - esMenorUnAno
         - esNinosUnoDos
@@ -263,8 +272,14 @@ components:
         semanasGestacionDetecta:
           type: ["integer", "null"]
           minimum: 0
-      required:
-        - semanasGestacionDetecta
+        clasificacionAnemiaDetecta:
+          type: ["string", "null"]
+          enum:
+            - sin_anemia
+            - anemia_leve
+            - anemia_moderada
+            - anemia_severa
+            - null
     ErrorResponse:
       type: object
       properties:

@@ -40,6 +40,7 @@ function serializeCaso(caso: CasoRecord) {
     altitudResidenciaMsnm: caso.altitudResidenciaMsnm,
     createdAt: caso.createdAt?.toISOString() ?? null,
     semanasGestacionDetecta: caso.semanasGestacionDetecta,
+    clasificacionAnemiaDetecta: caso.clasificacionAnemiaDetecta,
     esGestante: caso.esGestante,
     esMenorUnAno: caso.esMenorUnAno,
     esNinosUnoDos: caso.esNinosUnoDos,
@@ -127,12 +128,23 @@ router.patch("/casos/:numeroCaso", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  if (Object.keys(parsed.data).length === 0) {
+    res.status(400).json({ error: "At least one case result must be provided." });
+    return;
+  }
+
+  const updates: Partial<typeof casosTable.$inferInsert> = {};
+  if ("semanasGestacionDetecta" in parsed.data) {
+    updates.semanasGestacionDetecta = parsed.data.semanasGestacionDetecta;
+  }
+  if ("clasificacionAnemiaDetecta" in parsed.data) {
+    updates.clasificacionAnemiaDetecta =
+      parsed.data.clasificacionAnemiaDetecta;
+  }
 
   const [caso] = await db
     .update(casosTable)
-    .set({
-      semanasGestacionDetecta: parsed.data.semanasGestacionDetecta,
-    })
+    .set(updates)
     .where(eq(casosTable.numeroCaso, numeroCaso))
     .returning();
 

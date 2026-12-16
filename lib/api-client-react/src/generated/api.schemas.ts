@@ -41,6 +41,19 @@ export interface CasoInput {
   esNinosCincoOnce: boolean;
 }
 
+/**
+ * @nullable
+ */
+export type CasoClasificacionAnemiaDetecta = typeof CasoClasificacionAnemiaDetecta[keyof typeof CasoClasificacionAnemiaDetecta] | null;
+
+
+export const CasoClasificacionAnemiaDetecta = {
+  sin_anemia: 'sin_anemia',
+  anemia_leve: 'anemia_leve',
+  anemia_moderada: 'anemia_moderada',
+  anemia_severa: 'anemia_severa',
+} as const;
+
 export interface Caso {
   /** @pattern ^CASO-\d{6,}$ */
   numeroCaso: string;
@@ -68,6 +81,8 @@ export interface Caso {
      * @nullable
      */
   semanasGestacionDetecta: number | null;
+  /** @nullable */
+  clasificacionAnemiaDetecta: CasoClasificacionAnemiaDetecta;
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
@@ -75,12 +90,27 @@ export interface Caso {
   esNinosCincoOnce: boolean;
 }
 
+/**
+ * @nullable
+ */
+export type CasoUpdateClasificacionAnemiaDetecta = typeof CasoUpdateClasificacionAnemiaDetecta[keyof typeof CasoUpdateClasificacionAnemiaDetecta] | null;
+
+
+export const CasoUpdateClasificacionAnemiaDetecta = {
+  sin_anemia: 'sin_anemia',
+  anemia_leve: 'anemia_leve',
+  anemia_moderada: 'anemia_moderada',
+  anemia_severa: 'anemia_severa',
+} as const;
+
 export interface CasoUpdate {
   /**
      * @minimum 0
      * @nullable
      */
-  semanasGestacionDetecta: number | null;
+  semanasGestacionDetecta?: number | null;
+  /** @nullable */
+  clasificacionAnemiaDetecta?: CasoUpdateClasificacionAnemiaDetecta;
 }
 
 export interface ErrorResponse {

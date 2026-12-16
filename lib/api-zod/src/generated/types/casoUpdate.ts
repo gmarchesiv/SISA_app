@@ -5,11 +5,14 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CasoUpdateClasificacionAnemiaDetecta } from './casoUpdateClasificacionAnemiaDetecta';
 
 export interface CasoUpdate {
   /**
      * @minimum 0
      * @nullable
      */
-  semanasGestacionDetecta: number | null;
+  semanasGestacionDetecta?: number | null;
+  /** @nullable */
+  clasificacionAnemiaDetecta?: CasoUpdateClasificacionAnemiaDetecta;
 }

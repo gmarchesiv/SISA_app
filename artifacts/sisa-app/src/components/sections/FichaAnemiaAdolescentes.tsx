@@ -1,5 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
+import {
+  getGetCasoByNumeroQueryKey,
+  useUpdateCaso,
+  type Caso,
+} from '@workspace/api-client-react';
 import AccionSegunResultado, { type ClasificacionAnemia } from './AccionSegunResultado';
 import CierreDerivacion from './CierreDerivacion';
 import {
@@ -11,6 +17,11 @@ interface FichaAnemiaAdolescentesProps {
   participantName?: string;
   participantAge?: number | null;
   altitudeMsnm: number | null;
+  numeroCaso?: string;
+  clasificacionAnemiaInitial?: Caso['clasificacionAnemiaDetecta'];
+  onClasificacionAnemiaSaved?: (
+    clasificacion: Caso['clasificacionAnemiaDetecta'],
+  ) => void;
   onBack: () => void;
 }
 
@@ -18,6 +29,9 @@ export default function FichaAnemiaAdolescentes({
   participantName,
   participantAge,
   altitudeMsnm,
+  numeroCaso,
+  clasificacionAnemiaInitial,
+  onClasificacionAnemiaSaved,
   onBack,
 }: FichaAnemiaAdolescentesProps) {
   const [tomaSuplementoHierro, setTomaSuplementoHierro] = useState<
@@ -35,6 +49,13 @@ export default function FichaAnemiaAdolescentes({
   const [motivoNoTomaOtro, setMotivoNoTomaOtro] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [triajeValues, setTriajeValues] = useState<Record<string, string>>({});
+  const [clasificacionEditada, setClasificacionEditada] = useState(false);
+  const [errorGuardarClasificacion, setErrorGuardarClasificacion] = useState('');
+  const updateCasoMutation = useUpdateCaso();
+  const queryClient = useQueryClient();
+  const ultimaClasificacionGuardada = useRef<
+    Caso['clasificacionAnemiaDetecta']
+  >(clasificacionAnemiaInitial ?? null);
 
   const q8Disabled = seTomoHemoglobina === 'si';
   const q9Enabled = seTomoHemoglobina === 'si';
@@ -63,6 +84,47 @@ export default function FichaAnemiaAdolescentes({
     else if (hb > 12) clasificacionAnemia = 'sin_anemia';
     else clasificacionAnemia = 'anemia_moderada';
   }
+
+  useEffect(() => {
+    if (
+      !numeroCaso ||
+      !clasificacionEditada ||
+      ultimaClasificacionGuardada.current === clasificacionAnemia
+    ) {
+      return;
+    }
+
+    const clasificacionAGuardar = clasificacionAnemia;
+    ultimaClasificacionGuardada.current = clasificacionAGuardar;
+    setErrorGuardarClasificacion('');
+    updateCasoMutation.mutate(
+      {
+        numeroCaso,
+        data: { clasificacionAnemiaDetecta: clasificacionAGuardar },
+      },
+      {
+        onSuccess: (casoActualizado) => {
+          queryClient.setQueryData(
+            getGetCasoByNumeroQueryKey(casoActualizado.numeroCaso),
+            casoActualizado,
+          );
+          onClasificacionAnemiaSaved?.(clasificacionAGuardar);
+        },
+        onError: () => {
+          setErrorGuardarClasificacion(
+            'No se pudo guardar la clasificación de Detecta. Intente nuevamente.',
+          );
+        },
+      },
+    );
+  }, [
+    clasificacionAnemia,
+    clasificacionEditada,
+    numeroCaso,
+    onClasificacionAnemiaSaved,
+    queryClient,
+    updateCasoMutation,
+  ]);
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -319,6 +381,7 @@ export default function FichaAnemiaAdolescentes({
                         checked={isChecked}
                         onChange={() => {
                           setSeTomoHemoglobina(option.value);
+                          setClasificacionEditada(true);
                           if (option.value === 'si') {
                             setMotivoNoToma(null);
                             setMotivoNoTomaOtro('');
@@ -467,7 +530,10 @@ export default function FichaAnemiaAdolescentes({
                   min="0"
                   disabled={!q9Enabled}
                   value={hemoglobinaObservada}
-                  onChange={(e) => setHemoglobinaObservada(e.target.value)}
+                  onChange={(e) => {
+                    setHemoglobinaObservada(e.target.value);
+                    setClasificacionEditada(true);
+                  }}
                   placeholder={q9Enabled ? 'Ej. 13.5' : 'Disponible si Q7 es Sí'}
                   className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/50 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#4D4D51]/10 disabled:text-[#4D4D51]/55 disabled:cursor-not-allowed"
                 />
@@ -567,6 +633,16 @@ export default function FichaAnemiaAdolescentes({
                 })}
               </div>
             </fieldset>
+            {updateCasoMutation.isPending && (
+              <p className="text-sm text-[#4D4D51]" role="status">
+                Guardando la clasificación de Detecta…
+              </p>
+            )}
+            {errorGuardarClasificacion && (
+              <p className="text-sm text-red-700" role="alert">
+                {errorGuardarClasificacion}
+              </p>
+            )}
           </section>
           {clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia' && (
             <PcrFerritina />
