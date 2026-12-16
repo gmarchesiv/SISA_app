@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
+import AcompanaCondicionesHogar from '@/components/sections/AcompanaCondicionesHogar';
 import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
@@ -496,6 +497,10 @@ export default function AcompanaView({
                     ))}
                   </div>
                 </fieldset>
+              )}
+
+              {casoEnAcompana.esGestante && numeroVisita !== null && (
+                <AcompanaCondicionesHogar active={numeroVisita === 1} />
               )}
             </section>
           </div>
