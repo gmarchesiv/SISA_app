@@ -34,6 +34,7 @@ function serializeCaso(caso: CasoRecord) {
     dniApoderado: caso.dniApoderado,
     telefonoApoderado: caso.telefonoApoderado,
     telefonoParticipante: caso.telefonoParticipante,
+    esGestante: caso.esGestante,
   };
 }
 

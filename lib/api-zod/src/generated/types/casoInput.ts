@@ -29,4 +29,5 @@ export interface CasoInput {
   telefonoApoderado: string | null;
   /** @nullable */
   telefonoParticipante: string | null;
+  esGestante: boolean;
 }

@@ -127,6 +127,8 @@ components:
           type: ["string", "null"]
         telefonoParticipante:
           type: ["string", "null"]
+        esGestante:
+          type: boolean
       required:
         - nombresParticipante
         - apellidosParticipante
@@ -138,6 +140,7 @@ components:
         - dniApoderado
         - telefonoApoderado
         - telefonoParticipante
+        - esGestante
     Caso:
       type: object
       properties:
@@ -164,6 +167,8 @@ components:
           type: ["string", "null"]
         telefonoParticipante:
           type: ["string", "null"]
+        esGestante:
+          type: boolean
       required:
         - numeroCaso
         - nombresParticipante
@@ -176,6 +181,7 @@ components:
         - dniApoderado
         - telefonoApoderado
         - telefonoParticipante
+        - esGestante
     ErrorResponse:
       type: object
       properties:

@@ -24,4 +24,5 @@ export interface Caso {
   telefonoApoderado: string | null;
   /** @nullable */
   telefonoParticipante: string | null;
+  esGestante: boolean;
 }

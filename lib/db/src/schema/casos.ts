@@ -1,5 +1,5 @@
 import { createInsertSchema } from "drizzle-zod";
-import { date, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 
 export const casosTable = pgTable("casos", {
   numeroCaso: serial("numero_caso").primaryKey(),
@@ -13,6 +13,7 @@ export const casosTable = pgTable("casos", {
   dniApoderado: text("dni_apoderado"),
   telefonoApoderado: text("telefono_apoderado"),
   telefonoParticipante: text("telefono_participante"),
+  esGestante: boolean("es_gestante").notNull().default(false),
 });
 
 export const insertCasoSchema = createInsertSchema(casosTable).omit({

@@ -32,6 +32,7 @@ export interface CasoInput {
   telefonoApoderado: string | null;
   /** @nullable */
   telefonoParticipante: string | null;
+  esGestante: boolean;
 }
 
 export interface Caso {
@@ -52,6 +53,7 @@ export interface Caso {
   telefonoApoderado: string | null;
   /** @nullable */
   telefonoParticipante: string | null;
+  esGestante: boolean;
 }
 
 export interface ErrorResponse {

@@ -389,6 +389,7 @@ export default function DetectaAnemiaForm({
       dniApoderado: apoderado?.dni ?? null,
       telefonoApoderado: apoderado?.telefono ?? null,
       telefonoParticipante: selectedParticipante.telefono ?? null,
+      esGestante: estaGestando === 'si',
     };
 
     if (
@@ -402,7 +403,8 @@ export default function DetectaAnemiaForm({
       casoCreado.apellidosApoderado === payload.apellidosApoderado &&
       casoCreado.dniApoderado === payload.dniApoderado &&
       casoCreado.telefonoApoderado === payload.telefonoApoderado &&
-      casoCreado.telefonoParticipante === payload.telefonoParticipante
+      casoCreado.telefonoParticipante === payload.telefonoParticipante &&
+      casoCreado.esGestante === payload.esGestante
     ) {
       abrirFichaSeleccionada();
       return;
