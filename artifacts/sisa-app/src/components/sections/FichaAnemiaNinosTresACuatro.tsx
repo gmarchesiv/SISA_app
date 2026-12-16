@@ -34,6 +34,10 @@ export default function FichaAnemiaNinosTresACuatro({
     hemoglobinaAjustadaValor !== null
       ? hemoglobinaAjustadaValor.toFixed(1)
       : '';
+  const clasificacionAnemia =
+    hemoglobinaAjustadaValor === null
+      ? ''
+      : clasificarAnemiaNinosTresACuatro(hemoglobinaAjustadaValor);
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&
     hemoglobinaObservada.trim() !== '' &&
@@ -216,44 +220,73 @@ export default function FichaAnemiaNinosTresACuatro({
             )}
 
             {seTomoHemoglobina === 'si' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <CampoDecimalNinosTresACuatro
-                  id="hemoglobina-observada-ninos-tres-cuatro"
-                  label="9. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
-                  labelClassName="min-h-10 flex items-center text-sm font-semibold text-[#000077]"
-                  value={hemoglobinaObservada}
-                  placeholder="Ej. 12.5"
-                  onChange={setHemoglobinaObservada}
-                />
-                <div className="space-y-2">
-                  <label
-                    htmlFor="hemoglobina-ajustada-ninos-tres-cuatro"
-                    className="min-h-10 flex items-center text-[13px] leading-5 font-semibold text-[#000077]"
-                  >
-                    10. Hemoglobina ajustada por altitud (g/dL)
-                  </label>
-                  <input
-                    id="hemoglobina-ajustada-ninos-tres-cuatro"
-                    name="hemoglobina_ajustada_ninos_tres_cuatro"
-                    type="text"
-                    readOnly
-                    value={hemoglobinaAjustada}
-                    placeholder="Se calcula automáticamente"
-                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <CampoDecimalNinosTresACuatro
+                    id="hemoglobina-observada-ninos-tres-cuatro"
+                    label="9. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
+                    labelClassName="min-h-10 flex items-center text-sm font-semibold text-[#000077]"
+                    value={hemoglobinaObservada}
+                    placeholder="Ej. 12.5"
+                    onChange={setHemoglobinaObservada}
                   />
-                  {mensajeAjusteAltitud && (
-                    <p className="text-xs text-[#4D4D51]" role="status">
-                      {mensajeAjusteAltitud}
-                    </p>
-                  )}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="hemoglobina-ajustada-ninos-tres-cuatro"
+                      className="min-h-10 flex items-center text-[13px] leading-5 font-semibold text-[#000077]"
+                    >
+                      10. Hemoglobina ajustada por altitud (g/dL)
+                    </label>
+                    <input
+                      id="hemoglobina-ajustada-ninos-tres-cuatro"
+                      name="hemoglobina_ajustada_ninos_tres_cuatro"
+                      type="text"
+                      readOnly
+                      value={hemoglobinaAjustada}
+                      placeholder="Se calcula automáticamente"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                    />
+                    {mensajeAjusteAltitud && (
+                      <p className="text-xs text-[#4D4D51]" role="status">
+                        {mensajeAjusteAltitud}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+                {hemoglobinaAjustadaValor !== null && (
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="clasificacion-anemia-ninos-tres-cuatro"
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      11. Clasificación de la anemia según la hemoglobina ajustada y la edad
+                    </label>
+                    <input
+                      id="clasificacion-anemia-ninos-tres-cuatro"
+                      name="clasificacion_anemia_ninos_tres_cuatro"
+                      type="text"
+                      readOnly
+                      value={clasificacionAnemia}
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] focus:outline-none"
+                    />
+                  </div>
+                )}
+              </>
             )}
           </section>
         </div>
       </section>
     </div>
   );
+}
+
+function clasificarAnemiaNinosTresACuatro(
+  hemoglobinaAjustada: number,
+): string {
+  if (hemoglobinaAjustada < 7) return 'Anemia severa';
+  if (hemoglobinaAjustada >= 11) return 'Sin anemia';
+  if (hemoglobinaAjustada >= 10) return 'Anemia leve';
+  return 'Anemia moderada';
 }
 
 function SectionHeading({ id, children }: { id: string; children: string }) {
