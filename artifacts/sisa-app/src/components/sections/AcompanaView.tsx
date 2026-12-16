@@ -54,6 +54,14 @@ export default function AcompanaView({
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
     useState<ResponsableSisa | null>(null);
+  const [contactoAcompana, setContactoAcompana] = useState<string | null>(null);
+  const [segundoIntentoAcompana, setSegundoIntentoAcompana] = useState<
+    string | null
+  >(null);
+  const [planAcompanamiento, setPlanAcompanamiento] = useState<string | null>(
+    null,
+  );
+  const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     ACOMPANA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -90,6 +98,15 @@ export default function AcompanaView({
     setResponsableMenuOpen(false);
   }
 
+  function volverACasos() {
+    setCasoEnAcompana(null);
+    clearResponsable();
+    setContactoAcompana(null);
+    setSegundoIntentoAcompana(null);
+    setPlanAcompanamiento(null);
+    setFaseAcompanaCerrada(false);
+  }
+
   if (activeSubSection === 'anemia' && casoEnAcompana) {
     const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
 
@@ -107,7 +124,7 @@ export default function AcompanaView({
           </div>
           <button
             type="button"
-            onClick={() => setCasoEnAcompana(null)}
+            onClick={volverACasos}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -273,6 +290,167 @@ export default function AcompanaView({
                   />
                 </div>
               </div>
+
+              <fieldset className="mt-7 space-y-3">
+                <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                  3. ¿Se logró el contacto? *
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    { value: 'si', label: 'Sí' },
+                    {
+                      value: 'no_encontrado',
+                      label: 'No se encontró a nadie en el domicilio',
+                    },
+                    { value: 'no_contesta', label: 'No contesta' },
+                    {
+                      value: 'no_quiere_continuar',
+                      label: 'La persona no quiere continuar',
+                    },
+                    {
+                      value: 'numero_errado_apagado',
+                      label: 'Número errado o apagado',
+                    },
+                  ].map((option) => (
+                    <label
+                      key={option.value}
+                      className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                    >
+                      <input
+                        type="radio"
+                        name="contacto-acompana"
+                        value={option.value}
+                        checked={contactoAcompana === option.value}
+                        data-testid={`radio-contacto-acompana-${option.value}`}
+                        onChange={() => {
+                          setContactoAcompana(option.value);
+                          setSegundoIntentoAcompana(null);
+                          setPlanAcompanamiento(null);
+                          setFaseAcompanaCerrada(false);
+                        }}
+                        className="accent-[#000077]"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              {contactoAcompana !== null &&
+                contactoAcompana !== 'si' &&
+                contactoAcompana !== 'no_quiere_continuar' && (
+                  <fieldset className="mt-6 space-y-3">
+                    <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                      ¿Se le intentó contactar por segunda vez sin éxito?
+                    </legend>
+                    <div className="flex flex-wrap gap-3">
+                      {[
+                        { value: 'si', label: 'Sí' },
+                        { value: 'no', label: 'No' },
+                      ].map((option) => (
+                        <label
+                          key={option.value}
+                          className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                            segundoIntentoAcompana === option.value
+                              ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                              : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="segundo-intento-acompana"
+                            value={option.value}
+                            checked={segundoIntentoAcompana === option.value}
+                            data-testid={`radio-segundo-intento-acompana-${option.value}`}
+                            onChange={() => {
+                              setSegundoIntentoAcompana(option.value);
+                              setFaseAcompanaCerrada(false);
+                            }}
+                            className="accent-[#000077]"
+                          />
+                          {option.label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+
+              {(contactoAcompana === 'no_quiere_continuar' ||
+                (contactoAcompana !== null &&
+                  contactoAcompana !== 'si' &&
+                  segundoIntentoAcompana === 'si')) && (
+                <div className="mt-6 space-y-3">
+                  <p
+                    data-testid="status-acompana-fase-cerrada"
+                    role="status"
+                    className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                  >
+                    Se cierra la fase Acompaña
+                  </p>
+                  <button
+                    type="button"
+                    data-testid="button-close-acompana-phase"
+                    disabled={faseAcompanaCerrada}
+                    onClick={() => setFaseAcompanaCerrada(true)}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
+                  >
+                    Cierre Acompaña
+                  </button>
+                  {faseAcompanaCerrada && (
+                    <p
+                      data-testid="status-acompana-closed"
+                      role="status"
+                      className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                    >
+                      Fase Acompaña cerrada
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {segundoIntentoAcompana === 'no' && (
+                <p
+                  data-testid="status-acompana-caso-pendiente"
+                  role="status"
+                  className="mt-6 rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/[0.06] px-4 py-3 text-sm font-semibold text-[#000077]"
+                >
+                  Caso en estado pendiente
+                </p>
+              )}
+
+              {contactoAcompana === 'si' && (
+                <fieldset className="mt-7 space-y-3">
+                  <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                    4. Plan de acompañamiento
+                  </legend>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { value: '6_meses', label: '6 meses' },
+                      { value: '12_meses', label: '12 meses' },
+                    ].map((option) => (
+                      <label
+                        key={option.value}
+                        className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                          planAcompanamiento === option.value
+                            ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                            : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="plan-acompanamiento"
+                          value={option.value}
+                          checked={planAcompanamiento === option.value}
+                          data-testid={`radio-plan-acompanamiento-${option.value}`}
+                          onChange={() => setPlanAcompanamiento(option.value)}
+                          className="accent-[#000077]"
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
             </section>
           </div>
         </div>
