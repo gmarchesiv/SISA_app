@@ -582,17 +582,6 @@ export default function DetectaAnemiaForm({
         participantName={participantFullName}
         participantAge={participantAge}
         altitudeMsnm={altitudResidenciaMsnm}
-        numeroCaso={casoCreado?.numeroCaso}
-        clasificacionAnemiaInitial={
-          casoCreado?.clasificacionAnemiaDetecta ?? null
-        }
-        onClasificacionAnemiaSaved={(clasificacion) =>
-          setCasoCreado((current) =>
-            current
-              ? { ...current, clasificacionAnemiaDetecta: clasificacion }
-              : current,
-          )
-        }
         onBack={() => setShowFicha(false)}
       />
     );

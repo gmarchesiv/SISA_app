@@ -181,14 +181,6 @@ export default function AcompanaView({
       : esAdolescente
         ? 'Ficha Acompaña Anemia - Adolescentes'
         : 'Ficha Acompaña Anemia - Menores de Edad';
-    const clasificacionDetecta = casoEnAcompana.clasificacionAnemiaDetecta
-      ? {
-          sin_anemia: 'Sin anemia',
-          anemia_leve: 'Anemia leve',
-          anemia_moderada: 'Anemia moderada',
-          anemia_severa: 'Anemia severa',
-        }[casoEnAcompana.clasificacionAnemiaDetecta]
-      : undefined;
     const fechaVisitaActual =
       numeroVisita === null ? '' : (fechasVisita[numeroVisita] ?? '');
     let avisoSemanasGestacion = '';
@@ -257,17 +249,6 @@ export default function AcompanaView({
                 {casoEnAcompana.edad}{' '}
                 {casoEnAcompana.edad === 1 ? 'año' : 'años'}
               </p>
-              {esAdolescente && (
-                <p
-                  className="mt-1 text-sm text-[#4D4D51]"
-                  data-testid="text-clasificacion-detecta"
-                >
-                  Clasificación en Detecta:{' '}
-                  <span className="font-semibold text-[#000077]">
-                    {clasificacionDetecta ?? 'Sin clasificación guardada'}
-                  </span>
-                </p>
-              )}
             </div>
             <p className="font-mono text-sm font-bold text-[#000077]">
               {casoEnAcompana.numeroCaso}
