@@ -61,6 +61,7 @@ export default function AcompanaView({
   const [planAcompanamiento, setPlanAcompanamiento] = useState<string | null>(
     null,
   );
+  const [numeroVisita, setNumeroVisita] = useState<number | null>(null);
   const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
@@ -104,6 +105,7 @@ export default function AcompanaView({
     setContactoAcompana(null);
     setSegundoIntentoAcompana(null);
     setPlanAcompanamiento(null);
+    setNumeroVisita(null);
     setFaseAcompanaCerrada(false);
   }
 
@@ -326,6 +328,7 @@ export default function AcompanaView({
                           setContactoAcompana(option.value);
                           setSegundoIntentoAcompana(null);
                           setPlanAcompanamiento(null);
+                          setNumeroVisita(null);
                           setFaseAcompanaCerrada(false);
                         }}
                         className="accent-[#000077]"
@@ -442,10 +445,50 @@ export default function AcompanaView({
                           value={option.value}
                           checked={planAcompanamiento === option.value}
                           data-testid={`radio-plan-acompanamiento-${option.value}`}
-                          onChange={() => setPlanAcompanamiento(option.value)}
+                          onChange={() => {
+                            setPlanAcompanamiento(option.value);
+                            setNumeroVisita(null);
+                          }}
                           className="accent-[#000077]"
                         />
                         {option.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {planAcompanamiento !== null && (
+                <fieldset className="mt-7 space-y-3">
+                  <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                    5. Número de visita
+                  </legend>
+                  <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+                    {Array.from(
+                      {
+                        length:
+                          planAcompanamiento === '6_meses' ? 6 : 12,
+                      },
+                      (_, index) => index + 1,
+                    ).map((visita) => (
+                      <label
+                        key={visita}
+                        className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                          numeroVisita === visita
+                            ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                            : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="numero-visita-acompana"
+                          value={visita}
+                          checked={numeroVisita === visita}
+                          data-testid={`radio-numero-visita-acompana-${visita}`}
+                          onChange={() => setNumeroVisita(visita)}
+                          className="accent-[#000077]"
+                        />
+                        {visita}
                       </label>
                     ))}
                   </div>
