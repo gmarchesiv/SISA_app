@@ -7,6 +7,7 @@ import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnA
 import FichaAnemiaNinosUnoADos from '@/components/sections/FichaAnemiaNinosUnoADos';
 import FichaAnemiaNinosTresACuatro from '@/components/sections/FichaAnemiaNinosTresACuatro';
 import FichaAnemiaNinosCincoOnce from '@/components/sections/FichaAnemiaNinosCincoOnce';
+import CaseInfoBanner from '@/components/sections/CaseInfoBanner';
 import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
@@ -36,19 +37,6 @@ export function isAdultMaleOutsideEnabledRange(
   age: number | null,
 ): boolean {
   return sexo === 'Masculino' && age !== null && age > 17;
-}
-
-function formatFechaCreacionCaso(caso: Caso): string {
-  if (!caso.createdAt) return 'Fecha de creación no disponible';
-
-  const fecha = new Date(caso.createdAt);
-  if (Number.isNaN(fecha.getTime())) return 'Fecha de creación no disponible';
-
-  const fechaLocal = new Intl.DateTimeFormat('es-PE', {
-    dateStyle: 'long',
-    timeZone: 'America/Lima',
-  }).format(fecha);
-  return `Caso creado el día ${fechaLocal}`;
 }
 
 // Placeholder UBIGEO hierarchy with altitudes (msnm) until linked to DB UBIGEO tables
@@ -452,25 +440,7 @@ export default function DetectaAnemiaForm({
   function renderWithCaseNumber(content: ReactNode) {
     return (
       <>
-        {casoCreado && (
-          <div className="w-full max-w-3xl mx-auto mb-4 rounded-xl border border-[#06CCCC]/35 bg-[#06CCCC]/[0.06] px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#000077]/70">
-              Número de caso generado
-            </p>
-            <p className="mt-1 font-mono text-lg font-bold text-[#000077]">
-              {casoCreado.numeroCaso}
-            </p>
-            <p
-              data-testid={`text-case-created-at-${casoCreado.numeroCaso}`}
-              className="mt-1 text-sm text-[#4D4D51]"
-            >
-              {formatFechaCreacionCaso(casoCreado)}
-            </p>
-            <p className="mt-1 text-sm text-[#4D4D51]">
-              Guarda este número para buscar el caso en Gestiona · Anemia.
-            </p>
-          </div>
-        )}
+        {casoCreado && <CaseInfoBanner caso={casoCreado} />}
         {content}
       </>
     );
@@ -610,25 +580,7 @@ export default function DetectaAnemiaForm({
 
   return (
     <div className="py-6 w-full max-w-3xl">
-      {casoCreado && (
-        <div className="mb-4 rounded-xl border border-[#06CCCC]/35 bg-[#06CCCC]/[0.06] px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#000077]/70">
-            Número de caso generado
-          </p>
-          <p className="mt-1 font-mono text-lg font-bold text-[#000077]">
-            {casoCreado.numeroCaso}
-          </p>
-          <p
-            data-testid={`text-case-created-at-${casoCreado.numeroCaso}`}
-            className="mt-1 text-sm text-[#4D4D51]"
-          >
-            {formatFechaCreacionCaso(casoCreado)}
-          </p>
-          <p className="mt-1 text-sm text-[#4D4D51]">
-            Guarda este número para buscar el caso en Gestiona · Anemia.
-          </p>
-        </div>
-      )}
+      {casoCreado && <CaseInfoBanner caso={casoCreado} />}
       <form
         onSubmit={(e) => e.preventDefault()}
         className="bg-white rounded-2xl border border-[#000077]/14 shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)] overflow-hidden"

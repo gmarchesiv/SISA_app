@@ -85,6 +85,7 @@ export default function GestionaAnemiaLookup({
             </label>
             <input
               id="numero-caso-gestiona-anemia"
+              data-testid="input-case-number-lookup"
               name="numero_caso"
               type="text"
               autoComplete="off"
@@ -99,6 +100,7 @@ export default function GestionaAnemiaLookup({
             />
             <button
               type="submit"
+              data-testid="button-search-case"
               disabled={casoQuery.isFetching}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#000077] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1367FF] disabled:cursor-wait disabled:opacity-60"
             >
