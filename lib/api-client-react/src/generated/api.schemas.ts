@@ -113,6 +113,56 @@ export interface CasoUpdate {
   clasificacionAnemiaDetecta?: CasoUpdateClasificacionAnemiaDetecta;
 }
 
+/**
+ * @nullable
+ */
+export type AcompanaAnemiaMedicamento = typeof AcompanaAnemiaMedicamento[keyof typeof AcompanaAnemiaMedicamento] | null;
+
+
+export const AcompanaAnemiaMedicamento = {
+  albendazol: 'albendazol',
+  mebendazol: 'mebendazol',
+  otro: 'otro',
+  no_sabe: 'no_sabe',
+} as const;
+
+export interface AcompanaAnemia {
+  /** @pattern ^CASO-\d{6,}$ */
+  numeroCaso: string;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  visita: number;
+  /** @nullable */
+  recibeTratamiento: boolean | null;
+  /** @nullable */
+  medicamento: AcompanaAnemiaMedicamento;
+  /** @nullable */
+  otroMedicamento: string | null;
+}
+
+/**
+ * @nullable
+ */
+export type AcompanaAnemiaInputMedicamento = typeof AcompanaAnemiaInputMedicamento[keyof typeof AcompanaAnemiaInputMedicamento] | null;
+
+
+export const AcompanaAnemiaInputMedicamento = {
+  albendazol: 'albendazol',
+  mebendazol: 'mebendazol',
+  otro: 'otro',
+  no_sabe: 'no_sabe',
+} as const;
+
+export interface AcompanaAnemiaInput {
+  recibeTratamiento: boolean;
+  /** @nullable */
+  medicamento: AcompanaAnemiaInputMedicamento;
+  /** @nullable */
+  otroMedicamento: string | null;
+}
+
 export interface ErrorResponse {
   error: string;
 }

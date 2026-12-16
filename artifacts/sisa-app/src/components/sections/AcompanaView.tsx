@@ -661,7 +661,8 @@ export default function AcompanaView({
                   />
                   {esAdolescente && (
                     <AcompanaTratamientoAntiparasitario
-                      key={`tratamiento-antiparasitario-${numeroVisita}`}
+                      key={`${casoEnAcompana.numeroCaso}-tratamiento-antiparasitario-${numeroVisita}`}
+                      numeroCaso={casoEnAcompana.numeroCaso}
                       visita={numeroVisita}
                     />
                   )}

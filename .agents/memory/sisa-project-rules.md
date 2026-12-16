@@ -15,6 +15,10 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user chose participant records as the phone source for case follow-up.
   **How to apply:** Keep Padrón phone values reusable in Detecta; store them on Casos and show the apoderado number for minors.
 
+- Keep participant case and Acompaña response persistence development-only until the user approves production data handling.
+  **Why:** The user chose a development-only prototype approach for participant case records, and Acompaña answers can contain health information.
+  **How to apply:** Guard these API routes to development and do not add a production data path without explicit approval.
+
 - Acompaña-Anemia has Gestantes and Menores de Edad fichas; the Menores de Edad ficha starts as a copy of Gestantes.
   **Why:** The user asked to copy all current Gestantes questions for non-Gestantes and refine the wording question by question.
   **How to apply:** Keep both cohorts' current question sets visible; apply later wording or behavior changes to the requested cohort only.

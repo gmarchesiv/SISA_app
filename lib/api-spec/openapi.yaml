@@ -126,6 +126,89 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /casos/{numeroCaso}/acompanamiento-anemia/{visita}:
+    get:
+      operationId: getAcompanaAnemia
+      tags: [casos]
+      summary: Load antiparasitic treatment answers
+      description: Development-only endpoint for loading answers for a case and visit.
+      parameters:
+        - name: numeroCaso
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CASO-\\d{6,}$"
+        - name: visita
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+      responses:
+        "200":
+          description: Answers loaded; unanswered visits return null values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcompanaAnemia"
+        "400":
+          description: Invalid case number or visit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Case not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: upsertAcompanaAnemia
+      tags: [casos]
+      summary: Save antiparasitic treatment answers
+      description: Development-only endpoint for saving a case's answers for a visit.
+      parameters:
+        - name: numeroCaso
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CASO-\\d{6,}$"
+        - name: visita
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcompanaAnemiaInput"
+      responses:
+        "200":
+          description: Answers saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcompanaAnemia"
+        "400":
+          description: Invalid answer combination
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Case not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -280,6 +363,53 @@ components:
             - anemia_moderada
             - anemia_severa
             - null
+    AcompanaAnemia:
+      type: object
+      properties:
+        numeroCaso:
+          type: string
+          pattern: "^CASO-\\d{6,}$"
+        visita:
+          type: integer
+          minimum: 1
+          maximum: 12
+        recibeTratamiento:
+          type: ["boolean", "null"]
+        medicamento:
+          type: ["string", "null"]
+          enum:
+            - albendazol
+            - mebendazol
+            - otro
+            - no_sabe
+            - null
+        otroMedicamento:
+          type: ["string", "null"]
+      required:
+        - numeroCaso
+        - visita
+        - recibeTratamiento
+        - medicamento
+        - otroMedicamento
+    AcompanaAnemiaInput:
+      type: object
+      properties:
+        recibeTratamiento:
+          type: boolean
+        medicamento:
+          type: ["string", "null"]
+          enum:
+            - albendazol
+            - mebendazol
+            - otro
+            - no_sabe
+            - null
+        otroMedicamento:
+          type: ["string", "null"]
+      required:
+        - recibeTratamiento
+        - medicamento
+        - otroMedicamento
     ErrorResponse:
       type: object
       properties:

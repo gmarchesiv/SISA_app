@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './acompanaAnemia';
+export * from './acompanaAnemiaInput';
+export * from './acompanaAnemiaInputMedicamento';
+export * from './acompanaAnemiaMedicamento';
 export * from './caso';
 export * from './casoClasificacionAnemiaDetecta';
 export * from './casoInput';

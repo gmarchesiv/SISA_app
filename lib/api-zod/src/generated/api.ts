@@ -169,3 +169,69 @@ export const UpdateCasoResponse = zod.object({
 })
 
 
+/**
+ * Development-only endpoint for loading answers for a case and visit.
+ * @summary Load antiparasitic treatment answers
+ */
+export const getAcompanaAnemiaPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const getAcompanaAnemiaPathVisitaMin = 1;
+export const getAcompanaAnemiaPathVisitaMax = 12;
+
+
+
+export const GetAcompanaAnemiaParams = zod.object({
+  "numeroCaso": zod.coerce.string().regex(getAcompanaAnemiaPathNumeroCasoRegExp),
+  "visita": zod.coerce.number().int().min(getAcompanaAnemiaPathVisitaMin).max(getAcompanaAnemiaPathVisitaMax)
+})
+
+export const getAcompanaAnemiaResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const getAcompanaAnemiaResponseVisitaMin = 1;
+export const getAcompanaAnemiaResponseVisitaMax = 12;
+
+
+
+export const GetAcompanaAnemiaResponse = zod.object({
+  "numeroCaso": zod.string().regex(getAcompanaAnemiaResponseNumeroCasoRegExp),
+  "visita": zod.int().min(getAcompanaAnemiaResponseVisitaMin).max(getAcompanaAnemiaResponseVisitaMax),
+  "recibeTratamiento": zod.boolean().nullable(),
+  "medicamento": zod.union([zod.literal('albendazol'),zod.literal('mebendazol'),zod.literal('otro'),zod.literal('no_sabe'),zod.literal(null)]).nullable(),
+  "otroMedicamento": zod.string().nullable()
+})
+
+
+/**
+ * Development-only endpoint for saving a case's answers for a visit.
+ * @summary Save antiparasitic treatment answers
+ */
+export const upsertAcompanaAnemiaPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const upsertAcompanaAnemiaPathVisitaMin = 1;
+export const upsertAcompanaAnemiaPathVisitaMax = 12;
+
+
+
+export const UpsertAcompanaAnemiaParams = zod.object({
+  "numeroCaso": zod.coerce.string().regex(upsertAcompanaAnemiaPathNumeroCasoRegExp),
+  "visita": zod.coerce.number().int().min(upsertAcompanaAnemiaPathVisitaMin).max(upsertAcompanaAnemiaPathVisitaMax)
+})
+
+export const UpsertAcompanaAnemiaBody = zod.object({
+  "recibeTratamiento": zod.boolean(),
+  "medicamento": zod.union([zod.literal('albendazol'),zod.literal('mebendazol'),zod.literal('otro'),zod.literal('no_sabe'),zod.literal(null)]).nullable(),
+  "otroMedicamento": zod.string().nullable()
+})
+
+export const upsertAcompanaAnemiaResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const upsertAcompanaAnemiaResponseVisitaMin = 1;
+export const upsertAcompanaAnemiaResponseVisitaMax = 12;
+
+
+
+export const UpsertAcompanaAnemiaResponse = zod.object({
+  "numeroCaso": zod.string().regex(upsertAcompanaAnemiaResponseNumeroCasoRegExp),
+  "visita": zod.int().min(upsertAcompanaAnemiaResponseVisitaMin).max(upsertAcompanaAnemiaResponseVisitaMax),
+  "recibeTratamiento": zod.boolean().nullable(),
+  "medicamento": zod.union([zod.literal('albendazol'),zod.literal('mebendazol'),zod.literal('otro'),zod.literal('no_sabe'),zod.literal(null)]).nullable(),
+  "otroMedicamento": zod.string().nullable()
+})
+
+
