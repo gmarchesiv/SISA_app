@@ -8,5 +8,6 @@
 
 export * from './caso';
 export * from './casoInput';
+export * from './casoUpdate';
 export * from './errorResponse';
 export * from './healthStatus';

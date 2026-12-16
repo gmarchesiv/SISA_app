@@ -6,6 +6,9 @@ import {
   CreateCasoResponse,
   GetCasoByNumeroResponse,
   GetCasoByNumeroParams,
+  UpdateCasoBody,
+  UpdateCasoParams,
+  UpdateCasoResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -36,6 +39,7 @@ function serializeCaso(caso: CasoRecord) {
     telefonoParticipante: caso.telefonoParticipante,
     altitudResidenciaMsnm: caso.altitudResidenciaMsnm,
     createdAt: caso.createdAt?.toISOString() ?? null,
+    semanasGestacionDetecta: caso.semanasGestacionDetecta,
     esGestante: caso.esGestante,
     esMenorUnAno: caso.esMenorUnAno,
     esNinosUnoDos: caso.esNinosUnoDos,
@@ -75,7 +79,11 @@ router.get("/casos/:numeroCaso", async (req, res): Promise<void> => {
 
   const match = /^CASO-(\d{6,})$/i.exec(params.data.numeroCaso);
   const numeroCaso = match ? Number(match[1]) : Number.NaN;
-  if (!Number.isSafeInteger(numeroCaso) || numeroCaso < 1) {
+  if (
+    !Number.isSafeInteger(numeroCaso) ||
+    numeroCaso < 1 ||
+    numeroCaso > 2_147_483_647
+  ) {
     res.status(400).json({ error: "Invalid case number." });
     return;
   }
@@ -92,6 +100,48 @@ router.get("/casos/:numeroCaso", async (req, res): Promise<void> => {
   }
 
   res.json(GetCasoByNumeroResponse.parse(serializeCaso(caso)));
+});
+
+router.patch("/casos/:numeroCaso", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const params = UpdateCasoParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const match = /^CASO-(\d{6,})$/i.exec(params.data.numeroCaso);
+  const numeroCaso = match ? Number(match[1]) : Number.NaN;
+  if (
+    !Number.isSafeInteger(numeroCaso) ||
+    numeroCaso < 1 ||
+    numeroCaso > 2_147_483_647
+  ) {
+    res.status(400).json({ error: "Invalid case number." });
+    return;
+  }
+
+  const parsed = UpdateCasoBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [caso] = await db
+    .update(casosTable)
+    .set({
+      semanasGestacionDetecta: parsed.data.semanasGestacionDetecta,
+    })
+    .where(eq(casosTable.numeroCaso, numeroCaso))
+    .returning();
+
+  if (!caso) {
+    res.status(404).json({ error: "Case not found." });
+    return;
+  }
+
+  res.json(UpdateCasoResponse.parse(serializeCaso(caso)));
 });
 
 export default router;

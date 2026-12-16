@@ -520,6 +520,15 @@ export default function DetectaAnemiaForm({
         }
         participantAge={participantAge}
         altitudeMsnm={altitudResidenciaMsnm}
+        numeroCaso={casoCreado?.numeroCaso}
+        semanasGestacionInitial={
+          casoCreado?.semanasGestacionDetecta ?? null
+        }
+        onGestationalWeeksSaved={(weeks) =>
+          setCasoCreado((current) =>
+            current ? { ...current, semanasGestacionDetecta: weeks } : current,
+          )
+        }
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={() => {
           setShowGestantesQuestionnaire(false);

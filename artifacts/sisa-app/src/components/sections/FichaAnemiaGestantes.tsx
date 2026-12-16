@@ -1,5 +1,10 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getGetCasoByNumeroQueryKey,
+  useUpdateCaso,
+} from '@workspace/api-client-react';
 import CierreDerivacionGestantes from './CierreDerivacionGestantes';
 import {
   calcularHemoglobinaAjustada,
@@ -10,16 +15,29 @@ export default function FichaAnemiaGestantes({
   participantName,
   participantAge,
   altitudeMsnm,
+  numeroCaso,
+  semanasGestacionInitial,
+  onGestationalWeeksSaved,
   onBack,
   onContinueAcompanaAnemia,
 }: {
   participantName?: string;
   participantAge?: number | null;
   altitudeMsnm: number | null;
+  numeroCaso?: string;
+  semanasGestacionInitial?: number | null;
+  onGestationalWeeksSaved?: (weeks: number | null) => void;
   onBack: () => void;
   onContinueAcompanaAnemia: () => void;
 }) {
-  const [semanasGestacion, setSemanasGestacion] = useState('');
+  const [semanasGestacion, setSemanasGestacion] = useState(
+    semanasGestacionInitial === null || semanasGestacionInitial === undefined
+      ? ''
+      : String(semanasGestacionInitial),
+  );
+  const [errorGuardarSemanas, setErrorGuardarSemanas] = useState('');
+  const updateCasoMutation = useUpdateCaso();
+  const queryClient = useQueryClient();
   const [controlPrenatal, setControlPrenatal] = useState('');
   const [tomaSulfatoHierro, setTomaSulfatoHierro] = useState('');
   const [anemiaEnEmbarazo, setAnemiaEnEmbarazo] = useState('');
@@ -101,6 +119,41 @@ export default function FichaAnemiaGestantes({
     clasificacionFerritina !== '' &&
     resultadoPcr.trim() !== '';
 
+  function guardarSemanasGestacion() {
+    if (!numeroCaso) return;
+    const semanasAGuardar =
+      semanasGestacion.trim() === '' ? null : Number(semanasGestacion);
+    if (
+      semanasAGuardar !== null &&
+      (!Number.isInteger(semanasAGuardar) || semanasAGuardar < 0)
+    ) {
+      setErrorGuardarSemanas('Ingrese un número entero de semanas válido.');
+      return;
+    }
+
+    setErrorGuardarSemanas('');
+    updateCasoMutation.mutate(
+      {
+        numeroCaso,
+        data: { semanasGestacionDetecta: semanasAGuardar },
+      },
+      {
+        onSuccess: (casoActualizado) => {
+          onGestationalWeeksSaved?.(semanasAGuardar);
+          queryClient.setQueryData(
+            getGetCasoByNumeroQueryKey(casoActualizado.numeroCaso),
+            casoActualizado,
+          );
+        },
+        onError: () => {
+          setErrorGuardarSemanas(
+            'No se pudieron guardar las semanas de gestación. Intente nuevamente.',
+          );
+        },
+      },
+    );
+  }
+
   return (
     <div className="py-6 w-full max-w-3xl">
       <div className="mb-4">
@@ -150,15 +203,41 @@ export default function FichaAnemiaGestantes({
               </label>
               <input
                 id="semanas-gestacion"
+                data-testid="input-semanas-gestacion-detecta"
                 name="semanas_gestacion"
                 type="number"
                 inputMode="numeric"
                 min="0"
                 step="1"
                 value={semanasGestacion}
-                onChange={(event) => setSemanasGestacion(event.target.value)}
+                onChange={(event) => {
+                  const nextValue = event.target.value;
+                  if (nextValue === '' || /^\d+$/.test(nextValue)) {
+                    setSemanasGestacion(nextValue);
+                    setErrorGuardarSemanas('');
+                  }
+                }}
+                onBlur={guardarSemanasGestacion}
                 className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
               />
+              {updateCasoMutation.isPending && (
+                <p
+                  data-testid="status-semanas-gestacion-saving"
+                  role="status"
+                  className="text-xs text-[#4D4D51]"
+                >
+                  Guardando las semanas de gestación…
+                </p>
+              )}
+              {errorGuardarSemanas && (
+                <p
+                  data-testid="error-semanas-gestacion-save"
+                  role="alert"
+                  className="text-xs font-medium text-[#FC7000]"
+                >
+                  {errorGuardarSemanas}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <label

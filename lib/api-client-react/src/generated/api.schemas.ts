@@ -63,11 +63,24 @@ export interface Caso {
   altitudResidenciaMsnm: number | null;
   /** @nullable */
   createdAt: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  semanasGestacionDetecta: number | null;
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;
   esNinosTresCuatro: boolean;
   esNinosCincoOnce: boolean;
+}
+
+export interface CasoUpdate {
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  semanasGestacionDetecta: number | null;
 }
 
 export interface ErrorResponse {

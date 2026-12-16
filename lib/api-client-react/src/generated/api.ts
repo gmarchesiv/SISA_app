@@ -27,6 +27,7 @@ import type {
 import type {
   Caso,
   CasoInput,
+  CasoUpdate,
   ErrorResponse,
   HealthStatus
 } from './api.schemas';
@@ -381,4 +382,81 @@ export function useGetCasoByNumero<TData = Awaited<ReturnType<typeof getCasoByNu
 
 
 
+
+export const getUpdateCasoUrl = (numeroCaso: string,) => {
+
+
+
+
+  return `/api/casos/${numeroCaso}`
+}
+
+/**
+ * Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
+ * @summary Save the detected gestational weeks for a case
+ */
+export const updateCaso = async (numeroCaso: string,
+    casoUpdate: CasoUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Caso> => {
+
+  return customFetch<Caso>(getUpdateCasoUrl(numeroCaso),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(casoUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCasoMutationKey = () => ['updateCaso'] as const;
+
+export const getUpdateCasoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCaso>>, TError,UpdateCasoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCaso>>, TError,UpdateCasoMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCasoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCaso>>, UpdateCasoMutationVariables> = (props) => {
+          const {numeroCaso,data} = props ?? {};
+
+          return  updateCaso(numeroCaso,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCasoMutationResult = NonNullable<Awaited<ReturnType<typeof updateCaso>>>
+    export type UpdateCasoMutationBody = BodyType<CasoUpdate>
+    export type UpdateCasoMutationError = ErrorType<ErrorResponse>
+    export type UpdateCasoMutationVariables = {numeroCaso: string;data: BodyType<CasoUpdate>}
+
+    /**
+ * Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
+ * @summary Save the detected gestational weeks for a case
+ */
+export const useUpdateCaso = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCaso>>, TError,UpdateCasoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCaso>>,
+        TError,
+        UpdateCasoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCasoMutationOptions(options), queryClient);
+    }
 

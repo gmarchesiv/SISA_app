@@ -52,6 +52,8 @@ export const CreateCasoBody = zod.object({
 })
 
 export const createCasoResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const createCasoResponseSemanasGestacionDetectaMin = 0;
+
 
 
 export const CreateCasoResponse = zod.object({
@@ -68,6 +70,7 @@ export const CreateCasoResponse = zod.object({
   "telefonoParticipante": zod.string().nullable(),
   "altitudResidenciaMsnm": zod.int().nullable(),
   "createdAt": zod.coerce.date().nullable(),
+  "semanasGestacionDetecta": zod.int().min(createCasoResponseSemanasGestacionDetectaMin).nullable(),
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),
@@ -88,6 +91,8 @@ export const GetCasoByNumeroParams = zod.object({
 })
 
 export const getCasoByNumeroResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const getCasoByNumeroResponseSemanasGestacionDetectaMin = 0;
+
 
 
 export const GetCasoByNumeroResponse = zod.object({
@@ -104,6 +109,54 @@ export const GetCasoByNumeroResponse = zod.object({
   "telefonoParticipante": zod.string().nullable(),
   "altitudResidenciaMsnm": zod.int().nullable(),
   "createdAt": zod.coerce.date().nullable(),
+  "semanasGestacionDetecta": zod.int().min(getCasoByNumeroResponseSemanasGestacionDetectaMin).nullable(),
+  "esGestante": zod.boolean(),
+  "esMenorUnAno": zod.boolean(),
+  "esNinosUnoDos": zod.boolean(),
+  "esNinosTresCuatro": zod.boolean(),
+  "esNinosCincoOnce": zod.boolean()
+})
+
+
+/**
+ * Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
+ * @summary Save the detected gestational weeks for a case
+ */
+export const updateCasoPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+
+
+export const UpdateCasoParams = zod.object({
+  "numeroCaso": zod.coerce.string().regex(updateCasoPathNumeroCasoRegExp)
+})
+
+export const updateCasoBodySemanasGestacionDetectaMin = 0;
+
+
+
+export const UpdateCasoBody = zod.object({
+  "semanasGestacionDetecta": zod.int().min(updateCasoBodySemanasGestacionDetectaMin).nullable()
+})
+
+export const updateCasoResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const updateCasoResponseSemanasGestacionDetectaMin = 0;
+
+
+
+export const UpdateCasoResponse = zod.object({
+  "numeroCaso": zod.string().regex(updateCasoResponseNumeroCasoRegExp),
+  "nombresParticipante": zod.string(),
+  "apellidosParticipante": zod.string(),
+  "fechaNacimiento": zod.string(),
+  "edad": zod.int(),
+  "dniParticipante": zod.string(),
+  "nombresApoderado": zod.string().nullable(),
+  "apellidosApoderado": zod.string().nullable(),
+  "dniApoderado": zod.string().nullable(),
+  "telefonoApoderado": zod.string().nullable(),
+  "telefonoParticipante": zod.string().nullable(),
+  "altitudResidenciaMsnm": zod.int().nullable(),
+  "createdAt": zod.coerce.date().nullable(),
+  "semanasGestacionDetecta": zod.int().min(updateCasoResponseSemanasGestacionDetectaMin).nullable(),
   "esGestante": zod.boolean(),
   "esMenorUnAno": zod.boolean(),
   "esNinosUnoDos": zod.boolean(),

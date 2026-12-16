@@ -57,6 +57,8 @@ export default function DetectaAnemiaCaseEditor({
         participantName={participantName}
         participantAge={age}
         altitudeMsnm={caso.altitudResidenciaMsnm}
+        numeroCaso={caso.numeroCaso}
+        semanasGestacionInitial={caso.semanasGestacionDetecta}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
       />

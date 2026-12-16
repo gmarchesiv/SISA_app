@@ -89,6 +89,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCaso
+      tags: [casos]
+      summary: Save the detected gestational weeks for a case
+      description: Development-only endpoint for storing the gestational weeks entered in the Detecta ficha.
+      parameters:
+        - name: numeroCaso
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CASO-\\d{6,}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CasoUpdate"
+      responses:
+        "200":
+          description: Case updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Caso"
+        "400":
+          description: Invalid case number or update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Case not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -187,6 +224,9 @@ components:
         createdAt:
           type: ["string", "null"]
           format: date-time
+        semanasGestacionDetecta:
+          type: ["integer", "null"]
+          minimum: 0
         esGestante:
           type: boolean
         esMenorUnAno:
@@ -211,11 +251,20 @@ components:
         - telefonoParticipante
         - altitudResidenciaMsnm
         - createdAt
+        - semanasGestacionDetecta
         - esGestante
         - esMenorUnAno
         - esNinosUnoDos
         - esNinosTresCuatro
         - esNinosCincoOnce
+    CasoUpdate:
+      type: object
+      properties:
+        semanasGestacionDetecta:
+          type: ["integer", "null"]
+          minimum: 0
+      required:
+        - semanasGestacionDetecta
     ErrorResponse:
       type: object
       properties:

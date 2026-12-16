@@ -47,6 +47,52 @@ const ACOMPANA_BUTTONS: AcompanaButtonItem[] = [
   },
 ];
 
+function getDateInLima(timestamp: string): string | null {
+  const parsed = new Date(timestamp);
+  if (Number.isNaN(parsed.getTime())) return null;
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(parsed);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  if (!values.year || !values.month || !values.day) return null;
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function dateOnlyToUtcMilliseconds(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const timestamp = Date.UTC(year, month - 1, day);
+  const parsed = new Date(timestamp);
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return timestamp;
+}
+
+function getElapsedDays(registrationDate: string, visitDate: string): number | null {
+  const registration = dateOnlyToUtcMilliseconds(registrationDate);
+  const visit = dateOnlyToUtcMilliseconds(visitDate);
+  if (registration === null || visit === null) return null;
+  return Math.round((visit - registration) / 86_400_000);
+}
+
+function getTrimester(weeks: number): string {
+  if (weeks <= 12) return 'primer';
+  if (weeks <= 24) return 'segundo';
+  return 'tercer';
+}
+
 interface AcompanaViewProps {
   activeSubSection: AcompanaSubSectionId | null;
   onSelectSubSection: (id: AcompanaSubSectionId | null) => void;
@@ -123,6 +169,39 @@ export default function AcompanaView({
     const fichaTitle = casoEnAcompana.esGestante
       ? 'Ficha Acompaña Anemia - Gestantes'
       : 'Ficha Acompaña Anemia - Menores de Edad';
+    const fechaVisitaActual =
+      numeroVisita === null ? '' : (fechasVisita[numeroVisita] ?? '');
+    let avisoSemanasGestacion = '';
+    let mensajeSemanasGestacion = '';
+
+    if (casoEnAcompana.esGestante && numeroVisita !== null && fechaVisitaActual) {
+      if (casoEnAcompana.semanasGestacionDetecta === null) {
+        avisoSemanasGestacion =
+          'No hay semanas de gestación guardadas en la ficha Detecta. Complete la pregunta 1 en Detecta para calcular este dato.';
+      } else if (casoEnAcompana.createdAt === null) {
+        avisoSemanasGestacion =
+          'No hay una fecha de registro de Detecta guardada para calcular las semanas actuales.';
+      } else {
+        const fechaRegistro = getDateInLima(casoEnAcompana.createdAt);
+        const diasTranscurridos = fechaRegistro
+          ? getElapsedDays(fechaRegistro, fechaVisitaActual)
+          : null;
+        if (diasTranscurridos === null) {
+          avisoSemanasGestacion =
+            'No se pudo calcular el tiempo transcurrido entre el registro y la visita.';
+        } else if (diasTranscurridos < 0) {
+          avisoSemanasGestacion =
+            'La fecha de la visita no puede ser anterior a la fecha de registro en Detecta.';
+        } else {
+          const semanasActuales =
+            casoEnAcompana.semanasGestacionDetecta +
+            Math.round(diasTranscurridos / 7);
+          mensajeSemanasGestacion = `La gestante tiene ${semanasActuales} ${
+            semanasActuales === 1 ? 'semana' : 'semanas'
+          } de embarazo y está en el ${getTrimester(semanasActuales)} trimestre.`;
+        }
+      }
+    }
 
     return (
       <section
@@ -528,6 +607,24 @@ export default function AcompanaView({
                     }
                     className="h-11 w-full max-w-xs rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
                   />
+                  {mensajeSemanasGestacion && (
+                    <p
+                      data-testid={`status-semanas-gestacion-acompana-${numeroVisita}`}
+                      role="status"
+                      className="max-w-2xl rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-medium text-[#000077]"
+                    >
+                      {mensajeSemanasGestacion}
+                    </p>
+                  )}
+                  {avisoSemanasGestacion && (
+                    <p
+                      data-testid={`warning-semanas-gestacion-acompana-${numeroVisita}`}
+                      role="alert"
+                      className="max-w-2xl rounded-lg border border-[#FC7000]/25 bg-[#FC7000]/[0.06] px-4 py-3 text-sm text-[#FC7000]"
+                    >
+                      {avisoSemanasGestacion}
+                    </p>
+                  )}
                 </div>
               )}
 
