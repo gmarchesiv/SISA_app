@@ -53,8 +53,8 @@ export default function FichaAnemiaNinosUnoADos({
     ferritina.trim() === '' ? Number.NaN : Number(ferritina.replace(',', '.'));
   const clasificacionFerritina =
     clasificacionPcr !== '' && Number.isFinite(valorFerritina)
-      ? (clasificacionPcr === 'Sin inflamación' && valorFerritina > 12) ||
-        (clasificacionPcr === 'Con inflamación' && valorFerritina > 30)
+      ? (clasificacionPcr === 'Sin inflamación' && valorFerritina >= 12) ||
+        (clasificacionPcr === 'Con inflamación' && valorFerritina >= 30)
         ? 'Sin deficiencia de hierro'
         : 'Deficiencia de hierro'
       : '';
