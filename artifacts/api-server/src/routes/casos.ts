@@ -1,0 +1,88 @@
+import { eq } from "drizzle-orm";
+import { Router, type IRouter, type Request, type Response } from "express";
+import { db, casosTable, type CasoRecord } from "@workspace/db";
+import {
+  CreateCasoBody,
+  CreateCasoResponse,
+  GetCasoByNumeroResponse,
+  GetCasoByNumeroParams,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+function isDevelopmentRequest(
+  req: Request,
+  res: Response,
+): boolean {
+  if (process.env.NODE_ENV === "development") return true;
+
+  req.log.warn("Blocked development-only case API outside development");
+  res.status(404).json({ error: "Case API is available only in development." });
+  return false;
+}
+
+function serializeCaso(caso: CasoRecord) {
+  return {
+    numeroCaso: `CASO-${String(caso.numeroCaso).padStart(6, "0")}`,
+    nombresParticipante: caso.nombresParticipante,
+    apellidosParticipante: caso.apellidosParticipante,
+    fechaNacimiento: caso.fechaNacimiento,
+    edad: caso.edad,
+    dniParticipante: caso.dniParticipante,
+    nombresApoderado: caso.nombresApoderado,
+    apellidosApoderado: caso.apellidosApoderado,
+    dniApoderado: caso.dniApoderado,
+  };
+}
+
+router.post("/casos", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const parsed = CreateCasoBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [caso] = await db
+    .insert(casosTable)
+    .values({
+      ...parsed.data,
+      fechaNacimiento: parsed.data.fechaNacimiento.toISOString().slice(0, 10),
+    })
+    .returning();
+
+  res.status(201).json(CreateCasoResponse.parse(serializeCaso(caso)));
+});
+
+router.get("/casos/:numeroCaso", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const params = GetCasoByNumeroParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const match = /^CASO-(\d{6,})$/i.exec(params.data.numeroCaso);
+  const numeroCaso = match ? Number(match[1]) : Number.NaN;
+  if (!Number.isSafeInteger(numeroCaso) || numeroCaso < 1) {
+    res.status(400).json({ error: "Invalid case number." });
+    return;
+  }
+
+  const [caso] = await db
+    .select()
+    .from(casosTable)
+    .where(eq(casosTable.numeroCaso, numeroCaso))
+    .limit(1);
+
+  if (!caso) {
+    res.status(404).json({ error: "Case not found." });
+    return;
+  }
+
+  res.json(GetCasoByNumeroResponse.parse(serializeCaso(caso)));
+});
+
+export default router;

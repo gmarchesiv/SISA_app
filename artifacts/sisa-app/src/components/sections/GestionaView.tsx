@@ -7,6 +7,7 @@ import {
   Stethoscope,
   Thermometer,
 } from 'lucide-react';
+import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
 
 export type GestionaSubSectionId =
   | 'anemia'
@@ -66,7 +67,9 @@ export default function GestionaView({
             <span>Volver a Gestiona</span>
           </button>
         </div>
-        <div className="flex-1" />
+        <div className="flex-1">
+          {currentSubItem.id === 'anemia' && <GestionaAnemiaLookup />}
+        </div>
       </section>
     );
   }

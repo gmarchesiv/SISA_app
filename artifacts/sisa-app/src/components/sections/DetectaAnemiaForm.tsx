@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
+import { useCreateCaso, type Caso, type CasoInput } from '@workspace/api-client-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
 import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnAno';
@@ -309,6 +310,9 @@ export default function DetectaAnemiaForm({
     useState(false);
   const [showFicha, setShowFicha] = useState(false);
   const [showEdadNoConsiderada, setShowEdadNoConsiderada] = useState(false);
+  const [casoCreado, setCasoCreado] = useState<Caso | null>(null);
+  const [errorCreacionCaso, setErrorCreacionCaso] = useState('');
+  const createCasoMutation = useCreateCaso();
 
   const departamentos = Object.keys(UBIGEO_DEMO);
   const provincias = departamento
@@ -479,8 +483,106 @@ export default function DetectaAnemiaForm({
     setParticipanteDniMenuOpen(false);
   }
 
-  if (showMenoresUnAnoQuestionnaire) {
+  function abrirFichaSeleccionada() {
+    if (participantAge === 0) {
+      setShowMenoresUnAnoQuestionnaire(true);
+    } else if (participantAge === 1 || participantAge === 2) {
+      setShowNinosUnoADosQuestionnaire(true);
+    } else if (participantAge === 3 || participantAge === 4) {
+      setShowNinosTresACuatroQuestionnaire(true);
+    } else if (
+      participantAge !== null &&
+      participantAge >= 5 &&
+      participantAge <= 11
+    ) {
+      setShowNinosCincoOnceQuestionnaire(true);
+    } else if (estaGestando === 'si') {
+      setShowGestantesQuestionnaire(true);
+    } else if (edadFueraDeRango) {
+      setShowEdadNoConsiderada(true);
+    } else {
+      setShowFicha(true);
+    }
+  }
+
+  function handleCrearFicha() {
+    setErrorCreacionCaso('');
+    if (!fechaNacimiento || participantAge === null || !selectedParticipante) {
+      setErrorCreacionCaso(
+        'Complete la fecha de nacimiento y seleccione al participante antes de crear la ficha.',
+      );
+      return;
+    }
+
+    const apoderado =
+      participantAge < 18 && autorizacionApoderado !== 'no'
+        ? selectedApoderado
+        : null;
+    const payload: CasoInput = {
+      nombresParticipante: selectedParticipante.nombres,
+      apellidosParticipante: selectedParticipante.apellidos,
+      fechaNacimiento,
+      edad: participantAge,
+      dniParticipante: selectedParticipante.dni,
+      nombresApoderado: apoderado?.nombres ?? null,
+      apellidosApoderado: apoderado?.apellidos ?? null,
+      dniApoderado: apoderado?.dni ?? null,
+    };
+
+    if (
+      casoCreado &&
+      casoCreado.nombresParticipante === payload.nombresParticipante &&
+      casoCreado.apellidosParticipante === payload.apellidosParticipante &&
+      casoCreado.fechaNacimiento === payload.fechaNacimiento &&
+      casoCreado.edad === payload.edad &&
+      casoCreado.dniParticipante === payload.dniParticipante &&
+      casoCreado.nombresApoderado === payload.nombresApoderado &&
+      casoCreado.apellidosApoderado === payload.apellidosApoderado &&
+      casoCreado.dniApoderado === payload.dniApoderado
+    ) {
+      abrirFichaSeleccionada();
+      return;
+    }
+
+    createCasoMutation.mutate(
+      { data: payload },
+      {
+        onSuccess: (caso) => {
+          setCasoCreado(caso);
+          abrirFichaSeleccionada();
+        },
+        onError: () => {
+          setErrorCreacionCaso(
+            'No se pudo guardar el caso. Verifique la conexión e intente nuevamente.',
+          );
+        },
+      },
+    );
+  }
+
+  function renderWithCaseNumber(content: ReactNode) {
     return (
+      <>
+        {casoCreado && (
+          <div className="w-full max-w-3xl mx-auto mb-4 rounded-xl border border-[#06CCCC]/35 bg-[#06CCCC]/[0.06] px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#000077]/70">
+              Número de caso generado
+            </p>
+            <p className="mt-1 font-mono text-lg font-bold text-[#000077]">
+              {casoCreado.numeroCaso}
+            </p>
+            <p className="mt-1 text-sm text-[#4D4D51]">
+              Guarda este número para buscar el caso en Gestiona · Anemia.
+            </p>
+          </div>
+        )}
+        {content}
+      </>
+    );
+  }
+
+  if (showMenoresUnAnoQuestionnaire) {
+    return renderWithCaseNumber(
       <FichaAnemiaMenoresUnAno
         participantName={
           selectedParticipante
@@ -496,7 +598,7 @@ export default function DetectaAnemiaForm({
   }
 
   if (showNinosUnoADosQuestionnaire) {
-    return (
+    return renderWithCaseNumber(
       <FichaAnemiaNinosUnoADos
         participantName={
           selectedParticipante
@@ -512,7 +614,7 @@ export default function DetectaAnemiaForm({
   }
 
   if (showNinosTresACuatroQuestionnaire) {
-    return (
+    return renderWithCaseNumber(
       <FichaAnemiaNinosTresACuatro
         participantName={
           selectedParticipante
@@ -528,7 +630,7 @@ export default function DetectaAnemiaForm({
   }
 
   if (showNinosCincoOnceQuestionnaire) {
-    return (
+    return renderWithCaseNumber(
       <FichaAnemiaNinosCincoOnce
         participantName={
           selectedParticipante
@@ -544,7 +646,7 @@ export default function DetectaAnemiaForm({
   }
 
   if (showGestantesQuestionnaire) {
-    return (
+    return renderWithCaseNumber(
       <FichaAnemiaGestantes
         participantName={
           selectedParticipante
@@ -563,7 +665,7 @@ export default function DetectaAnemiaForm({
   }
 
   if (showEdadNoConsiderada) {
-    return (
+    return renderWithCaseNumber(
       <div className="py-6 w-full max-w-3xl">
         <div className="mb-4">
           <button
@@ -601,7 +703,7 @@ export default function DetectaAnemiaForm({
       ? `${selectedParticipante.nombres} ${selectedParticipante.apellidos}`
       : undefined;
 
-    return (
+    return renderWithCaseNumber(
       <FichaAnemiaAdolescentes
         participantName={participantFullName}
         participantAge={participantAge}
@@ -613,6 +715,19 @@ export default function DetectaAnemiaForm({
 
   return (
     <div className="py-6 w-full max-w-3xl">
+      {casoCreado && (
+        <div className="mb-4 rounded-xl border border-[#06CCCC]/35 bg-[#06CCCC]/[0.06] px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#000077]/70">
+            Número de caso generado
+          </p>
+          <p className="mt-1 font-mono text-lg font-bold text-[#000077]">
+            {casoCreado.numeroCaso}
+          </p>
+          <p className="mt-1 text-sm text-[#4D4D51]">
+            Guarda este número para buscar el caso en Gestiona · Anemia.
+          </p>
+        </div>
+      )}
       <form
         onSubmit={(e) => e.preventDefault()}
         className="bg-white rounded-2xl border border-[#000077]/14 shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)] overflow-hidden"
@@ -1707,34 +1822,25 @@ export default function DetectaAnemiaForm({
           </div>
 
           {/* Action button at the end of the form */}
+          {errorCreacionCaso && (
+            <p
+              className="text-sm text-[#FC7000] bg-[#FC7000]/8 border border-[#FC7000]/25 rounded-lg px-3.5 py-2.5 font-medium"
+              role="alert"
+            >
+              {errorCreacionCaso}
+            </p>
+          )}
           <div className="pt-4 border-t border-[#000077]/10 flex justify-end">
             <button
               type="button"
-              onClick={() => {
-                if (participantAge === 0) {
-                  setShowMenoresUnAnoQuestionnaire(true);
-                } else if (participantAge === 1 || participantAge === 2) {
-                  setShowNinosUnoADosQuestionnaire(true);
-                } else if (participantAge === 3 || participantAge === 4) {
-                  setShowNinosTresACuatroQuestionnaire(true);
-                } else if (
-                  participantAge !== null &&
-                  participantAge >= 5 &&
-                  participantAge <= 11
-                ) {
-                  setShowNinosCincoOnceQuestionnaire(true);
-                } else if (estaGestando === 'si') {
-                  setShowGestantesQuestionnaire(true);
-                } else if (edadFueraDeRango) {
-                  setShowEdadNoConsiderada(true);
-                } else {
-                  setShowFicha(true);
-                }
-              }}
-              className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm"
+              onClick={handleCrearFicha}
+              disabled={createCasoMutation.isPending}
+              className="inline-flex items-center justify-center gap-2.5 px-6 h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-sm tracking-wide transition-colors cursor-pointer shadow-sm disabled:opacity-60 disabled:cursor-wait"
             >
               <FileEdit className="w-4 h-4 shrink-0" />
-              <span>Crear ficha</span>
+              <span>
+                {createCasoMutation.isPending ? 'Creando caso...' : 'Crear ficha'}
+              </span>
             </button>
           </div>
         </div>
