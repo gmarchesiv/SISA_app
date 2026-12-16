@@ -694,6 +694,7 @@ export default function AcompanaView({
                     key={`alimentacion-higiene-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    esMenorUnAno={esMenorUnAno}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaSituacionHogar
