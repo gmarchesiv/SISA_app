@@ -24,6 +24,8 @@ export interface Caso {
   telefonoApoderado: string | null;
   /** @nullable */
   telefonoParticipante: string | null;
+  /** @nullable */
+  altitudResidenciaMsnm: number | null;
   esGestante: boolean;
   esMenorUnAno: boolean;
   esNinosUnoDos: boolean;

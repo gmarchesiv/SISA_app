@@ -127,6 +127,8 @@ components:
           type: ["string", "null"]
         telefonoParticipante:
           type: ["string", "null"]
+        altitudResidenciaMsnm:
+          type: ["integer", "null"]
         esGestante:
           type: boolean
         esMenorUnAno:
@@ -148,6 +150,7 @@ components:
         - dniApoderado
         - telefonoApoderado
         - telefonoParticipante
+        - altitudResidenciaMsnm
         - esGestante
         - esMenorUnAno
         - esNinosUnoDos
@@ -179,6 +182,8 @@ components:
           type: ["string", "null"]
         telefonoParticipante:
           type: ["string", "null"]
+        altitudResidenciaMsnm:
+          type: ["integer", "null"]
         esGestante:
           type: boolean
         esMenorUnAno:
@@ -201,6 +206,7 @@ components:
         - dniApoderado
         - telefonoApoderado
         - telefonoParticipante
+        - altitudResidenciaMsnm
         - esGestante
         - esMenorUnAno
         - esNinosUnoDos

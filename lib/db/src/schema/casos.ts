@@ -13,6 +13,7 @@ export const casosTable = pgTable("casos", {
   dniApoderado: text("dni_apoderado"),
   telefonoApoderado: text("telefono_apoderado"),
   telefonoParticipante: text("telefono_participante"),
+  altitudResidenciaMsnm: integer("altitud_residencia_msnm"),
   esGestante: boolean("es_gestante").notNull().default(false),
   esMenorUnAno: boolean("es_menor_un_ano").notNull().default(false),
   esNinosUnoDos: boolean("es_ninos_uno_dos").notNull().default(false),

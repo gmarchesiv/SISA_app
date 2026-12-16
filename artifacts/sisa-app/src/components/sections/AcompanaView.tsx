@@ -18,6 +18,7 @@ import AcompanaSuplementacionAdherencia from '@/components/sections/AcompanaSupl
 import AcompanaAlimentacionHigiene from '@/components/sections/AcompanaAlimentacionHigiene';
 import AcompanaSituacionHogar from '@/components/sections/AcompanaSituacionHogar';
 import AcompanaAccionesSeguimiento from '@/components/sections/AcompanaAccionesSeguimiento';
+import AcompanaCierrePlan from '@/components/sections/AcompanaCierrePlan';
 import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
@@ -68,6 +69,7 @@ export default function AcompanaView({
     null,
   );
   const [numeroVisita, setNumeroVisita] = useState<number | null>(null);
+  const [fechasVisita, setFechasVisita] = useState<Record<number, string>>({});
   const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
@@ -112,6 +114,7 @@ export default function AcompanaView({
     setSegundoIntentoAcompana(null);
     setPlanAcompanamiento(null);
     setNumeroVisita(null);
+    setFechasVisita({});
     setFaseAcompanaCerrada(false);
   }
 
@@ -504,6 +507,30 @@ export default function AcompanaView({
                 </fieldset>
               )}
 
+              {numeroVisita !== null && (
+                <div className="mt-6 space-y-2">
+                  <label
+                    htmlFor={`fecha-visita-acompana-${numeroVisita}`}
+                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+                  >
+                    Fecha de la visita
+                  </label>
+                  <input
+                    id={`fecha-visita-acompana-${numeroVisita}`}
+                    data-testid={`input-fecha-visita-acompana-${numeroVisita}`}
+                    type="date"
+                    value={fechasVisita[numeroVisita] ?? ''}
+                    onChange={(event) =>
+                      setFechasVisita((current) => ({
+                        ...current,
+                        [numeroVisita]: event.target.value,
+                      }))
+                    }
+                    className="h-11 w-full max-w-xs rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              )}
+
               {casoEnAcompana.esGestante && numeroVisita !== null && (
                 <>
                   <AcompanaTriajeVisita
@@ -535,6 +562,29 @@ export default function AcompanaView({
                   <AcompanaCondicionesHogar active={numeroVisita === 1} />
                 </>
               )}
+
+              {casoEnAcompana.esGestante &&
+                (numeroVisita !== null ||
+                  contactoAcompana === 'no_quiere_continuar') && (
+                  <AcompanaCierrePlan
+                    key={`cierre-plan-${numeroVisita ?? 'sin-visita'}`}
+                    visita={numeroVisita ?? 0}
+                    esUltimaVisita={
+                      (planAcompanamiento === '6_meses' &&
+                        numeroVisita === 6) ||
+                      (planAcompanamiento === '12_meses' &&
+                        numeroVisita === 12)
+                    }
+                    permitirMotivoCierre={
+                      contactoAcompana === 'no_quiere_continuar'
+                    }
+                    altitudResidenciaMsnm={
+                      casoEnAcompana.altitudResidenciaMsnm
+                    }
+                    faseCerrada={faseAcompanaCerrada}
+                    onCerrarFase={() => setFaseAcompanaCerrada(true)}
+                  />
+                )}
             </section>
           </div>
         </div>

@@ -389,6 +389,7 @@ export default function DetectaAnemiaForm({
       dniApoderado: apoderado?.dni ?? null,
       telefonoApoderado: apoderado?.telefono ?? null,
       telefonoParticipante: selectedParticipante.telefono ?? null,
+      altitudResidenciaMsnm,
       esGestante: estaGestando === 'si',
       esMenorUnAno: participantAge === 0,
       esNinosUnoDos: participantAge === 1 || participantAge === 2,
@@ -408,6 +409,7 @@ export default function DetectaAnemiaForm({
       casoCreado.dniApoderado === payload.dniApoderado &&
       casoCreado.telefonoApoderado === payload.telefonoApoderado &&
       casoCreado.telefonoParticipante === payload.telefonoParticipante &&
+      casoCreado.altitudResidenciaMsnm === payload.altitudResidenciaMsnm &&
       casoCreado.esGestante === payload.esGestante &&
       casoCreado.esMenorUnAno === payload.esMenorUnAno &&
       casoCreado.esNinosUnoDos === payload.esNinosUnoDos &&

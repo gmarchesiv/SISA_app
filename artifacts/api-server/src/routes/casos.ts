@@ -34,6 +34,7 @@ function serializeCaso(caso: CasoRecord) {
     dniApoderado: caso.dniApoderado,
     telefonoApoderado: caso.telefonoApoderado,
     telefonoParticipante: caso.telefonoParticipante,
+    altitudResidenciaMsnm: caso.altitudResidenciaMsnm,
     esGestante: caso.esGestante,
     esMenorUnAno: caso.esMenorUnAno,
     esNinosUnoDos: caso.esNinosUnoDos,
