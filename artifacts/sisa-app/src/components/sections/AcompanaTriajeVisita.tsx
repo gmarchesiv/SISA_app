@@ -262,7 +262,7 @@ export default function AcompanaTriajeVisita({
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           12. ¿La gestante cumple con las vacunas que le corresponden durante
-          el embarazo? *
+          el embarazo?
         </legend>
         <div className="flex flex-wrap gap-3">
           {[
