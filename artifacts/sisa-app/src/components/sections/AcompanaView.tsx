@@ -14,6 +14,7 @@ import {
 import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
 import AcompanaCondicionesHogar from '@/components/sections/AcompanaCondicionesHogar';
 import AcompanaTriajeVisita from '@/components/sections/AcompanaTriajeVisita';
+import AcompanaSuplementacionAdherencia from '@/components/sections/AcompanaSuplementacionAdherencia';
 import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
@@ -504,6 +505,10 @@ export default function AcompanaView({
                 <>
                   <AcompanaTriajeVisita
                     key={numeroVisita}
+                    visita={numeroVisita}
+                  />
+                  <AcompanaSuplementacionAdherencia
+                    key={`suplementacion-${numeroVisita}`}
                     visita={numeroVisita}
                   />
                   <AcompanaCondicionesHogar active={numeroVisita === 1} />
