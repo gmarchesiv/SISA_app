@@ -1,4 +1,4 @@
 - [SISA Salud project rules and branding](sisa-project-rules.md) — build strictly screen-by-screen from user prompts in Spanish using Sistemas Analíticos Brand Book colors and logo.
-- [Gestante case routing](gestante-case-routing.md) — persist Detecta’s pregnancy answer on the case so Gestiona can route to the Gestantes ficha.
+- [Case cohort routing](case-cohort-routing.md) — persist Detecta cohort flags on cases so Gestiona opens the matching anemia ficha.
 - [Hemoglobin altitude adjustment](hemoglobin-altitude-adjustment.md) — use the prior-four-month residence altitude and the shared correction brackets across anemia questionnaires.
 - [Infant anemia age bands](infant-anemia-age-bands.md) — use confirmed day/month cutoffs for under-six-month classification; “No sabe” follows the term-born row.

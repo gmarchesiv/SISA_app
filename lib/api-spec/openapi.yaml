@@ -129,6 +129,8 @@ components:
           type: ["string", "null"]
         esGestante:
           type: boolean
+        esMenorUnAno:
+          type: boolean
       required:
         - nombresParticipante
         - apellidosParticipante
@@ -141,6 +143,7 @@ components:
         - telefonoApoderado
         - telefonoParticipante
         - esGestante
+        - esMenorUnAno
     Caso:
       type: object
       properties:
@@ -169,6 +172,8 @@ components:
           type: ["string", "null"]
         esGestante:
           type: boolean
+        esMenorUnAno:
+          type: boolean
       required:
         - numeroCaso
         - nombresParticipante
@@ -182,6 +187,7 @@ components:
         - telefonoApoderado
         - telefonoParticipante
         - esGestante
+        - esMenorUnAno
     ErrorResponse:
       type: object
       properties:

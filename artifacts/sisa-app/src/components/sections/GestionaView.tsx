@@ -120,16 +120,21 @@ export default function GestionaView({
       casoEnGestion.edad < 18
         ? 'Teléfono del apoderado'
         : 'Teléfono del participante';
-    const fichaTitle = casoEnGestion.esGestante
+    const esCasoGestante = casoEnGestion.esGestante;
+    const esCasoMenorUnAno =
+      casoEnGestion.esMenorUnAno || casoEnGestion.edad === 0;
+    const fichaTitle = esCasoGestante
       ? 'Ficha Gestiona Anemia - Gestantes'
-      : 'Ficha Gestiona Anemia - Adolescentes';
-    const preguntaContactoLlamada = casoEnGestion.esGestante
+      : esCasoMenorUnAno
+        ? 'Ficha Gestiona Anemia - Niños Menores de 1 Año'
+        : 'Ficha Gestiona Anemia - Adolescentes';
+    const preguntaContactoLlamada = esCasoGestante
       ? '3. ¿Se logró el contacto por llamada con la gestante o su apoderado?'
       : '3. ¿Se logró el contacto por llamada con el adolescente o su apoderado?';
-    const preguntaAsistenciaDestino = casoEnGestion.esGestante
+    const preguntaAsistenciaDestino = esCasoGestante
       ? '4. ¿La gestante derivada acudió al establecimiento de destino? *'
       : '4. ¿El adolescente derivado acudió al establecimiento de destino? *';
-    const preguntaMotivoNoAcudio = casoEnGestion.esGestante
+    const preguntaMotivoNoAcudio = esCasoGestante
       ? '12. Motivo por el que la gestante derivada no acudió al establecimiento de destino'
       : '12. Motivo por el que el adolescente derivado no acudió al establecimiento de destino';
     const puedeMostrarMotivoCierre =

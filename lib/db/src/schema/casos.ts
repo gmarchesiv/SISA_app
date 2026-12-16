@@ -14,6 +14,7 @@ export const casosTable = pgTable("casos", {
   telefonoApoderado: text("telefono_apoderado"),
   telefonoParticipante: text("telefono_participante"),
   esGestante: boolean("es_gestante").notNull().default(false),
+  esMenorUnAno: boolean("es_menor_un_ano").notNull().default(false),
 });
 
 export const insertCasoSchema = createInsertSchema(casosTable).omit({
