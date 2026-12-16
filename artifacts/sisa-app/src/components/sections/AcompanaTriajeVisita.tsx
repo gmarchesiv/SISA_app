@@ -223,7 +223,7 @@ export default function AcompanaTriajeVisita({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {9 + numeroAdicional}. ¿Tiene alguno de estos signos o síntomas?
         </legend>
-        {esFichaNinosPequenos ? (
+        {esFichaNinosPequenos || esAdolescente ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar signos o síntomas"
             testIdPrefix={`checkbox-signo-sintoma-${visita}`}
@@ -267,7 +267,7 @@ export default function AcompanaTriajeVisita({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
         </legend>
-        {esFichaNinosPequenos ? (
+        {esFichaNinosPequenos || esAdolescente ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar otras condiciones de salud del menor"
             testIdPrefix={`checkbox-otra-condicion-${visita}`}
