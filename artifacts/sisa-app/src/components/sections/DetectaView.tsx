@@ -136,7 +136,7 @@ export default function DetectaView({
                         className="absolute left-0 right-0 top-0 h-1.5 bg-gradient-to-r from-white via-[#06CCCC] to-[#000077]"
                       />
                       <span className="font-[Montserrat] text-base font-semibold text-[#000077] group-hover:text-[#1367FF]">
-                        Editar nueva ficha
+                        Editar ficha existente
                       </span>
                     </button>
                   </div>
