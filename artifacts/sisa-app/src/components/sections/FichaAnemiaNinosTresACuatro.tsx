@@ -16,12 +16,14 @@ export default function FichaAnemiaNinosTresACuatro({
   altitudeMsnm,
   onContinueAcompanaAnemia,
   onBack,
+  ageBand = '3-4',
 }: {
   participantName?: string;
   participantAge?: number | null;
   altitudeMsnm: number | null;
   onContinueAcompanaAnemia: () => void;
   onBack: () => void;
+  ageBand?: '3-4' | '5-11';
 }) {
   const [suplementoHierro, setSuplementoHierro] = useState('');
   const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
@@ -57,7 +59,7 @@ export default function FichaAnemiaNinosTresACuatro({
   const clasificacionAnemia =
     hemoglobinaAjustadaValor === null
       ? ''
-      : clasificarAnemiaNinosTresACuatro(hemoglobinaAjustadaValor);
+      : clasificarAnemiaNinos(hemoglobinaAjustadaValor, ageBand);
   const valorPcr =
     proteinaCReactiva.trim() === ''
       ? Number.NaN
@@ -112,7 +114,9 @@ export default function FichaAnemiaNinosTresACuatro({
               ETAPA: DETECTA
             </span>
             <h2 className="font-[Montserrat] text-lg sm:text-xl font-bold tracking-tight text-[#000077]">
-              Ficha de anemia · Niños de 3 y 4 años
+              {ageBand === '5-11'
+                ? 'Ficha de anemia · Niños entre 5 y 11 años'
+                : 'Ficha de anemia · Niños de 3 y 4 años'}
             </h2>
           </div>
           {(participantName || participantAge !== undefined) && (
@@ -687,12 +691,17 @@ function PreguntaCierreTresACuatro({
   );
 }
 
-function clasificarAnemiaNinosTresACuatro(
+function clasificarAnemiaNinos(
   hemoglobinaAjustada: number,
+  ageBand: '3-4' | '5-11',
 ): string {
-  if (hemoglobinaAjustada < 7) return 'Anemia severa';
-  if (hemoglobinaAjustada >= 11) return 'Sin anemia';
-  if (hemoglobinaAjustada >= 10) return 'Anemia leve';
+  const cortes =
+    ageBand === '5-11'
+      ? { anemiaSevera: 7, sinAnemia: 11, anemiaLeve: 10 }
+      : { anemiaSevera: 7, sinAnemia: 11, anemiaLeve: 10 };
+  if (hemoglobinaAjustada < cortes.anemiaSevera) return 'Anemia severa';
+  if (hemoglobinaAjustada >= cortes.sinAnemia) return 'Sin anemia';
+  if (hemoglobinaAjustada >= cortes.anemiaLeve) return 'Anemia leve';
   return 'Anemia moderada';
 }
 
