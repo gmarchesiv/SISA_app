@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaTriajeVisitaProps {
   visita: number;
   esMenor?: boolean;
+  sexoParticipante?: 'Masculino' | 'Femenino';
 }
 
 const SIGNOS_SINTOMAS = [
@@ -75,6 +76,7 @@ function WarningMessage({ children }: { children: string }) {
 export default function AcompanaTriajeVisita({
   visita,
   esMenor = false,
+  sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
     {},
@@ -88,6 +90,17 @@ export default function AcompanaTriajeVisita({
     null,
   );
   const numeroAdicional = esMenor ? 1 : 0;
+  const otrasCondicionesVisibles =
+    esMenor && sexoParticipante === 'Femenino'
+      ? [
+          ...OTRAS_CONDICIONES.slice(0, 3),
+          {
+            value: 'menstruacion_abundante',
+            label: 'Menstruación abundante o que dura más de lo habitual',
+          },
+          ...OTRAS_CONDICIONES.slice(3),
+        ]
+      : OTRAS_CONDICIONES;
   const decimalFields = esMenor
     ? [...DECIMAL_FIELDS, PERIMETRO_ABDOMINAL_FIELD]
     : DECIMAL_FIELDS;
@@ -190,7 +203,7 @@ export default function AcompanaTriajeVisita({
           {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
         </legend>
         <div className="flex flex-col gap-3">
-          {OTRAS_CONDICIONES.map((option) => (
+          {otrasCondicionesVisibles.map((option) => (
             <label key={option.value} className={checkLabelClass}>
               <input
                 type="checkbox"

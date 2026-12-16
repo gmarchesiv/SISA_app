@@ -23,6 +23,7 @@ import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
 } from '@/components/sections/responsablesSisa';
+import { usePadronRecords } from '@/components/sections/PadronRecordsContext';
 
 export type AcompanaSubSectionId =
   | 'anemia'
@@ -102,6 +103,7 @@ export default function AcompanaView({
   activeSubSection,
   onSelectSubSection,
 }: AcompanaViewProps) {
+  const { participantes } = usePadronRecords();
   const [casoEnAcompana, setCasoEnAcompana] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
@@ -167,6 +169,9 @@ export default function AcompanaView({
   if (activeSubSection === 'anemia' && casoEnAcompana) {
     const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
     const esMenor = !casoEnAcompana.esGestante;
+    const sexoParticipante = participantes.find(
+      (participante) => participante.dni === casoEnAcompana.dniParticipante,
+    )?.sexo;
     const fichaTitle = casoEnAcompana.esGestante
       ? 'Ficha Acompaña Anemia - Gestantes'
       : 'Ficha Acompaña Anemia - Menores de Edad';
@@ -635,6 +640,7 @@ export default function AcompanaView({
                     key={numeroVisita}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia
                     key={`suplementacion-${numeroVisita}`}
