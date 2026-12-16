@@ -18,3 +18,7 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
 - Acompaña-Anemia has Gestantes and Menores de Edad fichas; the Menores de Edad ficha starts as a copy of Gestantes.
   **Why:** The user asked to copy all current Gestantes questions for non-Gestantes and refine the wording question by question.
   **How to apply:** Keep both cohorts' current question sets visible; apply later wording or behavior changes to the requested cohort only.
+
+- Identify Acompaña participant cohorts through the ficha title; do not add a second anemia-classification display to repeat the cohort.
+  **Why:** The user clarified that “classification” meant the adolescent cohort and chose to leave the development-only anemia-result field unused.
+  **How to apply:** Keep the cohort-specific route/title authoritative. Leave the unused development field in place unless the user asks to remove it.

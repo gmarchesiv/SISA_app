@@ -1,4 +1,4 @@
-- [SISA Salud project rules and branding](sisa-project-rules.md) — follow screen-by-screen prompts, SISA branding, and keep Gestantes and Menores Acompaña fichas distinct.
+- [SISA Salud project rules and branding](sisa-project-rules.md) — follow screen-by-screen prompts, SISA branding, and identify Acompaña cohorts through the ficha title.
 - [Case cohort routing](case-cohort-routing.md) — persist Detecta cohort flags on cases so Gestiona opens the matching anemia ficha.
 - [Hemoglobin altitude adjustment](hemoglobin-altitude-adjustment.md) — use the prior-four-month residence altitude and the shared correction brackets across anemia questionnaires.
 - [Infant anemia age bands](infant-anemia-age-bands.md) — use confirmed day/month cutoffs for under-six-month classification; “No sabe” follows the term-born row.
