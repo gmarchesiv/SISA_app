@@ -130,13 +130,19 @@ export default function GestionaView({
         : 'Ficha Gestiona Anemia - Adolescentes';
     const preguntaContactoLlamada = esCasoGestante
       ? '3. ¿Se logró el contacto por llamada con la gestante o su apoderado?'
-      : '3. ¿Se logró el contacto por llamada con el adolescente o su apoderado?';
+      : esCasoMenorUnAno
+        ? '3. ¿Se logró el contacto por llamada con el niño o su apoderado?'
+        : '3. ¿Se logró el contacto por llamada con el adolescente o su apoderado?';
     const preguntaAsistenciaDestino = esCasoGestante
       ? '4. ¿La gestante derivada acudió al establecimiento de destino? *'
-      : '4. ¿El adolescente derivado acudió al establecimiento de destino? *';
+      : esCasoMenorUnAno
+        ? '4. ¿El niño derivado acudió al establecimiento de destino? *'
+        : '4. ¿El adolescente derivado acudió al establecimiento de destino? *';
     const preguntaMotivoNoAcudio = esCasoGestante
       ? '12. Motivo por el que la gestante derivada no acudió al establecimiento de destino'
-      : '12. Motivo por el que el adolescente derivado no acudió al establecimiento de destino';
+      : esCasoMenorUnAno
+        ? '12. Motivo por el que el niño derivado no acudió al establecimiento de destino'
+        : '12. Motivo por el que el adolescente derivado no acudió al establecimiento de destino';
     const puedeMostrarMotivoCierre =
       (asistioEstablecimiento === 'no' && motivoNoAcudio !== '') ||
       (asistioEstablecimiento === 'si' && recibioSuplementacion !== null);
