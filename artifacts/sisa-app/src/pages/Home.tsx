@@ -268,6 +268,7 @@ export default function Home({
               <GestionaView
                 activeSubSection={activeGestionaSubSection}
                 onSelectSubSection={setActiveGestionaSubSection}
+                onContinueAcompanaAnemia={handleContinueAcompanaAnemia}
               />
             ) : activeSection === 'acompana' ? (
               <AcompanaView

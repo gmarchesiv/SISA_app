@@ -48,11 +48,13 @@ const ESTABLECIMIENTOS_DEMO = [
 interface GestionaViewProps {
   activeSubSection: GestionaSubSectionId | null;
   onSelectSubSection: (id: GestionaSubSectionId | null) => void;
+  onContinueAcompanaAnemia: () => void;
 }
 
 export default function GestionaView({
   activeSubSection,
   onSelectSubSection,
+  onContinueAcompanaAnemia,
 }: GestionaViewProps) {
   const [casoEnGestion, setCasoEnGestion] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
@@ -77,6 +79,8 @@ export default function GestionaView({
   const [fechaInicioSuplementacion, setFechaInicioSuplementacion] =
     useState('');
   const [motivoNoAcudio, setMotivoNoAcudio] = useState('');
+  const [motivoCierreGestiona, setMotivoCierreGestiona] = useState('');
+  const [observacionesGestiona, setObservacionesGestiona] = useState('');
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -115,6 +119,9 @@ export default function GestionaView({
       casoEnGestion.edad < 18
         ? 'Teléfono del apoderado'
         : 'Teléfono del participante';
+    const puedeMostrarMotivoCierre =
+      (asistioEstablecimiento === 'no' && motivoNoAcudio !== '') ||
+      (asistioEstablecimiento === 'si' && recibioSuplementacion !== null);
 
     return (
       <section
@@ -383,6 +390,8 @@ export default function GestionaView({
                           setOtroQuienEntrega('');
                           setFechaInicioSuplementacion('');
                           setMotivoNoAcudio('');
+                          setMotivoCierreGestiona('');
+                          setObservacionesGestiona('');
                         }}
                         className="accent-[#000077]"
                       />
@@ -495,6 +504,8 @@ export default function GestionaView({
                             setQuienEntrega('');
                             setOtroQuienEntrega('');
                             setFechaInicioSuplementacion('');
+                            setMotivoCierreGestiona('');
+                            setObservacionesGestiona('');
                           }}
                           className="accent-[#000077]"
                         />
@@ -692,7 +703,11 @@ export default function GestionaView({
                         value={option.value}
                         checked={motivoNoAcudio === option.value}
                         data-testid={`radio-motivo-no-acudio-${option.value}`}
-                        onChange={() => setMotivoNoAcudio(option.value)}
+                        onChange={() => {
+                          setMotivoNoAcudio(option.value);
+                          setMotivoCierreGestiona('');
+                          setObservacionesGestiona('');
+                        }}
                         className="accent-[#000077]"
                       />
                       {option.label}
@@ -710,6 +725,93 @@ export default function GestionaView({
               >
                 Caso en estado pendiente
               </p>
+            )}
+
+            {puedeMostrarMotivoCierre && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                  13. Motivo de cierre de la fase Gestiona
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    {
+                      value: 'atendido_tratamiento',
+                      label: 'Atendido y en tratamiento',
+                    },
+                    {
+                      value: 'rechazo_seguimiento',
+                      label: 'Rechazó el seguimiento',
+                    },
+                    {
+                      value: 'sin_anemia_confirmada',
+                      label: 'Sin anemia confirmada',
+                    },
+                    { value: 'otro', label: 'Otro' },
+                  ].map((option) => (
+                    <label
+                      key={option.value}
+                      className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                    >
+                      <input
+                        type="radio"
+                        name="motivo-cierre-gestiona"
+                        value={option.value}
+                        checked={motivoCierreGestiona === option.value}
+                        data-testid={`radio-motivo-cierre-${option.value}`}
+                        onChange={() => {
+                          setMotivoCierreGestiona(option.value);
+                          setObservacionesGestiona('');
+                        }}
+                        className="accent-[#000077]"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {motivoCierreGestiona !== '' &&
+              motivoCierreGestiona !== 'atendido_tratamiento' && (
+                <p
+                  data-testid="status-gestiona-fase-cerrada"
+                  role="status"
+                  className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                >
+                  Se cierra la fase Gestiona
+                </p>
+              )}
+
+            {motivoCierreGestiona !== '' && (
+                <div className="space-y-3">
+                  <label
+                    htmlFor="observaciones-gestiona"
+                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+                  >
+                    14. Observaciones
+                  </label>
+                  <textarea
+                    id="observaciones-gestiona"
+                    data-testid="textarea-observaciones-gestiona"
+                    value={observacionesGestiona}
+                    onChange={(event) =>
+                      setObservacionesGestiona(event.target.value)
+                    }
+                    rows={4}
+                    className="w-full resize-y rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 py-3 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              )}
+
+            {motivoCierreGestiona === 'atendido_tratamiento' && (
+              <button
+                type="button"
+                data-testid="button-open-acompana-anemia"
+                onClick={onContinueAcompanaAnemia}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+              >
+                Continuar a Acompaña-Anemia
+              </button>
             )}
 
             {(contactoLlamada === 'no_contesta' ||
@@ -754,7 +856,7 @@ export default function GestionaView({
                 role="status"
                 className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
               >
-                Se terminó la fase Gestiona. Se cierra el caso
+                Se cierra la fase Gestiona
               </p>
             )}
 
