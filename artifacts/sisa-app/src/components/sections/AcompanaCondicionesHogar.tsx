@@ -6,6 +6,7 @@ interface AcompanaCondicionesHogarProps {
   esMenor?: boolean;
   esAdolescente?: boolean;
   esFichaNinosPequenos?: boolean;
+  esNinoUnoDos?: boolean;
   numeroAdicional?: number;
 }
 
@@ -149,6 +150,7 @@ export default function AcompanaCondicionesHogar({
   esMenor = false,
   esAdolescente = false,
   esFichaNinosPequenos = false,
+  esNinoUnoDos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaCondicionesHogarProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -211,7 +213,9 @@ export default function AcompanaCondicionesHogar({
             {question.number + numeroAdicional}.{' '}
             {esMenor && question.key === 'seguro'
               ? 'Seguro de salud del menor'
-              : question.label}
+              : esNinoUnoDos
+                ? question.label.replace(/ \*$/, '')
+                : question.label}
           </legend>
           <div className="flex flex-col gap-3">
             {question.options.map((option) => (
@@ -335,7 +339,8 @@ export default function AcompanaCondicionesHogar({
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              {35 + numeroAdicional}. Programas sociales que recibe el hogar *
+              {35 + numeroAdicional}. Programas sociales que recibe el hogar
+              {esNinoUnoDos ? '' : ' *'}
             </legend>
             <AcompanaMultiSelectDropdown
               ariaLabel="Seleccionar programas sociales"
@@ -368,7 +373,8 @@ export default function AcompanaCondicionesHogar({
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              {36 + numeroAdicional}. Tiempo de traslado al establecimiento de salud más cercano *
+              {36 + numeroAdicional}. Tiempo de traslado al establecimiento de salud más cercano
+              {esNinoUnoDos ? '' : ' *'}
             </legend>
             <div className="flex flex-col gap-3">
               {TRANSPORT_TIME_OPTIONS.map((option) => (

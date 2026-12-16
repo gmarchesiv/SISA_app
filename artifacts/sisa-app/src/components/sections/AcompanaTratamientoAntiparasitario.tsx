@@ -9,6 +9,7 @@ interface AcompanaTratamientoAntiparasitarioProps {
   numeroCaso: string;
   visita: number;
   numeroAdicional?: number;
+  esNinoUnoDos?: boolean;
 }
 
 const RESPUESTAS = [
@@ -22,6 +23,7 @@ export default function AcompanaTratamientoAntiparasitario({
   numeroCaso,
   visita,
   numeroAdicional = 0,
+  esNinoUnoDos = false,
 }: AcompanaTratamientoAntiparasitarioProps) {
   const answersQuery = useGetAcompanaAnemia(numeroCaso, visita);
   const { mutateAsync: saveAnswers, isPending } = useUpsertAcompanaAnemia();
@@ -171,7 +173,8 @@ export default function AcompanaTratamientoAntiparasitario({
       {recibeTratamiento === true && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            {19 + numeroAdicional}. ¿Qué medicamento antiparasitario recibe? *
+            {19 + numeroAdicional}. ¿Qué medicamento antiparasitario recibe?
+            {esNinoUnoDos ? '' : ' *'}
           </legend>
           <div className="flex flex-wrap gap-3">
             {RESPUESTAS.map((option) => (

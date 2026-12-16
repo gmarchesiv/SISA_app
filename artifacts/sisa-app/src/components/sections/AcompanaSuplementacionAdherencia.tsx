@@ -5,6 +5,7 @@ interface AcompanaSuplementacionAdherenciaProps {
   visita: number;
   esMenor?: boolean;
   esFichaNinosPequenos?: boolean;
+  esNinoUnoDos?: boolean;
   numeroAdicional?: number;
 }
 
@@ -40,6 +41,7 @@ export default function AcompanaSuplementacionAdherencia({
   visita,
   esMenor = false,
   esFichaNinosPequenos = false,
+  esNinoUnoDos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaSuplementacionAdherenciaProps) {
   const [frecuencia, setFrecuencia] = useState<string | null>(null);
@@ -200,7 +202,8 @@ export default function AcompanaSuplementacionAdherencia({
       {showDaysQuestion && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            {17 + numeroAdicional}. ¿El suplemento que tiene alcanza hasta la siguiente visita? *
+            {17 + numeroAdicional}. ¿El suplemento que tiene alcanza hasta la siguiente visita?
+            {esNinoUnoDos ? '' : ' *'}
           </legend>
           <div className="flex flex-wrap gap-3">
             {[
