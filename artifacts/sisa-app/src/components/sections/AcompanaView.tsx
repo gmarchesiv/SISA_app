@@ -166,6 +166,7 @@ export default function AcompanaView({
 
   if (activeSubSection === 'anemia' && casoEnAcompana) {
     const participantName = `${casoEnAcompana.apellidosParticipante}, ${casoEnAcompana.nombresParticipante}`;
+    const esMenor = !casoEnAcompana.esGestante;
     const fichaTitle = casoEnAcompana.esGestante
       ? 'Ficha Acompaña Anemia - Gestantes'
       : 'Ficha Acompaña Anemia - Menores de Edad';
@@ -633,22 +634,27 @@ export default function AcompanaView({
                   <AcompanaTriajeVisita
                     key={numeroVisita}
                     visita={numeroVisita}
+                    esMenor={esMenor}
                   />
                   <AcompanaSuplementacionAdherencia
                     key={`suplementacion-${numeroVisita}`}
                     visita={numeroVisita}
+                    esMenor={esMenor}
                   />
                   <AcompanaAlimentacionHigiene
                     key={`alimentacion-higiene-${numeroVisita}`}
                     visita={numeroVisita}
+                    esMenor={esMenor}
                   />
                   <AcompanaSituacionHogar
                     key={`situacion-hogar-${numeroVisita}`}
                     visita={numeroVisita}
+                    esMenor={esMenor}
                   />
                   <AcompanaAccionesSeguimiento
                     key={`acciones-seguimiento-${numeroVisita}`}
                     visita={numeroVisita}
+                    esMenor={esMenor}
                     esUltimaVisita={
                       (planAcompanamiento === '6_meses' &&
                         numeroVisita === 6) ||
@@ -656,7 +662,10 @@ export default function AcompanaView({
                         numeroVisita === 12)
                     }
                   />
-                  <AcompanaCondicionesHogar active={numeroVisita === 1} />
+                  <AcompanaCondicionesHogar
+                    active={numeroVisita === 1}
+                    esMenor={esMenor}
+                  />
                 </>
               )}
 
@@ -674,6 +683,7 @@ export default function AcompanaView({
                     permitirMotivoCierre={
                       contactoAcompana === 'no_quiere_continuar'
                     }
+                    esMenor={esMenor}
                     altitudResidenciaMsnm={
                       casoEnAcompana.altitudResidenciaMsnm
                     }

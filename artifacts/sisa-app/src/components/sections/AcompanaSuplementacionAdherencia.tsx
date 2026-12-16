@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface AcompanaSuplementacionAdherenciaProps {
   visita: number;
+  esMenor?: boolean;
 }
 
 const FREQUENCY_OPTIONS = [
@@ -34,6 +35,7 @@ const optionLabelClass =
 
 export default function AcompanaSuplementacionAdherencia({
   visita,
+  esMenor = false,
 }: AcompanaSuplementacionAdherenciaProps) {
   const [frecuencia, setFrecuencia] = useState<string | null>(null);
   const [diasSemana, setDiasSemana] = useState<number | null>(null);
@@ -41,6 +43,7 @@ export default function AcompanaSuplementacionAdherencia({
   const [alcanzaHastaVisita, setAlcanzaHastaVisita] = useState<string | null>(
     null,
   );
+  const numeroAdicional = esMenor ? 1 : 0;
 
   function toggleMotivo(value: string) {
     setMotivos((current) =>
@@ -75,7 +78,7 @@ export default function AcompanaSuplementacionAdherencia({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          14. ¿Está tomando el suplemento de hierro?
+          {14 + numeroAdicional}. ¿Está tomando el suplemento de hierro?
         </legend>
         <div className="flex flex-wrap gap-3">
           {FREQUENCY_OPTIONS.map((option) => (
@@ -110,7 +113,7 @@ export default function AcompanaSuplementacionAdherencia({
       {showDaysQuestion && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            15. En los últimos 7 días, ¿cuántos días tomó el suplemento?
+            {15 + numeroAdicional}. En los últimos 7 días, ¿cuántos días tomó el suplemento?
           </legend>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
             {Array.from({ length: 8 }, (_, days) => (
@@ -156,7 +159,7 @@ export default function AcompanaSuplementacionAdherencia({
       {showReasonsQuestion && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            16. ¿Por qué no lo toma bien?
+            {16 + numeroAdicional}. ¿Por qué no lo toma bien?
           </legend>
           <div className="flex flex-col gap-3">
             {REASONS_FOR_NOT_TAKING.map((option) => (
@@ -182,7 +185,7 @@ export default function AcompanaSuplementacionAdherencia({
       {showDaysQuestion && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            17. ¿El suplemento que tiene alcanza hasta la siguiente visita? *
+            {17 + numeroAdicional}. ¿El suplemento que tiene alcanza hasta la siguiente visita? *
           </legend>
           <div className="flex flex-wrap gap-3">
             {[

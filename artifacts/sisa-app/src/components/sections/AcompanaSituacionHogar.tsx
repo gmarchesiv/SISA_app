@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface AcompanaSituacionHogarProps {
   visita: number;
+  esMenor?: boolean;
 }
 
 const SITUACIONES_HOGAR = [
@@ -40,6 +41,7 @@ const SITUACIONES_HOGAR = [
 
 export default function AcompanaSituacionHogar({
   visita,
+  esMenor = false,
 }: AcompanaSituacionHogarProps) {
   const [situaciones, setSituaciones] = useState<string[]>([]);
   const [otraSituacion, setOtraSituacion] = useState('');
@@ -72,7 +74,7 @@ export default function AcompanaSituacionHogar({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          22. ¿Se identificó alguna de estas situaciones en el hogar?
+          {22 + (esMenor ? 1 : 0)}. ¿Se identificó alguna de estas situaciones en el hogar?
         </legend>
         <div className="flex flex-col gap-3">
           {SITUACIONES_HOGAR.map((situacion) => (
@@ -88,7 +90,9 @@ export default function AcompanaSituacionHogar({
                 onChange={() => toggleSituacion(situacion.value)}
                 className="accent-[#000077]"
               />
-              {situacion.label}
+              {esMenor && situacion.value === 'tristeza_ansiedad_cansancio'
+                ? 'Tristeza, ansiedad o cansancio del menor o de quien lo cuida'
+                : situacion.label}
             </label>
           ))}
         </div>

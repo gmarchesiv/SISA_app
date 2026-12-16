@@ -8,6 +8,7 @@ interface AcompanaCierrePlanProps {
   visita: number;
   esUltimaVisita: boolean;
   permitirMotivoCierre: boolean;
+  esMenor?: boolean;
   altitudResidenciaMsnm: number | null;
   faseCerrada: boolean;
   onCerrarFase: () => void;
@@ -92,6 +93,7 @@ export default function AcompanaCierrePlan({
   visita,
   esUltimaVisita,
   permitirMotivoCierre,
+  esMenor = false,
   altitudResidenciaMsnm,
   faseCerrada,
   onCerrarFase,
@@ -106,6 +108,14 @@ export default function AcompanaCierrePlan({
   );
   const [motivoCierre, setMotivoCierre] = useState<string | null>(null);
   const [observaciones, setObservaciones] = useState('');
+  const numeroAdicional = esMenor ? 1 : 0;
+  const motivosNoTomaCierre = esMenor
+    ? MOTIVOS_NO_TOMA_CIERRE.map((motivo) =>
+        motivo.value === 'no_acepto'
+          ? { ...motivo, label: 'El menor o su apoderado no aceptó' }
+          : motivo,
+      )
+    : MOTIVOS_NO_TOMA_CIERRE;
 
   const observedValue =
     hemoglobinaObservada.trim() === ''
@@ -152,7 +162,7 @@ export default function AcompanaCierrePlan({
       >
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            37. ¿Se realizó la prueba de hemoglobina de cierre?
+            {37 + numeroAdicional}. ¿Se realizó la prueba de hemoglobina de cierre?
           </legend>
           <RadioOptions
             name={`prueba-hemoglobina-cierre-${visita}`}
@@ -171,12 +181,12 @@ export default function AcompanaCierrePlan({
         {showNoSampleReason && (
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              38. Motivo por el que no se realizó la prueba de cierre
+              {38 + numeroAdicional}. Motivo por el que no se realizó la prueba de cierre
             </legend>
             <RadioOptions
               name={`motivo-no-prueba-cierre-${visita}`}
               value={motivoNoToma}
-              options={MOTIVOS_NO_TOMA_CIERRE}
+              options={motivosNoTomaCierre}
               testIdPrefix={`radio-motivo-no-prueba-cierre-${visita}`}
               onChange={setMotivoNoToma}
             />
@@ -190,7 +200,7 @@ export default function AcompanaCierrePlan({
                 htmlFor={`hemoglobina-observada-cierre-${visita}`}
                 className="block text-sm font-semibold text-[#000077] sm:text-base"
               >
-                39. Resultado de la hemoglobina de cierre: hemoglobina observada (g/dL)
+                {39 + numeroAdicional}. Resultado de la hemoglobina de cierre: hemoglobina observada (g/dL)
               </label>
               <input
                 id={`hemoglobina-observada-cierre-${visita}`}
@@ -214,7 +224,7 @@ export default function AcompanaCierrePlan({
                 htmlFor={`hemoglobina-ajustada-cierre-${visita}`}
                 className="block text-sm font-semibold text-[#000077] sm:text-base"
               >
-                40. Hemoglobina de cierre ajustada por altitud (g/dL)
+                {40 + numeroAdicional}. Hemoglobina de cierre ajustada por altitud (g/dL)
               </label>
               <input
                 id={`hemoglobina-ajustada-cierre-${visita}`}
@@ -242,7 +252,7 @@ export default function AcompanaCierrePlan({
 
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                41. Tipo de resultado: clasificación de la anemia al cierre
+                {41 + numeroAdicional}. Tipo de resultado: clasificación de la anemia al cierre
               </legend>
               <RadioOptions
                 name={`clasificacion-anemia-cierre-${visita}`}
@@ -257,7 +267,7 @@ export default function AcompanaCierrePlan({
 
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            42. ¿Se realizó una capacitación sobre la prevención de la anemia y las acciones que deben adoptarse ante posibles casos?
+            {42 + numeroAdicional}. ¿Se realizó una capacitación sobre la prevención de la anemia y las acciones que deben adoptarse ante posibles casos?
           </legend>
           <RadioOptions
             name={`capacitacion-prevencion-anemia-${visita}`}
@@ -270,7 +280,7 @@ export default function AcompanaCierrePlan({
 
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            43. ¿Se entregó material informativo y educativo sobre la prevención de la anemia y los cuidados necesarios?
+            {43 + numeroAdicional}. ¿Se entregó material informativo y educativo sobre la prevención de la anemia y los cuidados necesarios?
           </legend>
           <RadioOptions
             name={`material-prevencion-anemia-${visita}`}
@@ -286,7 +296,7 @@ export default function AcompanaCierrePlan({
         <>
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-              44. Motivo de cierre del seguimiento
+              {44 + numeroAdicional}. Motivo de cierre del seguimiento
             </legend>
             <RadioOptions
               name={`motivo-cierre-seguimiento-${visita}`}
@@ -321,7 +331,7 @@ export default function AcompanaCierrePlan({
                 htmlFor={`observaciones-cierre-acompana-${visita}`}
                 className="block text-sm font-semibold text-[#000077] sm:text-base"
               >
-                45. Observaciones
+                {45 + numeroAdicional}. Observaciones
               </label>
               <textarea
                 id={`observaciones-cierre-acompana-${visita}`}

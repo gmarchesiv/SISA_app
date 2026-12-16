@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface AcompanaTriajeVisitaProps {
   visita: number;
+  esMenor?: boolean;
 }
 
 const SIGNOS_SINTOMAS = [
@@ -47,6 +48,12 @@ const DECIMAL_FIELDS = [
   { key: 'temperatura', number: 8, label: 'Temperatura (°C)' },
 ] as const;
 
+const PERIMETRO_ABDOMINAL_FIELD = {
+  key: 'perimetro_abdominal',
+  number: 9,
+  label: 'Perímetro abdominal (cm)',
+} as const;
+
 const checkLabelClass =
   'inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]';
 
@@ -67,6 +74,7 @@ function WarningMessage({ children }: { children: string }) {
 
 export default function AcompanaTriajeVisita({
   visita,
+  esMenor = false,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
     {},
@@ -79,6 +87,10 @@ export default function AcompanaTriajeVisita({
   const [vacunasVerificadas, setVacunasVerificadas] = useState<string | null>(
     null,
   );
+  const numeroAdicional = esMenor ? 1 : 0;
+  const decimalFields = esMenor
+    ? [...DECIMAL_FIELDS, PERIMETRO_ABDOMINAL_FIELD]
+    : DECIMAL_FIELDS;
 
   function toggleSelection(
     current: string[],
@@ -111,7 +123,7 @@ export default function AcompanaTriajeVisita({
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        {DECIMAL_FIELDS.map((field) => (
+        {decimalFields.map((field) => (
           <div key={field.key} className="space-y-2">
             <label
               htmlFor={`acompana-triaje-${field.key}-${visita}`}
@@ -143,7 +155,7 @@ export default function AcompanaTriajeVisita({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          9. ¿Tiene alguno de estos signos o síntomas?
+          {9 + numeroAdicional}. ¿Tiene alguno de estos signos o síntomas?
         </legend>
         <div className="flex flex-col gap-3">
           {SIGNOS_SINTOMAS.map((option) => (
@@ -175,7 +187,7 @@ export default function AcompanaTriajeVisita({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          10. ¿Tiene alguna otra condición de salud?
+          {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
         </legend>
         <div className="flex flex-col gap-3">
           {OTRAS_CONDICIONES.map((option) => (
@@ -220,7 +232,10 @@ export default function AcompanaTriajeVisita({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          11. ¿Acudió a su control prenatal? *
+          {11 + numeroAdicional}.{' '}
+          {esMenor
+            ? '¿Acudió a su control de salud? *'
+            : '¿Acudió a su control prenatal? *'}
         </legend>
         <div className="flex flex-wrap gap-3">
           {[
@@ -254,15 +269,19 @@ export default function AcompanaTriajeVisita({
         </div>
         {controlPrenatal === 'no' && (
           <WarningMessage>
-            SISA: es necesario coordinar el control prenatal
+            {esMenor
+              ? 'SISA: es necesario coordinar el control de salud del menor'
+              : 'SISA: es necesario coordinar el control prenatal'}
           </WarningMessage>
         )}
       </fieldset>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          12. ¿La gestante cumple con las vacunas que le corresponden durante
-          el embarazo?
+          {12 + numeroAdicional}.{' '}
+          {esMenor
+            ? '¿El menor tiene las vacunas que le corresponden según su edad?'
+            : '¿La gestante cumple con las vacunas que le corresponden durante el embarazo?'}
         </legend>
         <div className="flex flex-wrap gap-3">
           {[
@@ -279,10 +298,10 @@ export default function AcompanaTriajeVisita({
             >
               <input
                 type="radio"
-                name={`vacunas-gestante-${visita}`}
+                name={`vacunas-${esMenor ? 'menor' : 'gestante'}-${visita}`}
                 value={option.value}
                 checked={vacunasAlDia === option.value}
-                data-testid={`radio-vacunas-gestante-${option.value}-${visita}`}
+                data-testid={`radio-vacunas-${esMenor ? 'menor' : 'gestante'}-${option.value}-${visita}`}
                 onChange={() => setVacunasAlDia(option.value)}
                 className="accent-[#000077]"
               />
@@ -299,8 +318,10 @@ export default function AcompanaTriajeVisita({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          13. ¿Se verificó en el carné físico que las vacunas de la gestante
-          están registradas con sello y firma?
+          {13 + numeroAdicional}.{' '}
+          {esMenor
+            ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
+            : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}
         </legend>
         <div className="flex flex-wrap gap-3">
           {[

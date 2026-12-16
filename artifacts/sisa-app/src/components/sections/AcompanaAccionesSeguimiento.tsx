@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaAccionesSeguimientoProps {
   visita: number;
   esUltimaVisita: boolean;
+  esMenor?: boolean;
 }
 
 const ACCIONES_SISA = [
@@ -80,10 +81,12 @@ function toggleSelection(
 export default function AcompanaAccionesSeguimiento({
   visita,
   esUltimaVisita,
+  esMenor = false,
 }: AcompanaAccionesSeguimientoProps) {
   const [acciones, setAcciones] = useState<string[]>([]);
   const [seguimiento, setSeguimiento] = useState<string[]>([]);
   const [fechaProximaVisita, setFechaProximaVisita] = useState('');
+  const numeroAdicional = esMenor ? 1 : 0;
 
   return (
     <section
@@ -105,7 +108,7 @@ export default function AcompanaAccionesSeguimiento({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          23. Acciones realizadas por el personal de SISA en esta visita
+          {23 + numeroAdicional}. Acciones realizadas por el personal de SISA en esta visita
         </legend>
         <div className="flex flex-col gap-3">
           {ACCIONES_SISA.map((accion) => (
@@ -123,7 +126,9 @@ export default function AcompanaAccionesSeguimiento({
                 }
                 className="accent-[#000077]"
               />
-              {accion.label}
+              {esMenor && accion.value === 'coordino_control'
+                ? 'Se coordinó el control de salud del menor o una consulta médica'
+                : accion.label}
             </label>
           ))}
         </div>
@@ -131,7 +136,7 @@ export default function AcompanaAccionesSeguimiento({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          24. Seguimiento acordado con la familia
+          {24 + numeroAdicional}. Seguimiento acordado con la familia
         </legend>
         <div className="flex flex-col gap-3">
           {SEGUIMIENTO_FAMILIA.map((opcion) => {
@@ -178,7 +183,7 @@ export default function AcompanaAccionesSeguimiento({
             htmlFor={`fecha-proxima-visita-acompana-${visita}`}
             className="block text-sm font-semibold text-[#000077] sm:text-base"
           >
-            25. Fecha de la próxima visita
+            {25 + numeroAdicional}. Fecha de la próxima visita
           </label>
           <input
             id={`fecha-proxima-visita-acompana-${visita}`}

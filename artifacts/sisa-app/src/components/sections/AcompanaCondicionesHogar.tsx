@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface AcompanaCondicionesHogarProps {
   active: boolean;
+  esMenor?: boolean;
 }
 
 const HOUSEHOLD_RADIO_QUESTIONS = [
@@ -112,6 +113,7 @@ const optionLabelClass =
 
 export default function AcompanaCondicionesHogar({
   active,
+  esMenor = false,
 }: AcompanaCondicionesHogarProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState<Record<string, string>>({
@@ -120,6 +122,7 @@ export default function AcompanaCondicionesHogar({
     habitaciones: '',
   });
   const [socialPrograms, setSocialPrograms] = useState<string[]>([]);
+  const numeroAdicional = esMenor ? 1 : 0;
 
   function updateCount(key: string, value: string) {
     if (/^\d*$/.test(value)) {
@@ -153,7 +156,10 @@ export default function AcompanaCondicionesHogar({
       {HOUSEHOLD_RADIO_QUESTIONS.map((question) => (
         <fieldset key={question.key} className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            {question.number}. {question.label}
+            {question.number + numeroAdicional}.{' '}
+            {esMenor && question.key === 'seguro'
+              ? 'Seguro de salud del menor'
+              : question.label}
           </legend>
           <div className="flex flex-col gap-3">
             {question.options.map((option) => (
@@ -185,7 +191,7 @@ export default function AcompanaCondicionesHogar({
             htmlFor={`acompana-hogar-${question.key}`}
             className="block text-sm font-semibold text-[#000077] sm:text-base"
           >
-            {question.number}. {question.label}
+            {question.number + numeroAdicional}. {question.label}
           </label>
           <input
             id={`acompana-hogar-${question.key}`}
@@ -203,7 +209,7 @@ export default function AcompanaCondicionesHogar({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          34. Programas sociales que recibe el hogar
+          {34 + numeroAdicional}. Programas sociales que recibe el hogar
         </legend>
         <div className="flex flex-col gap-3">
           {SOCIAL_PROGRAMS.map((program) => (
@@ -226,7 +232,7 @@ export default function AcompanaCondicionesHogar({
         data-testid="text-ubicacion-vivienda-gps-disabled"
         className="text-sm font-semibold text-[#000077]"
       >
-        36. Ubicación de la vivienda: funcionalidad GPS no habilitada
+        {36 + numeroAdicional}. Ubicación de la vivienda: funcionalidad GPS no habilitada
       </p>
     </fieldset>
   );

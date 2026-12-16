@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface AcompanaAlimentacionHigieneProps {
   visita: number;
+  esMenor?: boolean;
 }
 
 const ALIMENTACION_HIGIENE_QUESTIONS = [
@@ -50,8 +51,10 @@ const ALIMENTACION_HIGIENE_QUESTIONS = [
 
 export default function AcompanaAlimentacionHigiene({
   visita,
+  esMenor = false,
 }: AcompanaAlimentacionHigieneProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const numeroAdicional = esMenor ? 1 : 0;
 
   return (
     <section
@@ -74,7 +77,10 @@ export default function AcompanaAlimentacionHigiene({
       {ALIMENTACION_HIGIENE_QUESTIONS.map((question) => (
         <fieldset key={question.key} className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-            {question.number}. {question.label}
+            {question.number + numeroAdicional}.{' '}
+            {esMenor
+              ? question.label.replaceAll('la gestante', 'el menor')
+              : question.label}
           </legend>
           <div className="flex flex-wrap gap-3">
             {question.options.map((option) => (
