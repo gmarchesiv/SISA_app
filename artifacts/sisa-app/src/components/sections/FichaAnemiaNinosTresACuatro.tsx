@@ -1,18 +1,45 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import {
+  calcularHemoglobinaAjustada,
+  mensajeAjusteAltitudNoDisponible,
+} from './hemoglobinaAltitud';
 
 export default function FichaAnemiaNinosTresACuatro({
   participantName,
   participantAge,
+  altitudeMsnm,
   onBack,
 }: {
   participantName?: string;
   participantAge?: number | null;
+  altitudeMsnm: number | null;
   onBack: () => void;
 }) {
   const [suplementoHierro, setSuplementoHierro] = useState('');
   const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
   const [triaje, setTriaje] = useState<Record<string, string>>({});
+  const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
+  const [motivoNoTomaHemoglobina, setMotivoNoTomaHemoglobina] = useState('');
+  const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const valorHbObservada =
+    hemoglobinaObservada.trim() === ''
+      ? Number.NaN
+      : Number(hemoglobinaObservada.replace(',', '.'));
+  const hemoglobinaAjustadaValor =
+    seTomoHemoglobina === 'si' && Number.isFinite(valorHbObservada)
+      ? calcularHemoglobinaAjustada(valorHbObservada, altitudeMsnm)
+      : null;
+  const hemoglobinaAjustada =
+    hemoglobinaAjustadaValor !== null
+      ? hemoglobinaAjustadaValor.toFixed(1)
+      : '';
+  const mensajeAjusteAltitud =
+    seTomoHemoglobina === 'si' &&
+    hemoglobinaObservada.trim() !== '' &&
+    hemoglobinaAjustada === ''
+      ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
+      : '';
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -115,6 +142,114 @@ export default function FichaAnemiaNinosTresACuatro({
               ))}
             </div>
           </section>
+
+          <section
+            aria-labelledby="hemoglobina-ninos-tres-cuatro-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="hemoglobina-ninos-tres-cuatro-heading">
+              HEMOGLOBINA
+            </SectionHeading>
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                7. ¿Se tomó la muestra de hemoglobina?
+              </legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="muestra_hemoglobina_ninos_tres_cuatro"
+                      value={option.value}
+                      checked={seTomoHemoglobina === option.value}
+                      onChange={() => {
+                        setSeTomoHemoglobina(option.value);
+                        setMotivoNoTomaHemoglobina('');
+                        setHemoglobinaObservada('');
+                      }}
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {seTomoHemoglobina === 'no' && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                  8. Motivo por el que no se tomó
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    'La persona o el apoderado no aceptó',
+                    'No fue posible tomarla',
+                    'Otro',
+                  ].map((motivo) => (
+                    <label
+                      key={motivo}
+                      className="inline-flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        name="motivo_no_toma_hemoglobina_ninos_tres_cuatro"
+                        value={motivo}
+                        checked={motivoNoTomaHemoglobina === motivo}
+                        onChange={() => setMotivoNoTomaHemoglobina(motivo)}
+                        className="w-5 h-5 accent-[#FC7000]"
+                      />
+                      <span className="text-sm sm:text-base text-[#4D4D51]">
+                        {motivo}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {seTomoHemoglobina === 'si' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <CampoDecimalNinosTresACuatro
+                  id="hemoglobina-observada-ninos-tres-cuatro"
+                  label="9. Hemoglobina observada (g/dL), valor del equipo sin ajuste"
+                  labelClassName="min-h-10 flex items-center text-sm font-semibold text-[#000077]"
+                  value={hemoglobinaObservada}
+                  placeholder="Ej. 12.5"
+                  onChange={setHemoglobinaObservada}
+                />
+                <div className="space-y-2">
+                  <label
+                    htmlFor="hemoglobina-ajustada-ninos-tres-cuatro"
+                    className="min-h-10 flex items-center text-[13px] leading-5 font-semibold text-[#000077]"
+                  >
+                    10. Hemoglobina ajustada por altitud (g/dL)
+                  </label>
+                  <input
+                    id="hemoglobina-ajustada-ninos-tres-cuatro"
+                    name="hemoglobina_ajustada_ninos_tres_cuatro"
+                    type="text"
+                    readOnly
+                    value={hemoglobinaAjustada}
+                    placeholder="Se calcula automáticamente"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                  />
+                  {mensajeAjusteAltitud && (
+                    <p className="text-xs text-[#4D4D51]" role="status">
+                      {mensajeAjusteAltitud}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       </section>
     </div>
@@ -194,19 +329,21 @@ function PreguntaAntecedenteTresACuatro({
 function CampoDecimalNinosTresACuatro({
   id,
   label,
+  labelClassName = 'block text-sm font-semibold text-[#000077]',
   value,
   placeholder,
   onChange,
 }: {
   id: string;
   label: string;
+  labelClassName?: string;
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
 }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-semibold text-[#000077]">
+      <label htmlFor={id} className={labelClassName}>
         {label}
       </label>
       <input
