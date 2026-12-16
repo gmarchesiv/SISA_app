@@ -518,6 +518,7 @@ export default function DetectaAnemiaForm({
         }
         participantAge={participantAge}
         altitudeMsnm={altitudResidenciaMsnm}
+        onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={() => setShowNinosTresACuatroQuestionnaire(false)}
       />
     );

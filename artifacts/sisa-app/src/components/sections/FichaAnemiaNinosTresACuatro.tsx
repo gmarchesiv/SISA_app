@@ -5,15 +5,22 @@ import {
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
 
+const ESTABLECIMIENTOS_DEMO = [
+  'Hospital Regional Docente de Huaraz',
+  'Hospital de Apoyo de Huari',
+];
+
 export default function FichaAnemiaNinosTresACuatro({
   participantName,
   participantAge,
   altitudeMsnm,
+  onContinueAcompanaAnemia,
   onBack,
 }: {
   participantName?: string;
   participantAge?: number | null;
   altitudeMsnm: number | null;
+  onContinueAcompanaAnemia: () => void;
   onBack: () => void;
 }) {
   const [suplementoHierro, setSuplementoHierro] = useState('');
@@ -24,6 +31,17 @@ export default function FichaAnemiaNinosTresACuatro({
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [proteinaCReactiva, setProteinaCReactiva] = useState('');
   const [ferritina, setFerritina] = useState('');
+  const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
+  const [accionConAnemia, setAccionConAnemia] = useState('');
+  const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
+  const [respuestasCierre, setRespuestasCierre] = useState<
+    Record<number, string>
+  >({});
+  const [derivacion, setDerivacion] = useState('');
+  const [establecimientoDerivacion, setEstablecimientoDerivacion] =
+    useState('');
+  const [responsableDerivacion, setResponsableDerivacion] = useState('');
+  const [observaciones, setObservaciones] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -60,6 +78,9 @@ export default function FichaAnemiaNinosTresACuatro({
       : '';
   const mostrarPcrFerritina =
     clasificacionAnemia !== '' && clasificacionAnemia !== 'Sin anemia';
+  const mostrarAccionAnemia =
+    clasificacionAnemia === 'Anemia leve' ||
+    clasificacionAnemia === 'Anemia moderada';
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&
     hemoglobinaObservada.trim() !== '' &&
@@ -360,9 +381,309 @@ export default function FichaAnemiaNinosTresACuatro({
               </>
             )}
           </section>
+          {clasificacionAnemia !== '' && (
+            <section
+              aria-labelledby="accion-anemia-ninos-tres-cuatro-heading"
+              className="space-y-5 pt-2"
+            >
+              <SectionHeading id="accion-anemia-ninos-tres-cuatro-heading">
+                ACCIÓN SEGÚN EL RESULTADO
+              </SectionHeading>
+              {clasificacionAnemia === 'Sin anemia' && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    16. Sin anemia: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
+                      'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          name="accion_ninos_tres_cuatro_sin_anemia"
+                          value={accion}
+                          checked={accionesSinAnemia.includes(accion)}
+                          onChange={(event) =>
+                            setAccionesSinAnemia((current) =>
+                              event.target.checked
+                                ? [...current, accion]
+                                : current.filter((item) => item !== accion),
+                            )
+                          }
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {mostrarAccionAnemia && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    17. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Derivación al establecimiento de salud, con seguimiento hasta confirmar su asistencia',
+                      'La persona o el apoderado rechazó la derivación',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="accion_ninos_tres_cuatro_anemia"
+                          value={accion}
+                          checked={accionConAnemia === accion}
+                          onChange={() => setAccionConAnemia(accion)}
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {clasificacionAnemia === 'Anemia severa' && (
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    18. Anemia severa: acción realizada
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'Referencia inmediata a un establecimiento de mayor capacidad resolutiva',
+                      'La persona o el apoderado rechazó la referencia',
+                    ].map((accion) => (
+                      <label
+                        key={accion}
+                        className="flex items-start gap-3 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="accion_ninos_tres_cuatro_anemia_severa"
+                          value={accion}
+                          checked={accionAnemiaSevera === accion}
+                          onChange={() => setAccionAnemiaSevera(accion)}
+                          className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base leading-6 text-[#4D4D51]">
+                          {accion}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+            </section>
+          )}
+
+          <section
+            aria-labelledby="cierre-ninos-tres-cuatro-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="cierre-ninos-tres-cuatro-heading">
+              CIERRE
+            </SectionHeading>
+            <PreguntaCierreTresACuatro
+              numero={19}
+              pregunta="¿Se brindó consejería sobre alimentación, suplementación e higiene?"
+              valor={respuestasCierre[19] ?? ''}
+              onChange={(valor) =>
+                setRespuestasCierre((current) => ({ ...current, 19: valor }))
+              }
+            />
+            <PreguntaCierreTresACuatro
+              numero={20}
+              pregunta="¿Se entregó la constancia con el resultado?"
+              valor={respuestasCierre[20] ?? ''}
+              onChange={(valor) =>
+                setRespuestasCierre((current) => ({ ...current, 20: valor }))
+              }
+            />
+          </section>
+
+          <section
+            aria-labelledby="derivacion-ninos-tres-cuatro-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="derivacion-ninos-tres-cuatro-heading">
+              DERIVACIÓN
+            </SectionHeading>
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                21. ¿Se derivó al menor a un establecimiento de salud?
+              </legend>
+              <div className="flex flex-col gap-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                  {
+                    value: 'acompanamiento_sisa',
+                    label: 'Continúa el acompañamiento con SISA',
+                  },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="derivacion_ninos_tres_cuatro"
+                      value={option.value}
+                      checked={derivacion === option.value}
+                      onChange={() => {
+                        setDerivacion(option.value);
+                        if (option.value === 'acompanamiento_sisa') {
+                          onContinueAcompanaAnemia();
+                        }
+                      }}
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {derivacion === 'si' && (
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="establecimiento-derivacion-ninos-tres-cuatro"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    22. Nombre del establecimiento de salud al que se derivó
+                  </label>
+                  <select
+                    id="establecimiento-derivacion-ninos-tres-cuatro"
+                    name="establecimiento_derivacion_ninos_tres_cuatro"
+                    value={establecimientoDerivacion}
+                    onChange={(event) =>
+                      setEstablecimientoDerivacion(event.target.value)
+                    }
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  >
+                    <option value="" disabled>
+                      Seleccionar establecimiento...
+                    </option>
+                    {ESTABLECIMIENTOS_DEMO.map((nombre) => (
+                      <option key={nombre} value={nombre}>
+                        {nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="responsable-establecimiento-ninos-tres-cuatro"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    23. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
+                  </label>
+                  <input
+                    id="responsable-establecimiento-ninos-tres-cuatro"
+                    name="responsable_establecimiento_ninos_tres_cuatro"
+                    type="text"
+                    value={responsableDerivacion}
+                    onChange={(event) =>
+                      setResponsableDerivacion(event.target.value)
+                    }
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section
+            aria-labelledby="observaciones-ninos-tres-cuatro-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="observaciones-ninos-tres-cuatro-heading">
+              OBSERVACIONES
+            </SectionHeading>
+            <div className="space-y-2">
+              <label
+                htmlFor="observaciones-ninos-tres-cuatro"
+                className="block text-sm font-semibold text-[#000077]"
+              >
+                24. Observaciones
+              </label>
+              <textarea
+                id="observaciones-ninos-tres-cuatro"
+                name="observaciones_ninos_tres_cuatro"
+                rows={4}
+                value={observaciones}
+                onChange={(event) => setObservaciones(event.target.value)}
+                className="w-full px-3.5 py-3 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] resize-y focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+              />
+              {derivacion === 'no' && observaciones.trim() !== '' && (
+                <p className="text-sm font-semibold text-[#000077]" role="status">
+                  Caso cerrado
+                </p>
+              )}
+            </div>
+          </section>
         </div>
       </section>
     </div>
+  );
+}
+
+function PreguntaCierreTresACuatro({
+  numero,
+  pregunta,
+  valor,
+  onChange,
+}: {
+  numero: number;
+  pregunta: string;
+  valor: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+        {numero}. {pregunta}
+      </legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        {[
+          { value: 'si', label: 'Sí' },
+          { value: 'no', label: 'No' },
+        ].map((option) => (
+          <label
+            key={option.value}
+            className="inline-flex items-center gap-2.5 cursor-pointer"
+          >
+            <input
+              type="radio"
+              name={`cierre_ninos_tres_cuatro_${numero}`}
+              value={option.value}
+              checked={valor === option.value}
+              onChange={() => onChange(option.value)}
+              className="w-5 h-5 accent-[#FC7000]"
+            />
+            <span className="text-sm sm:text-base text-[#4D4D51]">
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
