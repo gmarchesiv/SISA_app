@@ -5,6 +5,7 @@ interface AcompanaTriajeVisitaProps {
   visita: number;
   esMenor?: boolean;
   esAdolescente?: boolean;
+  esGestante?: boolean;
   esFichaNinosPequenos?: boolean;
   omitirAsteriscos?: boolean;
   esNinoUnoDos?: boolean;
@@ -120,6 +121,7 @@ export default function AcompanaTriajeVisita({
   visita,
   esMenor = false,
   esAdolescente = false,
+  esGestante = false,
   esFichaNinosPequenos = false,
   omitirAsteriscos = false,
   esNinoUnoDos = false,
@@ -225,7 +227,7 @@ export default function AcompanaTriajeVisita({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {9 + numeroAdicional}. ¿Tiene alguno de estos signos o síntomas?
         </legend>
-        {esFichaNinosPequenos || esAdolescente ? (
+        {esFichaNinosPequenos || esAdolescente || esGestante ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar signos o síntomas"
             testIdPrefix={`checkbox-signo-sintoma-${visita}`}
@@ -269,9 +271,13 @@ export default function AcompanaTriajeVisita({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
         </legend>
-        {esFichaNinosPequenos || esAdolescente ? (
+        {esFichaNinosPequenos || esAdolescente || esGestante ? (
           <AcompanaMultiSelectDropdown
-            ariaLabel="Seleccionar otras condiciones de salud del menor"
+            ariaLabel={
+              esGestante
+                ? 'Seleccionar otras condiciones de salud de la gestante'
+                : 'Seleccionar otras condiciones de salud del menor'
+            }
             testIdPrefix={`checkbox-otra-condicion-${visita}`}
             options={otrasCondicionesVisibles}
             selectedValues={otrasCondiciones}

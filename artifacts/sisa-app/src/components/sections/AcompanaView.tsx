@@ -681,6 +681,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esAdolescente={usaEstructuraAdolescentes}
+                    esGestante={casoEnAcompana.esGestante}
                     esFichaNinosPequenos={esFichaNinosPequenos}
                     omitirAsteriscos={omitirAsteriscosPreguntas}
                     esNinoUnoDos={esNinoUnoDos}
