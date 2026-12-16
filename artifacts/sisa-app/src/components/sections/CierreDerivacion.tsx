@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CierreFaseButton from './CierreFaseButton';
 
 const ESTABLECIMIENTOS_DEMO = [
   'Hospital Regional Docente de Huaraz',
@@ -149,6 +150,7 @@ export default function CierreDerivacion() {
           />
         </div>
       </section>
+      <CierreFaseButton />
     </>
   );
 }

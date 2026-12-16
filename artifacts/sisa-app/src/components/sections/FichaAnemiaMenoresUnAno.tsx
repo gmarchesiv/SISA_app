@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import CierreFaseButton from './CierreFaseButton';
 import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
@@ -865,6 +866,7 @@ export default function FichaAnemiaMenoresUnAno({
               )}
             </div>
           </section>
+          <CierreFaseButton />
         </div>
       </section>
     </div>
