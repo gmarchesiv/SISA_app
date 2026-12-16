@@ -120,63 +120,16 @@ export default function GestionaView({
       casoEnGestion.edad < 18
         ? 'Teléfono del apoderado'
         : 'Teléfono del participante';
+    const fichaTitle = casoEnGestion.esGestante
+      ? 'Ficha Gestiona Anemia - Gestantes'
+      : 'Ficha Gestiona Anemia - Adolescentes';
     const puedeMostrarMotivoCierre =
       (asistioEstablecimiento === 'no' && motivoNoAcudio !== '') ||
       (asistioEstablecimiento === 'si' && recibioSuplementacion !== null);
 
-    if (casoEnGestion.esGestante) {
-      return (
-        <section
-          aria-label="Ficha Gestiona Anemia - Gestantes"
-          className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
-        >
-          <div className="overflow-hidden rounded-2xl border border-[#000077]/14 bg-white shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)]">
-            <div
-              className="h-1.5 w-full bg-gradient-to-r from-white via-[#1367FF] to-[#000077]"
-              aria-hidden="true"
-            />
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#000077]/10 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center rounded-full border border-[#1367FF]/25 bg-[#1367FF]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#1367FF]">
-                  ETAPA: GESTIONA
-                </span>
-                <h1
-                  data-testid="heading-gestiona-anemia-gestantes"
-                  className="font-[Montserrat] text-lg font-bold tracking-tight text-[#000077] sm:text-xl"
-                >
-                  Ficha Gestiona Anemia - Gestantes
-                </h1>
-              </div>
-              <div className="rounded-lg border border-[#000077]/10 bg-[#000077]/[0.03] px-3.5 py-2 text-xs text-[#4D4D51] sm:text-sm">
-                <p
-                  data-testid="text-participante-en-gestion"
-                  className="font-semibold text-[#000077]"
-                >
-                  {nombreParticipante}
-                </p>
-                <p
-                  data-testid="text-edad-participante-en-gestion"
-                  className="text-xs text-[#4D4D51]/80"
-                >
-                  {edad}
-                </p>
-                <p
-                  data-testid="text-telefono-seguimiento"
-                  className="mt-1 text-xs text-[#4D4D51]"
-                >
-                  {etiquetaTelefono}: {telefonoSeguimiento || 'No registrado'}
-                </p>
-              </div>
-            </div>
-            <div className="min-h-40 p-6 sm:p-8" />
-          </div>
-        </section>
-      );
-    }
-
     return (
       <section
-        aria-label="Ficha Gestiona Anemia - Adolescentes"
+        aria-label={fichaTitle}
         className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
       >
         <form
@@ -196,7 +149,7 @@ export default function GestionaView({
                 data-testid="heading-gestiona-anemia"
                 className="font-[Montserrat] text-lg font-bold tracking-tight text-[#000077] sm:text-xl"
               >
-                Ficha Gestiona Anemia - Adolescentes
+                {fichaTitle}
               </h1>
             </div>
             <div className="rounded-lg border border-[#000077]/10 bg-[#000077]/[0.03] px-3.5 py-2 text-xs text-[#4D4D51] sm:text-sm">
