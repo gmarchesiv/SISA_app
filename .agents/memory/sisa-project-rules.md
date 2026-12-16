@@ -15,6 +15,6 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user chose participant records as the phone source for case follow-up.
   **How to apply:** Keep Padrón phone values reusable in Detecta; store them on Casos and show the apoderado number for minors.
 
-- Show two Acompaña-Anemia titles based on the saved Gestante flag: Gestantes and Menores de Edad.
-  **Why:** The user chose to use the current questions temporarily for non-Gestante cases while distinguishing the two ficha types.
-  **How to apply:** Keep one shared question flow for now; show the Gestantes title when `esGestante` is true and Menores de Edad otherwise, without splitting by child cohort.
+- Acompaña-Anemia has Gestantes and Menores de Edad fichas; the Menores de Edad ficha starts as a copy of Gestantes.
+  **Why:** The user asked to copy all current Gestantes questions for non-Gestantes and refine the wording question by question.
+  **How to apply:** Keep both cohorts' current question sets visible; apply later wording or behavior changes to the requested cohort only.

@@ -628,7 +628,7 @@ export default function AcompanaView({
                 </div>
               )}
 
-              {casoEnAcompana.esGestante && numeroVisita !== null && (
+              {numeroVisita !== null && (
                 <>
                   <AcompanaTriajeVisita
                     key={numeroVisita}
@@ -660,9 +660,8 @@ export default function AcompanaView({
                 </>
               )}
 
-              {casoEnAcompana.esGestante &&
-                (numeroVisita !== null ||
-                  contactoAcompana === 'no_quiere_continuar') && (
+              {(numeroVisita !== null ||
+                contactoAcompana === 'no_quiere_continuar') && (
                   <AcompanaCierrePlan
                     key={`cierre-plan-${numeroVisita ?? 'sin-visita'}`}
                     visita={numeroVisita ?? 0}
