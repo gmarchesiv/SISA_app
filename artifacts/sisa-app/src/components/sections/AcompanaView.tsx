@@ -680,6 +680,7 @@ export default function AcompanaView({
                     esMenor={esMenor}
                     esAdolescente={usaEstructuraAdolescentes}
                     esFichaNinosPequenos={esFichaNinosPequenos}
+                    esNinoUnoDos={esNinoUnoDos}
                     sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia

@@ -6,6 +6,7 @@ interface AcompanaTriajeVisitaProps {
   esMenor?: boolean;
   esAdolescente?: boolean;
   esFichaNinosPequenos?: boolean;
+  esNinoUnoDos?: boolean;
   sexoParticipante?: 'Masculino' | 'Femenino';
 }
 
@@ -119,6 +120,7 @@ export default function AcompanaTriajeVisita({
   esMenor = false,
   esAdolescente = false,
   esFichaNinosPequenos = false,
+  esNinoUnoDos = false,
   sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
@@ -221,27 +223,39 @@ export default function AcompanaTriajeVisita({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {9 + numeroAdicional}. ¿Tiene alguno de estos signos o síntomas?
         </legend>
-        <div className="flex flex-col gap-3">
-          {SIGNOS_SINTOMAS.map((option) => (
-            <label key={option.value} className={checkLabelClass}>
-              <input
-                type="checkbox"
-                value={option.value}
-                checked={signosSintomas.includes(option.value)}
-                data-testid={`checkbox-signo-sintoma-${option.value}-${visita}`}
-                onChange={() =>
-                  toggleSelection(
-                    signosSintomas,
-                    setSignosSintomas,
-                    option.value,
-                  )
-                }
-                className="accent-[#000077]"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
+        {esNinoUnoDos ? (
+          <AcompanaMultiSelectDropdown
+            ariaLabel="Seleccionar signos o síntomas"
+            testIdPrefix={`checkbox-signo-sintoma-${visita}`}
+            options={SIGNOS_SINTOMAS}
+            selectedValues={signosSintomas}
+            onToggle={(value) =>
+              toggleSelection(signosSintomas, setSignosSintomas, value)
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {SIGNOS_SINTOMAS.map((option) => (
+              <label key={option.value} className={checkLabelClass}>
+                <input
+                  type="checkbox"
+                  value={option.value}
+                  checked={signosSintomas.includes(option.value)}
+                  data-testid={`checkbox-signo-sintoma-${option.value}-${visita}`}
+                  onChange={() =>
+                    toggleSelection(
+                      signosSintomas,
+                      setSignosSintomas,
+                      option.value,
+                    )
+                  }
+                  className="accent-[#000077]"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        )}
         <p className="text-sm text-[#4D4D51]">
           Nota: En caso de reportarse latidos rápidos o falta de aire con
           esfuerzo leve, se refiere el caso de inmediato al establecimiento de
