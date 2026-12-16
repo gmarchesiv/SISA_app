@@ -463,7 +463,7 @@ export default function AcompanaTriajeVisita({
           {esFichaNinosPequenos
             ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
             : esAdolescente
-              ? '¿Se verificó en el carné físico que las vacunas del adolescente están registradas con sello y firma? *'
+              ? '¿Se verificó en el carné físico que las vacunas del adolescente están registradas con sello y firma?'
               : esMenor
                 ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
                 : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}

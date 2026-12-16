@@ -4,6 +4,7 @@ interface AcompanaAlimentacionHigieneProps {
   visita: number;
   esMenor?: boolean;
   esFichaNinosPequenos?: boolean;
+  omitirAsteriscos?: boolean;
   esNinoUnoDos?: boolean;
   numeroAdicional?: number;
 }
@@ -56,6 +57,7 @@ export default function AcompanaAlimentacionHigiene({
   visita,
   esMenor = false,
   esFichaNinosPequenos = false,
+  omitirAsteriscos = false,
   esNinoUnoDos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaAlimentacionHigieneProps) {
@@ -88,6 +90,8 @@ export default function AcompanaAlimentacionHigiene({
               ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)?'
               : esFichaNinosPequenos && question.key === 'alimentos_hierro'
                 ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)?'
+                : omitirAsteriscos && question.key === 'alimentos_hierro'
+                  ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)?'
               : esMenor
                 ? question.label.replaceAll('la gestante', 'el menor')
                 : question.label}

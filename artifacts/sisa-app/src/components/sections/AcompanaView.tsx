@@ -181,6 +181,8 @@ export default function AcompanaView({
       casoEnAcompana.edad >= 1 &&
       casoEnAcompana.edad <= 2;
     const esFichaNinosPequenos = esMenorUnAno || esNinoUnoDos;
+    const omitirAsteriscosPreguntas =
+      esAdolescente || esFichaNinosPequenos;
     const usaEstructuraAdolescentes = esAdolescente || esFichaNinosPequenos;
     const ajusteNumeroPreguntas = esFichaNinosPequenos ? 1 : 0;
     const numeroAdicionalBase = usaEstructuraAdolescentes
@@ -430,7 +432,7 @@ export default function AcompanaView({
 
               <fieldset className="mt-7 space-y-3">
                 <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                  3. ¿Se logró el contacto?{esFichaNinosPequenos ? '' : ' *'}
+                  3. ¿Se logró el contacto?{omitirAsteriscosPreguntas ? '' : ' *'}
                 </legend>
                 <div className="flex flex-col gap-3">
                   {[
@@ -688,6 +690,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esFichaNinosPequenos={esFichaNinosPequenos}
+                    omitirAsteriscos={omitirAsteriscosPreguntas}
                     numeroAdicional={numeroAdicionalSuplementacion}
                   />
                   {usaEstructuraAdolescentes && (
@@ -697,6 +700,7 @@ export default function AcompanaView({
                       visita={numeroVisita}
                       numeroAdicional={esFichaNinosPequenos ? 1 : 0}
                       esFichaNinosPequenos={esFichaNinosPequenos}
+                      omitirAsteriscos={omitirAsteriscosPreguntas}
                     />
                   )}
                   <AcompanaAlimentacionHigiene
@@ -704,6 +708,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esFichaNinosPequenos={esFichaNinosPequenos}
+                    omitirAsteriscos={omitirAsteriscosPreguntas}
                     esNinoUnoDos={esNinoUnoDos}
                     numeroAdicional={numeroAdicional}
                   />

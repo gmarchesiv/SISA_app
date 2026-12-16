@@ -211,7 +211,7 @@ export default function AcompanaCondicionesHogar({
             {question.number + numeroAdicional}.{' '}
             {esMenor && question.key === 'seguro'
               ? 'Seguro de salud del menor'
-              : esFichaNinosPequenos
+              : esFichaNinosPequenos || esAdolescente
                 ? question.label.replace(/ \*$/, '')
                 : question.label}
           </legend>
@@ -338,7 +338,7 @@ export default function AcompanaCondicionesHogar({
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
               {35 + numeroAdicional}. Programas sociales que recibe el hogar
-              {esFichaNinosPequenos ? '' : ' *'}
+              {esFichaNinosPequenos || esAdolescente ? '' : ' *'}
             </legend>
             <AcompanaMultiSelectDropdown
               ariaLabel="Seleccionar programas sociales"
@@ -372,7 +372,7 @@ export default function AcompanaCondicionesHogar({
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
               {36 + numeroAdicional}. Tiempo de traslado al establecimiento de salud más cercano
-              {esFichaNinosPequenos ? '' : ' *'}
+              {esFichaNinosPequenos || esAdolescente ? '' : ' *'}
             </legend>
             <div className="flex flex-col gap-3">
               {TRANSPORT_TIME_OPTIONS.map((option) => (
