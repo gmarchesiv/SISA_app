@@ -4,7 +4,7 @@ import AcompanaMultiSelectDropdown from '@/components/sections/AcompanaMultiSele
 interface AcompanaSuplementacionAdherenciaProps {
   visita: number;
   esMenor?: boolean;
-  esMenorUnAno?: boolean;
+  esFichaNinosPequenos?: boolean;
   numeroAdicional?: number;
 }
 
@@ -39,7 +39,7 @@ const optionLabelClass =
 export default function AcompanaSuplementacionAdherencia({
   visita,
   esMenor = false,
-  esMenorUnAno = false,
+  esFichaNinosPequenos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaSuplementacionAdherenciaProps) {
   const [frecuencia, setFrecuencia] = useState<string | null>(null);
@@ -166,7 +166,7 @@ export default function AcompanaSuplementacionAdherencia({
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
             {16 + numeroAdicional}. ¿Por qué no lo toma bien?
           </legend>
-          {esMenorUnAno ? (
+          {esFichaNinosPequenos ? (
             <AcompanaMultiSelectDropdown
               ariaLabel="Seleccionar motivos por los que no toma bien el suplemento"
               testIdPrefix={`checkbox-motivo-suplemento-${visita}`}

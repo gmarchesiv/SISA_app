@@ -5,7 +5,7 @@ interface AcompanaTriajeVisitaProps {
   visita: number;
   esMenor?: boolean;
   esAdolescente?: boolean;
-  esMenorUnAno?: boolean;
+  esFichaNinosPequenos?: boolean;
   sexoParticipante?: 'Masculino' | 'Femenino';
 }
 
@@ -118,7 +118,7 @@ export default function AcompanaTriajeVisita({
   visita,
   esMenor = false,
   esAdolescente = false,
-  esMenorUnAno = false,
+  esFichaNinosPequenos = false,
   sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
@@ -134,13 +134,13 @@ export default function AcompanaTriajeVisita({
   );
   const numeroAdicional = esMenor ? 1 : 0;
   const numeroAdicionalVacunas = esMenor && !esAdolescente ? 1 : 0;
-  const numeroPreguntaVacunas = esMenorUnAno
+  const numeroPreguntaVacunas = esFichaNinosPequenos
     ? 13
     : 12 + numeroAdicionalVacunas;
-  const numeroPreguntaVerificacionVacunas = esMenorUnAno
+  const numeroPreguntaVerificacionVacunas = esFichaNinosPequenos
     ? 14
     : 13 + numeroAdicionalVacunas;
-  const otrasCondicionesVisibles = esMenorUnAno
+  const otrasCondicionesVisibles = esFichaNinosPequenos
     ? OTRAS_CONDICIONES_MENOR_UN_ANO
     : esMenor && sexoParticipante === 'Femenino'
       ? [
@@ -252,9 +252,9 @@ export default function AcompanaTriajeVisita({
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
-          {esMenorUnAno ? ' *' : ''}
+          {esFichaNinosPequenos ? ' *' : ''}
         </legend>
-        {esMenorUnAno ? (
+        {esFichaNinosPequenos ? (
           <AcompanaMultiSelectDropdown
             ariaLabel="Seleccionar otras condiciones de salud del menor"
             testIdPrefix={`checkbox-otra-condicion-${visita}`}
@@ -307,7 +307,7 @@ export default function AcompanaTriajeVisita({
         )}
       </fieldset>
 
-      {esMenorUnAno ? (
+      {esFichaNinosPequenos ? (
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
             12. ¿Acudió al control de crecimiento y desarrollo (CRED)?
@@ -399,7 +399,7 @@ export default function AcompanaTriajeVisita({
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {numeroPreguntaVacunas}.{' '}
-          {esMenorUnAno
+          {esFichaNinosPequenos
             ? '¿El menor cumple con su esquema de vacunación completo para su edad?'
             : esAdolescente
               ? '¿El adolescente cumple con su esquema de vacunación completo para su edad?'
@@ -435,7 +435,7 @@ export default function AcompanaTriajeVisita({
         </div>
         {vacunasAlDia === 'no' && (
           <WarningMessage>
-            {esMenorUnAno
+            {esFichaNinosPequenos
               ? 'SISA coordina coordina la vacunación pendiente con el establecimiento de salud'
               : esAdolescente
                 ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
@@ -447,7 +447,7 @@ export default function AcompanaTriajeVisita({
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {numeroPreguntaVerificacionVacunas}.{' '}
-          {esMenorUnAno
+          {esFichaNinosPequenos
             ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
             : esAdolescente
               ? '¿Se verificó en el carné físico que las vacunas del adolescente están registradas con sello y firma? *'
@@ -480,7 +480,7 @@ export default function AcompanaTriajeVisita({
         </div>
         {vacunasVerificadas === 'no' && (
           <WarningMessage>
-            {esMenorUnAno
+            {esFichaNinosPequenos
               ? 'SISA coordina coordina la vacunación pendiente con el establecimiento de salud'
               : esAdolescente
                 ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'

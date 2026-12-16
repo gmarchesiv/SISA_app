@@ -176,19 +176,24 @@ export default function AcompanaView({
       casoEnAcompana.edad <= 17;
     const esMenorUnAno =
       !casoEnAcompana.esGestante && casoEnAcompana.edad < 1;
-    const esCopiaFichaAdolescentes = esAdolescente || esMenorUnAno;
-    const ajusteNumeroPreguntas = esMenorUnAno ? 1 : 0;
-    const numeroAdicionalBase = esCopiaFichaAdolescentes
+    const esNinoUnoDos =
+      !casoEnAcompana.esGestante &&
+      casoEnAcompana.edad >= 1 &&
+      casoEnAcompana.edad <= 2;
+    const esFichaNinosPequenos = esMenorUnAno || esNinoUnoDos;
+    const usaEstructuraAdolescentes = esAdolescente || esFichaNinosPequenos;
+    const ajusteNumeroPreguntas = esFichaNinosPequenos ? 1 : 0;
+    const numeroAdicionalBase = usaEstructuraAdolescentes
       ? 2
       : esMenor
         ? 1
         : 0;
     const numeroAdicional = numeroAdicionalBase + ajusteNumeroPreguntas;
     const numeroAdicionalCierre =
-      (esCopiaFichaAdolescentes ? 3 : numeroAdicionalBase) +
+      (usaEstructuraAdolescentes ? 3 : numeroAdicionalBase) +
       ajusteNumeroPreguntas;
     const numeroAdicionalSuplementacion =
-      (esCopiaFichaAdolescentes ? 0 : esMenor ? 1 : 0) +
+      (usaEstructuraAdolescentes ? 0 : esMenor ? 1 : 0) +
       ajusteNumeroPreguntas;
     const esUltimaVisitaAcompana =
       (planAcompanamiento === '6_meses' && numeroVisita === 6) ||
@@ -203,9 +208,11 @@ export default function AcompanaView({
       ? 'Ficha Acompaña Anemia - Gestantes'
       : esMenorUnAno
         ? 'Ficha Acompaña Anemia - Menores de 1 año'
-        : esAdolescente
-        ? 'Ficha Acompaña Anemia - Adolescentes'
-        : 'Ficha Acompaña Anemia - Menores de Edad';
+        : esNinoUnoDos
+          ? 'Ficha Acompaña Anemia - Niños de 1 y 2 años'
+          : esAdolescente
+            ? 'Ficha Acompaña Anemia - Adolescentes'
+            : 'Ficha Acompaña Anemia - Menores de Edad';
     const fechaVisitaActual =
       numeroVisita === null ? '' : (fechasVisita[numeroVisita] ?? '');
     let avisoSemanasGestacion = '';
@@ -671,37 +678,37 @@ export default function AcompanaView({
                     key={numeroVisita}
                     visita={numeroVisita}
                     esMenor={esMenor}
-                    esAdolescente={esCopiaFichaAdolescentes}
-                    esMenorUnAno={esMenorUnAno}
+                    esAdolescente={usaEstructuraAdolescentes}
+                    esFichaNinosPequenos={esFichaNinosPequenos}
                     sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia
                     key={`suplementacion-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
-                    esMenorUnAno={esMenorUnAno}
+                    esFichaNinosPequenos={esFichaNinosPequenos}
                     numeroAdicional={numeroAdicionalSuplementacion}
                   />
-                  {esCopiaFichaAdolescentes && (
+                  {usaEstructuraAdolescentes && (
                     <AcompanaTratamientoAntiparasitario
                       key={`${casoEnAcompana.numeroCaso}-tratamiento-antiparasitario-${numeroVisita}`}
                       numeroCaso={casoEnAcompana.numeroCaso}
                       visita={numeroVisita}
-                    numeroAdicional={esMenorUnAno ? 1 : 0}
+                      numeroAdicional={esFichaNinosPequenos ? 1 : 0}
                     />
                   )}
                   <AcompanaAlimentacionHigiene
                     key={`alimentacion-higiene-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
-                    esMenorUnAno={esMenorUnAno}
+                    esFichaNinosPequenos={esFichaNinosPequenos}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaSituacionHogar
                     key={`situacion-hogar-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
-                    esAdolescente={esCopiaFichaAdolescentes}
+                    esAdolescente={usaEstructuraAdolescentes}
                     esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicional}
                   />
@@ -709,7 +716,7 @@ export default function AcompanaView({
                     key={`acciones-seguimiento-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
-                    esAdolescente={esCopiaFichaAdolescentes}
+                    esAdolescente={usaEstructuraAdolescentes}
                     esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicional}
                     esUltimaVisita={esUltimaVisitaAcompana}
@@ -717,8 +724,8 @@ export default function AcompanaView({
                   <AcompanaCondicionesHogar
                     active={numeroVisita === 1}
                     esMenor={esMenor}
-                    esAdolescente={esCopiaFichaAdolescentes}
-                    esMenorUnAno={esMenorUnAno}
+                    esAdolescente={usaEstructuraAdolescentes}
+                    esFichaNinosPequenos={esFichaNinosPequenos}
                     numeroAdicional={numeroAdicional}
                   />
                 </>

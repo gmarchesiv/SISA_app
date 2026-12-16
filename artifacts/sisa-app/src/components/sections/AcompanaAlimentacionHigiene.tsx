@@ -3,7 +3,7 @@ import { useState } from 'react';
 interface AcompanaAlimentacionHigieneProps {
   visita: number;
   esMenor?: boolean;
-  esMenorUnAno?: boolean;
+  esFichaNinosPequenos?: boolean;
   numeroAdicional?: number;
 }
 
@@ -54,7 +54,7 @@ const ALIMENTACION_HIGIENE_QUESTIONS = [
 export default function AcompanaAlimentacionHigiene({
   visita,
   esMenor = false,
-  esMenorUnAno = false,
+  esFichaNinosPequenos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaAlimentacionHigieneProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -82,14 +82,14 @@ export default function AcompanaAlimentacionHigiene({
         <fieldset key={question.key} className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
             {question.number + numeroAdicional}.{' '}
-            {esMenorUnAno && question.key === 'alimentos_hierro'
+            {esFichaNinosPequenos && question.key === 'alimentos_hierro'
               ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)? *'
               : esMenor
                 ? question.label.replaceAll('la gestante', 'el menor')
                 : question.label}
           </legend>
           <div className="flex flex-wrap gap-3">
-            {(esMenorUnAno && question.key === 'alimentos_hierro'
+            {(esFichaNinosPequenos && question.key === 'alimentos_hierro'
               ? [
                   ...question.options,
                   {

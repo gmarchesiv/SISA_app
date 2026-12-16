@@ -27,6 +27,10 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user asked for the infant ficha to copy Adolescentes and chose the saved case age as the age source.
   **How to apply:** Keep the copied questions and numbering until the user refines them; route cases with age 0 to the infant title.
 
+- Acompaña Niños de 1 y 2 años starts as an exact copy of Menores de 1 año and routes by saved case ages 1–2.
+  **Why:** The user asked to copy the infant ficha and include both ages based on the existing saved case age.
+  **How to apply:** Keep the copied questions until the user refines them; route cases with completed age 1 or 2 to this title.
+
 - Identify Acompaña participant cohorts through the ficha title; do not add a second anemia-classification display to repeat the cohort.
   **Why:** The user clarified that “classification” meant the adolescent cohort and chose to leave the development-only anemia-result field unused.
   **How to apply:** Keep the cohort-specific route/title authoritative. Leave the unused development field in place unless the user asks to remove it.
