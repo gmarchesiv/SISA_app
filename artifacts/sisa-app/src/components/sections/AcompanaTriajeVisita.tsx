@@ -353,67 +353,29 @@ export default function AcompanaTriajeVisita({
               ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
               : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}
         </legend>
-        {esAdolescente ? (
-          <div className="overflow-x-auto rounded-lg border border-[#000077]/15">
-            <table className="w-full min-w-[22rem] border-collapse text-sm">
-              <thead className="bg-[#000077]/[0.04] text-left text-[#000077]">
-                <tr>
-                  <th scope="col" className="border-b border-[#000077]/10 px-4 py-3">
-                    Respuesta
-                  </th>
-                  <th scope="col" className="border-b border-[#000077]/10 px-4 py-3 text-center">
-                    Seleccionar
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {VERIFICACION_VACUNAS_OPTIONS.map((option) => (
-                  <tr key={option.value} className="border-b border-[#000077]/10 last:border-0">
-                    <th scope="row" className="px-4 py-3 text-left font-medium text-[#4D4D51]">
-                      {option.label}
-                    </th>
-                    <td className="px-4 py-3 text-center">
-                      <input
-                        type="radio"
-                        name={`verificacion-vacunas-${visita}`}
-                        value={option.value}
-                        checked={vacunasVerificadas === option.value}
-                        aria-label={option.label}
-                        data-testid={`radio-verificacion-vacunas-${option.value}-${visita}`}
-                        onChange={() => setVacunasVerificadas(option.value)}
-                        className="h-4 w-4 accent-[#000077]"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-3">
-            {VERIFICACION_VACUNAS_OPTIONS.map((option) => (
-              <label
-                key={option.value}
-                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
-                  vacunasVerificadas === option.value
-                    ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
-                    : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name={`verificacion-vacunas-${visita}`}
-                  value={option.value}
-                  checked={vacunasVerificadas === option.value}
-                  data-testid={`radio-verificacion-vacunas-${option.value}-${visita}`}
-                  onChange={() => setVacunasVerificadas(option.value)}
-                  className="accent-[#000077]"
-                />
-                {option.label}
-              </label>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-3">
+          {VERIFICACION_VACUNAS_OPTIONS.map((option) => (
+            <label
+              key={option.value}
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                vacunasVerificadas === option.value
+                  ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                  : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+              }`}
+            >
+              <input
+                type="radio"
+                name={`verificacion-vacunas-${visita}`}
+                value={option.value}
+                checked={vacunasVerificadas === option.value}
+                data-testid={`radio-verificacion-vacunas-${option.value}-${visita}`}
+                onChange={() => setVacunasVerificadas(option.value)}
+                className="accent-[#000077]"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
         {vacunasVerificadas === 'no' && (
           <WarningMessage>
             {esAdolescente
