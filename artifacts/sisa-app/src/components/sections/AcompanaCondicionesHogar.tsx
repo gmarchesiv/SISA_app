@@ -172,9 +172,9 @@ export default function AcompanaCondicionesHogar({
   const showSocialPrograms = !isRemovedAdolescentQuestion(
     34 + numeroAdicional,
   );
-  const showGpsLocation = !isRemovedAdolescentQuestion(
-    36 + numeroAdicional,
-  );
+  const showGpsLocation =
+    !esMenorUnAno &&
+    !isRemovedAdolescentQuestion(36 + numeroAdicional);
 
   function updateCount(key: string, value: string) {
     if (/^\d*$/.test(value)) {
