@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 export default function FichaAnemiaNinosTresACuatro({
@@ -9,6 +10,10 @@ export default function FichaAnemiaNinosTresACuatro({
   participantAge?: number | null;
   onBack: () => void;
 }) {
+  const [suplementoHierro, setSuplementoHierro] = useState('');
+  const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
+  const [triaje, setTriaje] = useState<Record<string, string>>({});
+
   return (
     <div className="py-6 w-full max-w-3xl">
       <div className="mb-4">
@@ -49,7 +54,177 @@ export default function FichaAnemiaNinosTresACuatro({
             </div>
           )}
         </div>
+        <div className="p-6 sm:p-8 space-y-7">
+          <section
+            aria-labelledby="antecedentes-ninos-tres-cuatro-heading"
+            className="space-y-5"
+          >
+            <SectionHeading id="antecedentes-ninos-tres-cuatro-heading">
+              ANTECEDENTES
+            </SectionHeading>
+            <PreguntaAntecedenteTresACuatro
+              numero={1}
+              pregunta="¿Recibe suplemento de hierro o micronutrientes?"
+              valor={suplementoHierro}
+              onChange={setSuplementoHierro}
+            />
+            <PreguntaAntecedenteTresACuatro
+              numero={2}
+              pregunta="¿Le han dicho antes que tiene anemia?"
+              valor={diagnosticoPrevioAnemia}
+              onChange={setDiagnosticoPrevioAnemia}
+              incluyeNoSabe
+            />
+          </section>
+
+          <section
+            aria-labelledby="triaje-ninos-tres-cuatro-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="triaje-ninos-tres-cuatro-heading">
+              TRIAJE
+            </SectionHeading>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                { name: 'peso', label: '3. Peso (kg)', placeholder: 'Ej. 8.5' },
+                { name: 'talla', label: '4. Talla (cm)', placeholder: 'Ej. 72.5' },
+                {
+                  name: 'temperatura',
+                  label: '5. Temperatura (°C)',
+                  placeholder: 'Ej. 36.5',
+                },
+                {
+                  name: 'perimetro_abdominal',
+                  label: '6. Perímetro abdominal (cm)',
+                  placeholder: 'Ej. 45.5',
+                },
+              ].map((field) => (
+                <CampoDecimalNinosTresACuatro
+                  key={field.name}
+                  id={`triaje-ninos-tres-cuatro-${field.name}`}
+                  label={field.label}
+                  value={triaje[field.name] ?? ''}
+                  placeholder={field.placeholder}
+                  onChange={(value) =>
+                    setTriaje((current) => ({
+                      ...current,
+                      [field.name]: value,
+                    }))
+                  }
+                />
+              ))}
+            </div>
+          </section>
+        </div>
       </section>
+    </div>
+  );
+}
+
+function SectionHeading({ id, children }: { id: string; children: string }) {
+  return (
+    <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+      <span
+        className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+        aria-hidden="true"
+      />
+      <h3
+        id={id}
+        className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+      >
+        {children}
+      </h3>
+    </div>
+  );
+}
+
+function PreguntaAntecedenteTresACuatro({
+  numero,
+  pregunta,
+  valor,
+  onChange,
+  incluyeNoSabe = false,
+}: {
+  numero: number;
+  pregunta: string;
+  valor: string;
+  onChange: (value: string) => void;
+  incluyeNoSabe?: boolean;
+}) {
+  const opciones = incluyeNoSabe
+    ? [
+        { value: 'si', label: 'Sí' },
+        { value: 'no', label: 'No' },
+        { value: 'no_sabe', label: 'No sabe' },
+      ]
+    : [
+        { value: 'si', label: 'Sí' },
+        { value: 'no', label: 'No' },
+      ];
+
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+        {numero}. {pregunta}
+      </legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        {opciones.map((opcion) => (
+          <label
+            key={opcion.value}
+            className="inline-flex items-center gap-2.5 cursor-pointer"
+          >
+            <input
+              type="radio"
+              name={`antecedente_ninos_tres_cuatro_${numero}`}
+              value={opcion.value}
+              checked={valor === opcion.value}
+              onChange={() => onChange(opcion.value)}
+              className="w-5 h-5 accent-[#FC7000]"
+            />
+            <span className="text-sm sm:text-base text-[#4D4D51]">
+              {opcion.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function CampoDecimalNinosTresACuatro({
+  id,
+  label,
+  value,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-[#000077]">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type="text"
+        inputMode="decimal"
+        pattern="[0-9]*[.,]?[0-9]*"
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+          if (/^\d*([.,]\d*)?$/.test(nextValue)) {
+            onChange(nextValue);
+          }
+        }}
+        className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] placeholder:text-[#4D4D51]/50 transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+      />
     </div>
   );
 }
