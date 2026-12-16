@@ -4,6 +4,7 @@ interface AcompanaAccionesSeguimientoProps {
   visita: number;
   esUltimaVisita: boolean;
   esMenor?: boolean;
+  numeroAdicional?: number;
 }
 
 const ACCIONES_SISA = [
@@ -82,11 +83,12 @@ export default function AcompanaAccionesSeguimiento({
   visita,
   esUltimaVisita,
   esMenor = false,
+  numeroAdicional: numeroAdicionalProp,
 }: AcompanaAccionesSeguimientoProps) {
   const [acciones, setAcciones] = useState<string[]>([]);
   const [seguimiento, setSeguimiento] = useState<string[]>([]);
   const [fechaProximaVisita, setFechaProximaVisita] = useState('');
-  const numeroAdicional = esMenor ? 1 : 0;
+  const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
 
   return (
     <section

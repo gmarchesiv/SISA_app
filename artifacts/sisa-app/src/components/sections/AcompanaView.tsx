@@ -173,6 +173,7 @@ export default function AcompanaView({
       !casoEnAcompana.esGestante &&
       casoEnAcompana.edad >= 12 &&
       casoEnAcompana.edad <= 17;
+    const numeroAdicional = esMenor && !esAdolescente ? 1 : 0;
     const sexoParticipante = participantes.find(
       (participante) => participante.dni === casoEnAcompana.dniParticipante,
     )?.sexo;
@@ -646,27 +647,32 @@ export default function AcompanaView({
                     key={numeroVisita}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    esAdolescente={esAdolescente}
                     sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia
                     key={`suplementacion-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    numeroAdicional={numeroAdicional}
                   />
                   <AcompanaAlimentacionHigiene
                     key={`alimentacion-higiene-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    numeroAdicional={numeroAdicional}
                   />
                   <AcompanaSituacionHogar
                     key={`situacion-hogar-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    numeroAdicional={numeroAdicional}
                   />
                   <AcompanaAccionesSeguimiento
                     key={`acciones-seguimiento-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    numeroAdicional={numeroAdicional}
                     esUltimaVisita={
                       (planAcompanamiento === '6_meses' &&
                         numeroVisita === 6) ||
@@ -677,6 +683,7 @@ export default function AcompanaView({
                   <AcompanaCondicionesHogar
                     active={numeroVisita === 1}
                     esMenor={esMenor}
+                    numeroAdicional={numeroAdicional}
                   />
                 </>
               )}
@@ -696,6 +703,7 @@ export default function AcompanaView({
                       contactoAcompana === 'no_quiere_continuar'
                     }
                     esMenor={esMenor}
+                    numeroAdicional={numeroAdicional}
                     altitudResidenciaMsnm={
                       casoEnAcompana.altitudResidenciaMsnm
                     }

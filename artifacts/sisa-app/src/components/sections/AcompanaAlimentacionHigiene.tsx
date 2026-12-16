@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaAlimentacionHigieneProps {
   visita: number;
   esMenor?: boolean;
+  numeroAdicional?: number;
 }
 
 const ALIMENTACION_HIGIENE_QUESTIONS = [
@@ -52,9 +53,10 @@ const ALIMENTACION_HIGIENE_QUESTIONS = [
 export default function AcompanaAlimentacionHigiene({
   visita,
   esMenor = false,
+  numeroAdicional: numeroAdicionalProp,
 }: AcompanaAlimentacionHigieneProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const numeroAdicional = esMenor ? 1 : 0;
+  const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
 
   return (
     <section

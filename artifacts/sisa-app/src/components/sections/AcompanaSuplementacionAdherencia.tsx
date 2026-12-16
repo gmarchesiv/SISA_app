@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaSuplementacionAdherenciaProps {
   visita: number;
   esMenor?: boolean;
+  numeroAdicional?: number;
 }
 
 const FREQUENCY_OPTIONS = [
@@ -36,6 +37,7 @@ const optionLabelClass =
 export default function AcompanaSuplementacionAdherencia({
   visita,
   esMenor = false,
+  numeroAdicional: numeroAdicionalProp,
 }: AcompanaSuplementacionAdherenciaProps) {
   const [frecuencia, setFrecuencia] = useState<string | null>(null);
   const [diasSemana, setDiasSemana] = useState<number | null>(null);
@@ -43,7 +45,7 @@ export default function AcompanaSuplementacionAdherencia({
   const [alcanzaHastaVisita, setAlcanzaHastaVisita] = useState<string | null>(
     null,
   );
-  const numeroAdicional = esMenor ? 1 : 0;
+  const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
 
   function toggleMotivo(value: string) {
     setMotivos((current) =>

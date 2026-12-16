@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaCondicionesHogarProps {
   active: boolean;
   esMenor?: boolean;
+  numeroAdicional?: number;
 }
 
 const HOUSEHOLD_RADIO_QUESTIONS = [
@@ -114,6 +115,7 @@ const optionLabelClass =
 export default function AcompanaCondicionesHogar({
   active,
   esMenor = false,
+  numeroAdicional: numeroAdicionalProp,
 }: AcompanaCondicionesHogarProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState<Record<string, string>>({
@@ -122,7 +124,7 @@ export default function AcompanaCondicionesHogar({
     habitaciones: '',
   });
   const [socialPrograms, setSocialPrograms] = useState<string[]>([]);
-  const numeroAdicional = esMenor ? 1 : 0;
+  const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
 
   function updateCount(key: string, value: string) {
     if (/^\d*$/.test(value)) {

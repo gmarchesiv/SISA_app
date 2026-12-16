@@ -9,6 +9,7 @@ interface AcompanaCierrePlanProps {
   esUltimaVisita: boolean;
   permitirMotivoCierre: boolean;
   esMenor?: boolean;
+  numeroAdicional?: number;
   altitudResidenciaMsnm: number | null;
   faseCerrada: boolean;
   onCerrarFase: () => void;
@@ -94,6 +95,7 @@ export default function AcompanaCierrePlan({
   esUltimaVisita,
   permitirMotivoCierre,
   esMenor = false,
+  numeroAdicional: numeroAdicionalProp,
   altitudResidenciaMsnm,
   faseCerrada,
   onCerrarFase,
@@ -108,7 +110,7 @@ export default function AcompanaCierrePlan({
   );
   const [motivoCierre, setMotivoCierre] = useState<string | null>(null);
   const [observaciones, setObservaciones] = useState('');
-  const numeroAdicional = esMenor ? 1 : 0;
+  const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
   const motivosNoTomaCierre = esMenor
     ? MOTIVOS_NO_TOMA_CIERRE.map((motivo) =>
         motivo.value === 'no_acepto'

@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaTriajeVisitaProps {
   visita: number;
   esMenor?: boolean;
+  esAdolescente?: boolean;
   sexoParticipante?: 'Masculino' | 'Femenino';
 }
 
@@ -55,6 +56,12 @@ const PERIMETRO_ABDOMINAL_FIELD = {
   label: 'Perímetro abdominal (cm)',
 } as const;
 
+const VERIFICACION_VACUNAS_OPTIONS = [
+  { value: 'si', label: 'Sí' },
+  { value: 'no', label: 'No' },
+  { value: 'no_se_mostro', label: 'No se mostró el carné' },
+] as const;
+
 const checkLabelClass =
   'inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]';
 
@@ -76,6 +83,7 @@ function WarningMessage({ children }: { children: string }) {
 export default function AcompanaTriajeVisita({
   visita,
   esMenor = false,
+  esAdolescente = false,
   sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
@@ -90,6 +98,7 @@ export default function AcompanaTriajeVisita({
     null,
   );
   const numeroAdicional = esMenor ? 1 : 0;
+  const numeroAdicionalVacunas = esMenor && !esAdolescente ? 1 : 0;
   const otrasCondicionesVisibles =
     esMenor && sexoParticipante === 'Femenino'
       ? [
@@ -243,58 +252,62 @@ export default function AcompanaTriajeVisita({
         )}
       </fieldset>
 
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          {11 + numeroAdicional}.{' '}
-          {esMenor
-            ? '¿Acudió a su control de salud? *'
-            : '¿Acudió a su control prenatal? *'}
-        </legend>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { value: 'si', label: 'Sí' },
-            { value: 'no', label: 'No' },
-            {
-              value: 'todavia_no_corresponde',
-              label: 'Todavía no le corresponde',
-            },
-          ].map((option) => (
-            <label
-              key={option.value}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
-                controlPrenatal === option.value
-                  ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
-                  : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
-              }`}
-            >
-              <input
-                type="radio"
-                name={`control-prenatal-${visita}`}
-                value={option.value}
-                checked={controlPrenatal === option.value}
-                data-testid={`radio-control-prenatal-${option.value}-${visita}`}
-                onChange={() => setControlPrenatal(option.value)}
-                className="accent-[#000077]"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
-        {controlPrenatal === 'no' && (
-          <WarningMessage>
+      {!esAdolescente && (
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+            {11 + numeroAdicional}.{' '}
             {esMenor
-              ? 'SISA: es necesario coordinar el control de salud del menor'
-              : 'SISA: es necesario coordinar el control prenatal'}
-          </WarningMessage>
-        )}
-      </fieldset>
+              ? '¿Acudió a su control de salud? *'
+              : '¿Acudió a su control prenatal? *'}
+          </legend>
+          <div className="flex flex-wrap gap-3">
+            {[
+              { value: 'si', label: 'Sí' },
+              { value: 'no', label: 'No' },
+              {
+                value: 'todavia_no_corresponde',
+                label: 'Todavía no le corresponde',
+              },
+            ].map((option) => (
+              <label
+                key={option.value}
+                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                  controlPrenatal === option.value
+                    ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                    : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`control-prenatal-${visita}`}
+                  value={option.value}
+                  checked={controlPrenatal === option.value}
+                  data-testid={`radio-control-prenatal-${option.value}-${visita}`}
+                  onChange={() => setControlPrenatal(option.value)}
+                  className="accent-[#000077]"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+          {controlPrenatal === 'no' && (
+            <WarningMessage>
+              {esMenor
+                ? 'SISA: es necesario coordinar el control de salud del menor'
+                : 'SISA: es necesario coordinar el control prenatal'}
+            </WarningMessage>
+          )}
+        </fieldset>
+      )}
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          {12 + numeroAdicional}.{' '}
-          {esMenor
-            ? '¿El menor tiene las vacunas que le corresponden según su edad?'
-            : '¿La gestante cumple con las vacunas que le corresponden durante el embarazo?'}
+          {12 + numeroAdicionalVacunas}.{' '}
+          {esAdolescente
+            ? '¿El adolescente cumple con su esquema de vacunación completo para su edad?'
+            : esMenor
+              ? '¿El menor tiene las vacunas que le corresponden según su edad?'
+              : '¿La gestante cumple con las vacunas que le corresponden durante el embarazo?'}
         </legend>
         <div className="flex flex-wrap gap-3">
           {[
@@ -324,51 +337,88 @@ export default function AcompanaTriajeVisita({
         </div>
         {vacunasAlDia === 'no' && (
           <WarningMessage>
-            SISA: es necesario coordinar las vacunaciones pendientes
+            {esAdolescente
+              ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
+              : 'SISA: es necesario coordinar las vacunaciones pendientes'}
           </WarningMessage>
         )}
       </fieldset>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          {13 + numeroAdicional}.{' '}
-          {esMenor
-            ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
-            : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}
+          {13 + numeroAdicionalVacunas}.{' '}
+          {esAdolescente
+            ? '¿Se verificó en el carné físico que las vacunas del adolescente están registradas con sello y firma? *'
+            : esMenor
+              ? '¿Se verificó en el carné físico que las vacunas del menor están registradas con sello y firma?'
+              : '¿Se verificó en el carné físico que las vacunas de la gestante están registradas con sello y firma?'}
         </legend>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { value: 'si', label: 'Sí' },
-            { value: 'no', label: 'No' },
-            {
-              value: 'no_se_mostro',
-              label: 'No se mostró el carné',
-            },
-          ].map((option) => (
-            <label
-              key={option.value}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
-                vacunasVerificadas === option.value
-                  ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
-                  : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
-              }`}
-            >
-              <input
-                type="radio"
-                name={`verificacion-vacunas-${visita}`}
-                value={option.value}
-                checked={vacunasVerificadas === option.value}
-                data-testid={`radio-verificacion-vacunas-${option.value}-${visita}`}
-                onChange={() => setVacunasVerificadas(option.value)}
-                className="accent-[#000077]"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
+        {esAdolescente ? (
+          <div className="overflow-x-auto rounded-lg border border-[#000077]/15">
+            <table className="w-full min-w-[22rem] border-collapse text-sm">
+              <thead className="bg-[#000077]/[0.04] text-left text-[#000077]">
+                <tr>
+                  <th scope="col" className="border-b border-[#000077]/10 px-4 py-3">
+                    Respuesta
+                  </th>
+                  <th scope="col" className="border-b border-[#000077]/10 px-4 py-3 text-center">
+                    Seleccionar
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {VERIFICACION_VACUNAS_OPTIONS.map((option) => (
+                  <tr key={option.value} className="border-b border-[#000077]/10 last:border-0">
+                    <th scope="row" className="px-4 py-3 text-left font-medium text-[#4D4D51]">
+                      {option.label}
+                    </th>
+                    <td className="px-4 py-3 text-center">
+                      <input
+                        type="radio"
+                        name={`verificacion-vacunas-${visita}`}
+                        value={option.value}
+                        checked={vacunasVerificadas === option.value}
+                        aria-label={option.label}
+                        data-testid={`radio-verificacion-vacunas-${option.value}-${visita}`}
+                        onChange={() => setVacunasVerificadas(option.value)}
+                        className="h-4 w-4 accent-[#000077]"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            {VERIFICACION_VACUNAS_OPTIONS.map((option) => (
+              <label
+                key={option.value}
+                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                  vacunasVerificadas === option.value
+                    ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                    : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`verificacion-vacunas-${visita}`}
+                  value={option.value}
+                  checked={vacunasVerificadas === option.value}
+                  data-testid={`radio-verificacion-vacunas-${option.value}-${visita}`}
+                  onChange={() => setVacunasVerificadas(option.value)}
+                  className="accent-[#000077]"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        )}
         {vacunasVerificadas === 'no' && (
           <WarningMessage>
-            SISA: es necesario coordinar las vacunaciones pendientes
+            {esAdolescente
+              ? 'Sisa coordina la vacunación pendiente con el establecimiento de salud'
+              : 'SISA: es necesario coordinar las vacunaciones pendientes'}
           </WarningMessage>
         )}
       </fieldset>
