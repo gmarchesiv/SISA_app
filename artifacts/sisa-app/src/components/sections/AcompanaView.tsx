@@ -669,6 +669,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esAdolescente={esCopiaFichaAdolescentes}
+                    esMenorUnAno={esMenorUnAno}
                     sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia

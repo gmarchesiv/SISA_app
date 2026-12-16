@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import AcompanaMultiSelectDropdown from '@/components/sections/AcompanaMultiSelectDropdown';
 
 interface AcompanaTriajeVisitaProps {
   visita: number;
   esMenor?: boolean;
   esAdolescente?: boolean;
+  esMenorUnAno?: boolean;
   sexoParticipante?: 'Masculino' | 'Femenino';
 }
 
@@ -39,6 +41,38 @@ const OTRAS_CONDICIONES = [
   {
     value: 'cambios_animo',
     label: 'Cambios en el ánimo (por ejemplo, tristeza, ansiedad o mucho cansancio)',
+  },
+  { value: 'otra', label: 'Otra' },
+  { value: 'ninguna', label: 'Ninguna' },
+] as const;
+
+const OTRAS_CONDICIONES_MENOR_UN_ANO = [
+  {
+    value: 'prematuridad_bajo_peso',
+    label: 'Prematuridad o bajo peso al nacer',
+  },
+  {
+    value: 'discapacidad_enfermedad_cronica',
+    label: 'Discapacidad o enfermedad crónica diagnosticada',
+  },
+  {
+    value: 'infeccion_reciente',
+    label: 'Infección reciente (diarrea, tos o fiebre)',
+  },
+  {
+    value: 'retraso_movimiento',
+    label:
+      'Retraso o dificultad en el movimiento (por ejemplo, no sostiene la cabeza, no se voltea o no se sienta para su edad)',
+  },
+  {
+    value: 'retraso_lenguaje',
+    label:
+      'Retraso o dificultad en el lenguaje (por ejemplo, no balbucea para su edad)',
+  },
+  {
+    value: 'cambios_conducta_animo',
+    label:
+      'Cambios en la conducta o el ánimo (por ejemplo, mucha irritabilidad, llanto frecuente o poco interés por jugar)',
   },
   { value: 'otra', label: 'Otra' },
   { value: 'ninguna', label: 'Ninguna' },
@@ -84,6 +118,7 @@ export default function AcompanaTriajeVisita({
   visita,
   esMenor = false,
   esAdolescente = false,
+  esMenorUnAno = false,
   sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
@@ -99,8 +134,9 @@ export default function AcompanaTriajeVisita({
   );
   const numeroAdicional = esMenor ? 1 : 0;
   const numeroAdicionalVacunas = esMenor && !esAdolescente ? 1 : 0;
-  const otrasCondicionesVisibles =
-    esMenor && sexoParticipante === 'Femenino'
+  const otrasCondicionesVisibles = esMenorUnAno
+    ? OTRAS_CONDICIONES_MENOR_UN_ANO
+    : esMenor && sexoParticipante === 'Femenino'
       ? [
           ...OTRAS_CONDICIONES.slice(0, 3),
           {
@@ -210,28 +246,41 @@ export default function AcompanaTriajeVisita({
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
+          {esMenorUnAno ? ' *' : ''}
         </legend>
-        <div className="flex flex-col gap-3">
-          {otrasCondicionesVisibles.map((option) => (
-            <label key={option.value} className={checkLabelClass}>
-              <input
-                type="checkbox"
-                value={option.value}
-                checked={otrasCondiciones.includes(option.value)}
-                data-testid={`checkbox-otra-condicion-${option.value}-${visita}`}
-                onChange={() =>
-                  toggleSelection(
-                    otrasCondiciones,
-                    setOtrasCondiciones,
-                    option.value,
-                  )
-                }
-                className="accent-[#000077]"
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
+        {esMenorUnAno ? (
+          <AcompanaMultiSelectDropdown
+            ariaLabel="Seleccionar otras condiciones de salud del menor"
+            testIdPrefix={`checkbox-otra-condicion-${visita}`}
+            options={otrasCondicionesVisibles}
+            selectedValues={otrasCondiciones}
+            onToggle={(value) =>
+              toggleSelection(otrasCondiciones, setOtrasCondiciones, value)
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {otrasCondicionesVisibles.map((option) => (
+              <label key={option.value} className={checkLabelClass}>
+                <input
+                  type="checkbox"
+                  value={option.value}
+                  checked={otrasCondiciones.includes(option.value)}
+                  data-testid={`checkbox-otra-condicion-${option.value}-${visita}`}
+                  onChange={() =>
+                    toggleSelection(
+                      otrasCondiciones,
+                      setOtrasCondiciones,
+                      option.value,
+                    )
+                  }
+                  className="accent-[#000077]"
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        )}
         {otrasCondiciones.includes('otra') && (
           <div className="space-y-2">
             <label
