@@ -5,15 +5,22 @@ import {
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
 
+const ESTABLECIMIENTOS_DEMO = [
+  'Hospital Regional Docente de Huaraz',
+  'Hospital de Apoyo de Huari',
+];
+
 export default function FichaAnemiaNinosUnoADos({
   participantName,
   participantAge,
   altitudeMsnm,
+  onContinueAcompanaAnemia,
   onBack,
 }: {
   participantName?: string;
   participantAge?: number | null;
   altitudeMsnm: number | null;
+  onContinueAcompanaAnemia: () => void;
   onBack: () => void;
 }) {
   const [suplementoHierro, setSuplementoHierro] = useState('');
@@ -27,6 +34,14 @@ export default function FichaAnemiaNinosUnoADos({
   const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
   const [accionConAnemia, setAccionConAnemia] = useState('');
   const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
+  const [respuestasCierre, setRespuestasCierre] = useState<
+    Record<number, string>
+  >({});
+  const [derivacion, setDerivacion] = useState('');
+  const [establecimientoDerivacion, setEstablecimientoDerivacion] =
+    useState('');
+  const [responsableDerivacion, setResponsableDerivacion] = useState('');
+  const [observaciones, setObservaciones] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -566,9 +581,219 @@ export default function FichaAnemiaNinosUnoADos({
               )}
             </section>
           )}
+          <section
+            aria-labelledby="cierre-ninos-uno-dos-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="cierre-ninos-uno-dos-heading">
+              CIERRE
+            </SectionHeading>
+            <PreguntaCierreNino
+              numero={19}
+              pregunta="¿Se brindó consejería sobre alimentación, suplementación e higiene?"
+              valor={respuestasCierre[19] ?? ''}
+              onChange={(valor) =>
+                setRespuestasCierre((current) => ({ ...current, 19: valor }))
+              }
+            />
+            <PreguntaCierreNino
+              numero={20}
+              pregunta="¿Se entregó la constancia con el resultado?"
+              valor={respuestasCierre[20] ?? ''}
+              onChange={(valor) =>
+                setRespuestasCierre((current) => ({ ...current, 20: valor }))
+              }
+            />
+          </section>
+
+          <section
+            aria-labelledby="derivacion-ninos-uno-dos-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="derivacion-ninos-uno-dos-heading">
+              DERIVACIÓN
+            </SectionHeading>
+            <fieldset className="space-y-3">
+              <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                21. ¿Se derivó al menor a un establecimiento de salud?
+              </legend>
+              <div className="flex flex-col gap-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no', label: 'No' },
+                  {
+                    value: 'acompanamiento_sisa',
+                    label: 'Continúa el acompañamiento con SISA',
+                  },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className="inline-flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      name="derivacion_ninos_uno_dos"
+                      value={option.value}
+                      checked={derivacion === option.value}
+                      onChange={() => {
+                        setDerivacion(option.value);
+                        if (option.value === 'acompanamiento_sisa') {
+                          onContinueAcompanaAnemia();
+                        }
+                      }}
+                      className="w-5 h-5 accent-[#FC7000]"
+                    />
+                    <span className="text-sm sm:text-base text-[#4D4D51]">
+                      {option.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {derivacion === 'si' && (
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="establecimiento-derivacion-ninos-uno-dos"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    22. Nombre del establecimiento de salud al que se derivó
+                  </label>
+                  <select
+                    id="establecimiento-derivacion-ninos-uno-dos"
+                    name="establecimiento_derivacion_ninos_uno_dos"
+                    value={establecimientoDerivacion}
+                    onChange={(event) =>
+                      setEstablecimientoDerivacion(event.target.value)
+                    }
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  >
+                    <option value="" disabled>
+                      Seleccionar establecimiento...
+                    </option>
+                    {ESTABLECIMIENTOS_DEMO.map((nombre) => (
+                      <option key={nombre} value={nombre}>
+                        {nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="responsable-establecimiento-ninos-uno-dos"
+                    className="block text-sm font-semibold text-[#000077]"
+                  >
+                    23. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
+                  </label>
+                  <input
+                    id="responsable-establecimiento-ninos-uno-dos"
+                    name="responsable_establecimiento_ninos_uno_dos"
+                    type="text"
+                    value={responsableDerivacion}
+                    onChange={(event) =>
+                      setResponsableDerivacion(event.target.value)
+                    }
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section
+            aria-labelledby="observaciones-ninos-uno-dos-heading"
+            className="space-y-5 pt-2"
+          >
+            <SectionHeading id="observaciones-ninos-uno-dos-heading">
+              OBSERVACIONES
+            </SectionHeading>
+            <div className="space-y-2">
+              <label
+                htmlFor="observaciones-ninos-uno-dos"
+                className="block text-sm font-semibold text-[#000077]"
+              >
+                24. Observaciones
+              </label>
+              <textarea
+                id="observaciones-ninos-uno-dos"
+                name="observaciones_ninos_uno_dos"
+                rows={4}
+                value={observaciones}
+                onChange={(event) => setObservaciones(event.target.value)}
+                className="w-full px-3.5 py-3 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] resize-y focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+              />
+              {derivacion === 'no' && observaciones.trim() !== '' && (
+                <p className="text-sm font-semibold text-[#000077]" role="status">
+                  Caso cerrado
+                </p>
+              )}
+            </div>
+          </section>
         </div>
       </section>
     </div>
+  );
+}
+
+function SectionHeading({ id, children }: { id: string; children: string }) {
+  return (
+    <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#000077]/12">
+      <span
+        className="w-1 h-5 rounded-full bg-[#FC7000] shrink-0"
+        aria-hidden="true"
+      />
+      <h3
+        id={id}
+        className="font-[Montserrat] text-sm sm:text-base font-bold tracking-wider text-[#000077]"
+      >
+        {children}
+      </h3>
+    </div>
+  );
+}
+
+function PreguntaCierreNino({
+  numero,
+  pregunta,
+  valor,
+  onChange,
+}: {
+  numero: number;
+  pregunta: string;
+  valor: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+        {numero}. {pregunta}
+      </legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        {[
+          { value: 'si', label: 'Sí' },
+          { value: 'no', label: 'No' },
+        ].map((option) => (
+          <label
+            key={option.value}
+            className="inline-flex items-center gap-2.5 cursor-pointer"
+          >
+            <input
+              type="radio"
+              name={`cierre_ninos_uno_dos_${numero}`}
+              value={option.value}
+              checked={valor === option.value}
+              onChange={() => onChange(option.value)}
+              className="w-5 h-5 accent-[#FC7000]"
+            />
+            <span className="text-sm sm:text-base text-[#4D4D51]">
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
