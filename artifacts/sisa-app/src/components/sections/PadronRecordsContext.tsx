@@ -1,0 +1,234 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+
+export interface ApoderadoRecord {
+  id: string;
+  dni: string;
+  apellidos: string;
+  nombres: string;
+  telefono: string;
+}
+
+export interface ParticipanteRecord {
+  id: string;
+  dni: string;
+  apoderadoId: string | null;
+  apellidos: string;
+  nombres: string;
+  sexo: 'Masculino' | 'Femenino';
+  telefono: string;
+}
+
+export const DEMO_APODERADOS: ApoderadoRecord[] = [
+  {
+    id: '1',
+    dni: '42851934',
+    apellidos: 'Chávez Medina',
+    nombres: 'Rosaura',
+    telefono: '',
+  },
+  {
+    id: '2',
+    dni: '45120876',
+    apellidos: 'Condori Flores',
+    nombres: 'Miguel Ángel',
+    telefono: '',
+  },
+  {
+    id: '3',
+    dni: '40983412',
+    apellidos: 'Vargas Luna',
+    nombres: 'Elena Patricia',
+    telefono: '',
+  },
+  {
+    id: '4',
+    dni: '46719205',
+    apellidos: 'Rojas Ccahuana',
+    nombres: 'Luis Fernando',
+    telefono: '',
+  },
+];
+
+export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
+  {
+    id: 'p1',
+    dni: '78412503',
+    apoderadoId: '1',
+    apellidos: 'Chávez Quispe',
+    nombres: 'Mateo Sebastián',
+    sexo: 'Masculino',
+    telefono: '',
+  },
+  {
+    id: 'p2',
+    dni: '78412504',
+    apoderadoId: '1',
+    apellidos: 'Chávez Quispe',
+    nombres: 'Valeria Sofía',
+    sexo: 'Femenino',
+    telefono: '',
+  },
+  {
+    id: 'p3',
+    dni: '79120438',
+    apoderadoId: '2',
+    apellidos: 'Condori Mamani',
+    nombres: 'Diego Alejandro',
+    sexo: 'Masculino',
+    telefono: '',
+  },
+  {
+    id: 'p4',
+    dni: '77540921',
+    apoderadoId: '3',
+    apellidos: 'Vargas Salazar',
+    nombres: 'Camila Andrea',
+    sexo: 'Femenino',
+    telefono: '',
+  },
+  {
+    id: 'p5',
+    dni: '77540922',
+    apoderadoId: '3',
+    apellidos: 'Vargas Salazar',
+    nombres: 'Lucas Gabriel',
+    sexo: 'Masculino',
+    telefono: '',
+  },
+  {
+    id: 'p6',
+    dni: '80194326',
+    apoderadoId: '4',
+    apellidos: 'Rojas Huamán',
+    nombres: 'Thiago Nicolás',
+    sexo: 'Masculino',
+    telefono: '',
+  },
+  {
+    id: 'p7',
+    dni: '41289563',
+    apoderadoId: null,
+    apellidos: 'Quispe Mamani',
+    nombres: 'Juan Carlos',
+    sexo: 'Masculino',
+    telefono: '',
+  },
+  {
+    id: 'p8',
+    dni: '44718290',
+    apoderadoId: null,
+    apellidos: 'Flores Huamán',
+    nombres: 'Ana Lucía',
+    sexo: 'Femenino',
+    telefono: '',
+  },
+  {
+    id: 'p9',
+    dni: '47832104',
+    apoderadoId: null,
+    apellidos: 'Salazar Ramos',
+    nombres: 'Pedro Antonio',
+    sexo: 'Masculino',
+    telefono: '',
+  },
+  {
+    id: 'p10',
+    dni: '43605817',
+    apoderadoId: null,
+    apellidos: 'Mendoza Ccahuana',
+    nombres: 'Carmen Rosa',
+    sexo: 'Femenino',
+    telefono: '',
+  },
+];
+
+interface PadronRecordsValue {
+  apoderados: ApoderadoRecord[];
+  participantes: ParticipanteRecord[];
+  updateApoderadoPhone: (id: string, telefono: string) => void;
+  updateParticipantePhone: (id: string, telefono: string) => void;
+}
+
+const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
+const GUARDIAN_PHONE_STORAGE_KEY = 'sisa_demo_apoderado_phones';
+const PARTICIPANT_PHONE_STORAGE_KEY = 'sisa_demo_participante_phones';
+
+function loadPhones(key: string): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return {};
+    }
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        (entry): entry is [string, string] => typeof entry[1] === 'string',
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function savePhones(key: string, phones: Record<string, string>) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(phones));
+  } catch {
+    // Keep in-memory edits available if browser storage is unavailable.
+  }
+}
+
+export function PadronRecordsProvider({ children }: { children: ReactNode }) {
+  const [guardianPhones, setGuardianPhones] = useState(() =>
+    loadPhones(GUARDIAN_PHONE_STORAGE_KEY),
+  );
+  const [participantPhones, setParticipantPhones] = useState(
+    loadPhones(PARTICIPANT_PHONE_STORAGE_KEY),
+  );
+
+  useEffect(() => {
+    savePhones(GUARDIAN_PHONE_STORAGE_KEY, guardianPhones);
+  }, [guardianPhones]);
+
+  useEffect(() => {
+    savePhones(PARTICIPANT_PHONE_STORAGE_KEY, participantPhones);
+  }, [participantPhones]);
+
+  const apoderados = DEMO_APODERADOS.map((record) => ({
+    ...record,
+    telefono: guardianPhones[record.id] ?? record.telefono,
+  }));
+  const participantes = DEMO_PARTICIPANTES.map((record) => ({
+    ...record,
+    telefono: participantPhones[record.id] ?? record.telefono,
+  }));
+
+  return (
+    <PadronRecordsContext.Provider
+      value={{
+        apoderados,
+        participantes,
+        updateApoderadoPhone: (id, telefono) =>
+          setGuardianPhones((current) => ({ ...current, [id]: telefono })),
+        updateParticipantePhone: (id, telefono) =>
+          setParticipantPhones((current) => ({ ...current, [id]: telefono })),
+      }}
+    >
+      {children}
+    </PadronRecordsContext.Provider>
+  );
+}
+
+export function usePadronRecords() {
+  const context = useContext(PadronRecordsContext);
+  if (!context) {
+    throw new Error('usePadronRecords must be used inside PadronRecordsProvider');
+  }
+  return context;
+}

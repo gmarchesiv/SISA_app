@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
 import NotFound from '@/pages/not-found';
+import { PadronRecordsProvider } from '@/components/sections/PadronRecordsContext';
 import {
   Route,
   Switch,
@@ -62,9 +63,11 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
+        <PadronRecordsProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <Router />
+          </WouterRouter>
+        </PadronRecordsProvider>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

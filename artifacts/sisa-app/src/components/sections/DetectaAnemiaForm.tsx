@@ -11,6 +11,11 @@ import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
 } from '@/components/sections/responsablesSisa';
+import {
+  usePadronRecords,
+  type ApoderadoRecord,
+  type ParticipanteRecord,
+} from '@/components/sections/PadronRecordsContext';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;
@@ -27,141 +32,11 @@ function calculateAge(isoDate: string): number | null {
 }
 
 export function isAdultMaleOutsideEnabledRange(
-  sexo: ParticipanteDemo['sexo'] | undefined,
+  sexo: ParticipanteRecord['sexo'] | undefined,
   age: number | null,
 ): boolean {
   return sexo === 'Masculino' && age !== null && age > 17;
 }
-
-interface ApoderadoDemo {
-  id: string;
-  dni: string;
-  apellidos: string;
-  nombres: string;
-  telefono?: string | null;
-}
-
-interface ParticipanteDemo {
-  id: string;
-  dni: string;
-  apoderadoId: string | null;
-  apellidos: string;
-  nombres: string;
-  sexo: 'Masculino' | 'Femenino';
-  telefono?: string | null;
-}
-
-// Placeholder list for previewing the guardian DNI lookup until the backend is connected
-const APODERADOS_DEMO: ApoderadoDemo[] = [
-  {
-    id: '1',
-    dni: '42851934',
-    apellidos: 'Chávez Medina',
-    nombres: 'Rosaura',
-  },
-  {
-    id: '2',
-    dni: '45120876',
-    apellidos: 'Condori Flores',
-    nombres: 'Miguel Ángel',
-  },
-  {
-    id: '3',
-    dni: '40983412',
-    apellidos: 'Vargas Luna',
-    nombres: 'Elena Patricia',
-  },
-  {
-    id: '4',
-    dni: '46719205',
-    apellidos: 'Rojas Ccahuana',
-    nombres: 'Luis Fernando',
-  },
-];
-
-// Placeholder participants (minors linked to an apoderado + adults looked up by DNI) until the backend is connected
-const PARTICIPANTES_DEMO: ParticipanteDemo[] = [
-  {
-    id: 'p1',
-    dni: '78412503',
-    apoderadoId: '1',
-    apellidos: 'Chávez Quispe',
-    nombres: 'Mateo Sebastián',
-    sexo: 'Masculino',
-  },
-  {
-    id: 'p2',
-    dni: '78412504',
-    apoderadoId: '1',
-    apellidos: 'Chávez Quispe',
-    nombres: 'Valeria Sofía',
-    sexo: 'Femenino',
-  },
-  {
-    id: 'p3',
-    dni: '79120438',
-    apoderadoId: '2',
-    apellidos: 'Condori Mamani',
-    nombres: 'Diego Alejandro',
-    sexo: 'Masculino',
-  },
-  {
-    id: 'p4',
-    dni: '77540921',
-    apoderadoId: '3',
-    apellidos: 'Vargas Salazar',
-    nombres: 'Camila Andrea',
-    sexo: 'Femenino',
-  },
-  {
-    id: 'p5',
-    dni: '77540922',
-    apoderadoId: '3',
-    apellidos: 'Vargas Salazar',
-    nombres: 'Lucas Gabriel',
-    sexo: 'Masculino',
-  },
-  {
-    id: 'p6',
-    dni: '80194326',
-    apoderadoId: '4',
-    apellidos: 'Rojas Huamán',
-    nombres: 'Thiago Nicolás',
-    sexo: 'Masculino',
-  },
-  {
-    id: 'p7',
-    dni: '41289563',
-    apoderadoId: null,
-    apellidos: 'Quispe Mamani',
-    nombres: 'Juan Carlos',
-    sexo: 'Masculino',
-  },
-  {
-    id: 'p8',
-    dni: '44718290',
-    apoderadoId: null,
-    apellidos: 'Flores Huamán',
-    nombres: 'Ana Lucía',
-    sexo: 'Femenino',
-  },
-  {
-    id: 'p9',
-    dni: '47832104',
-    apoderadoId: null,
-    apellidos: 'Salazar Ramos',
-    nombres: 'Pedro Antonio',
-    sexo: 'Masculino',
-  },
-  {
-    id: 'p10',
-    dni: '43605817',
-    apoderadoId: null,
-    apellidos: 'Mendoza Ccahuana',
-    nombres: 'Carmen Rosa',
-    sexo: 'Femenino',
-  },
-];
 
 // Placeholder UBIGEO hierarchy with altitudes (msnm) until linked to DB UBIGEO tables
 const UBIGEO_DEMO: Record<string, Record<string, Record<string, number>>> = {
@@ -249,6 +124,10 @@ export default function DetectaAnemiaForm({
 }: {
   onContinueAcompanaAnemia: () => void;
 }) {
+  const {
+    apoderados: APODERADOS_DEMO,
+    participantes: PARTICIPANTES_DEMO,
+  } = usePadronRecords();
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
@@ -260,9 +139,9 @@ export default function DetectaAnemiaForm({
   const [dniApoderadoQuery, setDniApoderadoQuery] = useState('');
   const [apoderadoMenuOpen, setApoderadoMenuOpen] = useState(false);
   const [selectedApoderado, setSelectedApoderado] =
-    useState<ApoderadoDemo | null>(null);
+    useState<ApoderadoRecord | null>(null);
   const [selectedParticipante, setSelectedParticipante] =
-    useState<ParticipanteDemo | null>(null);
+    useState<ParticipanteRecord | null>(null);
   const [dniParticipanteQuery, setDniParticipanteQuery] = useState('');
   const [participanteDniMenuOpen, setParticipanteDniMenuOpen] = useState(false);
   const [participanteMenuOpen, setParticipanteMenuOpen] = useState<
@@ -404,7 +283,7 @@ export default function DetectaAnemiaForm({
       )
     : PARTICIPANTES_DEMO.filter((item) => item.apoderadoId !== null);
 
-  function syncParticipanteForApoderado(apoderado: ApoderadoDemo | null) {
+  function syncParticipanteForApoderado(apoderado: ApoderadoRecord | null) {
     if (!apoderado) {
       setSelectedParticipante(null);
       setParticipanteMenuOpen(null);
@@ -433,7 +312,7 @@ export default function DetectaAnemiaForm({
     setMenuOpen(false);
   }
 
-  function handleSelectApoderado(item: ApoderadoDemo) {
+  function handleSelectApoderado(item: ApoderadoRecord) {
     setSelectedApoderado(item);
     setDniApoderadoQuery(item.dni);
     setApoderadoMenuOpen(false);
@@ -447,12 +326,12 @@ export default function DetectaAnemiaForm({
     syncParticipanteForApoderado(null);
   }
 
-  function handleSelectParticipante(item: ParticipanteDemo) {
+  function handleSelectParticipante(item: ParticipanteRecord) {
     setSelectedParticipante(item);
     setParticipanteMenuOpen(null);
   }
 
-  function handleSelectParticipanteByDni(item: ParticipanteDemo) {
+  function handleSelectParticipanteByDni(item: ParticipanteRecord) {
     setSelectedParticipante(item);
     setDniParticipanteQuery(item.dni);
     setParticipanteDniMenuOpen(false);

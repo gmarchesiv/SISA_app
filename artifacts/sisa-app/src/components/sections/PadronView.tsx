@@ -1,4 +1,4 @@
-import { type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
   FileSignature,
@@ -9,6 +9,11 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
+import {
+  usePadronRecords,
+  type ApoderadoRecord,
+  type ParticipanteRecord,
+} from '@/components/sections/PadronRecordsContext';
 
 export type PadronItemId =
   | 'participante'
@@ -49,7 +54,127 @@ interface PadronViewProps {
   onSelect: (selection: PadronSelection | null) => void;
 }
 
+interface PhoneEditableRecord {
+  id: string;
+  nombre: string;
+  dni: string;
+  telefono: string;
+}
+
+function PhoneRecordsEditor({
+  title,
+  records,
+  onSave,
+}: {
+  title: string;
+  records: PhoneEditableRecord[];
+  onSave: (id: string, telefono: string) => void;
+}) {
+  const [draftPhones, setDraftPhones] = useState<Record<string, string>>(() =>
+    Object.fromEntries(records.map((record) => [record.id, record.telefono])),
+  );
+  const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
+  const [errorRecordId, setErrorRecordId] = useState<string | null>(null);
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div>
+        <h2 className="font-[Montserrat] text-base font-bold text-[#000077]">
+          Teléfonos registrados
+        </h2>
+        <p className="mt-1 text-sm text-[#4D4D51]">
+          Actualice el número de contacto de cada registro.
+        </p>
+      </div>
+      {records.map((record) => (
+        <form
+          key={record.id}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const telefono = draftPhones[record.id] ?? '';
+            if (!/^[0-9+() -]{0,20}$/.test(telefono)) {
+              setErrorRecordId(record.id);
+              setSavedRecordId(null);
+              return;
+            }
+            onSave(record.id, telefono.trim());
+            setErrorRecordId(null);
+            setSavedRecordId(record.id);
+          }}
+          className="grid grid-cols-1 items-end gap-3 rounded-xl border border-[#000077]/12 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)_auto]"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-[#000077]">
+              {record.nombre}
+            </p>
+            <p className="mt-0.5 text-xs text-[#4D4D51]">
+              DNI: {record.dni}
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor={`telefono-${title}-${record.id}`}
+              className="block text-xs font-semibold text-[#4D4D51]"
+            >
+              Teléfono
+            </label>
+            <input
+              id={`telefono-${title}-${record.id}`}
+              data-testid={`input-telefono-${title}-${record.id}`}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={20}
+              value={draftPhones[record.id] ?? ''}
+              onChange={(event) => {
+                setDraftPhones((current) => ({
+                  ...current,
+                  [record.id]: event.target.value,
+                }));
+                setSavedRecordId(null);
+                setErrorRecordId(null);
+              }}
+              placeholder="Ingrese el teléfono"
+              className="h-10 w-full rounded-lg border border-[#4D4D51]/25 px-3 text-sm text-[#000077] placeholder:text-[#4D4D51]/50 focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+            />
+          </div>
+          <button
+            type="submit"
+            data-testid={`button-save-telefono-${title}-${record.id}`}
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+          >
+            Guardar
+          </button>
+          {errorRecordId === record.id && (
+            <p className="text-xs font-medium text-[#FC7000]" role="alert">
+              Use solo números, espacios, paréntesis, + o guiones.
+            </p>
+          )}
+          {savedRecordId === record.id && (
+            <p
+              data-testid={`status-saved-telefono-${title}-${record.id}`}
+              className="text-xs font-medium text-[#000077]"
+              role="status"
+            >
+              Teléfono guardado.
+            </p>
+          )}
+        </form>
+      ))}
+      <p className="text-xs text-[#4D4D51]">
+        Los números se guardan en este navegador para esta demostración.
+      </p>
+    </div>
+  );
+}
+
 export default function PadronView({ selection, onSelect }: PadronViewProps) {
+  const {
+    apoderados,
+    participantes,
+    updateApoderadoPhone,
+    updateParticipantePhone,
+  } = usePadronRecords();
   const currentItem = selection
     ? PADRON_BUTTONS.find((item) => item.id === selection.itemId) ?? null
     : null;
@@ -90,7 +215,33 @@ export default function PadronView({ selection, onSelect }: PadronViewProps) {
             <span>Volver a Padrón</span>
           </button>
         </div>
-        <div className="flex-1" />
+        {selection.action === 'editar' &&
+          selection.itemId === 'participante' && (
+            <PhoneRecordsEditor
+              title="participante"
+              records={participantes.map((record: ParticipanteRecord) => ({
+                id: record.id,
+                nombre: `${record.apellidos}, ${record.nombres}`,
+                dni: record.dni,
+                telefono: record.telefono,
+              }))}
+              onSave={updateParticipantePhone}
+            />
+          )}
+        {selection.action === 'editar' &&
+          selection.itemId === 'apoderado' && (
+            <PhoneRecordsEditor
+              title="apoderado"
+              records={apoderados.map((record: ApoderadoRecord) => ({
+                id: record.id,
+                nombre: `${record.apellidos}, ${record.nombres}`,
+                dni: record.dni,
+                telefono: record.telefono,
+              }))}
+              onSave={updateApoderadoPhone}
+            />
+          )}
+        {selection.action !== 'editar' && <div className="flex-1" />}
       </section>
     );
   }

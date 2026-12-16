@@ -10,3 +10,7 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
 - All UI copy is in Spanish, branded for Sistemas Analíticos (SISA Salud), using the Brand Book palette: primary Azul `#000077`, Blanco `#FFFFFF`, Naranja `#FC7000` (5% accent), and secondary Celeste `#1367FF`, Aqua `#06CCCC`, Gris `#4D4D51`. Keep the logo (`public/logo-sistemas-analiticos.png`) undistorted with clear space.
   **Why:** Provided directly by the user via the official Brand Book PDF and logo asset.
   **How to apply:** Apply these exact colors and typography hierarchy (Montserrat/Poppins/Open Sans) consistently on every new screen.
+
+- Follow-up phone numbers should come from the participant and apoderado records, not be re-entered in Detecta.
+  **Why:** The user chose participant records as the phone source for case follow-up.
+  **How to apply:** Keep Padrón phone values reusable in Detecta; store them on Casos and show the apoderado number for minors.
