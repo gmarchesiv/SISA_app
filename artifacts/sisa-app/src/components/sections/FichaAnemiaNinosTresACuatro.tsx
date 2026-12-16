@@ -22,6 +22,8 @@ export default function FichaAnemiaNinosTresACuatro({
   const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
   const [motivoNoTomaHemoglobina, setMotivoNoTomaHemoglobina] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const [proteinaCReactiva, setProteinaCReactiva] = useState('');
+  const [ferritina, setFerritina] = useState('');
   const valorHbObservada =
     hemoglobinaObservada.trim() === ''
       ? Number.NaN
@@ -38,6 +40,26 @@ export default function FichaAnemiaNinosTresACuatro({
     hemoglobinaAjustadaValor === null
       ? ''
       : clasificarAnemiaNinosTresACuatro(hemoglobinaAjustadaValor);
+  const valorPcr =
+    proteinaCReactiva.trim() === ''
+      ? Number.NaN
+      : Number(proteinaCReactiva.replace(',', '.'));
+  const clasificacionPcr = Number.isFinite(valorPcr)
+    ? valorPcr <= 5
+      ? 'Sin inflamación'
+      : 'Con inflamación'
+    : '';
+  const valorFerritina =
+    ferritina.trim() === '' ? Number.NaN : Number(ferritina.replace(',', '.'));
+  const clasificacionFerritina =
+    clasificacionPcr !== '' && Number.isFinite(valorFerritina)
+      ? (clasificacionPcr === 'Sin inflamación' && valorFerritina >= 12) ||
+        (clasificacionPcr === 'Con inflamación' && valorFerritina >= 30)
+        ? 'Sin deficiencia de hierro'
+        : 'Deficiencia de hierro'
+      : '';
+  const mostrarPcrFerritina =
+    clasificacionAnemia !== '' && clasificacionAnemia !== 'Sin anemia';
   const mensajeAjusteAltitud =
     seTomoHemoglobina === 'si' &&
     hemoglobinaObservada.trim() !== '' &&
@@ -270,6 +292,70 @@ export default function FichaAnemiaNinosTresACuatro({
                       className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] focus:outline-none"
                     />
                   </div>
+                )}
+                {mostrarPcrFerritina && (
+                  <section
+                    aria-labelledby="pcr-ferritina-ninos-tres-cuatro-heading"
+                    className="space-y-5 pt-2"
+                  >
+                    <SectionHeading id="pcr-ferritina-ninos-tres-cuatro-heading">
+                      PROTEÍNA C REACTIVA (PCR) Y FERRITINA
+                    </SectionHeading>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <CampoDecimalNinosTresACuatro
+                        id="resultado-pcr-ninos-tres-cuatro"
+                        label="12. Resultado de proteína C reactiva (mg/L)"
+                        value={proteinaCReactiva}
+                        placeholder="Ej. 4.5"
+                        onChange={setProteinaCReactiva}
+                      />
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="clasificacion-pcr-ninos-tres-cuatro"
+                          className="block text-sm font-semibold text-[#000077]"
+                        >
+                          13. Clasificación de la PCR
+                        </label>
+                        <input
+                          id="clasificacion-pcr-ninos-tres-cuatro"
+                          name="clasificacion_pcr_ninos_tres_cuatro"
+                          type="text"
+                          readOnly
+                          value={clasificacionPcr}
+                          placeholder="Se calcula automáticamente"
+                          className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <CampoDecimalNinosTresACuatro
+                        id="resultado-ferritina-ninos-tres-cuatro"
+                        label="14. Resultado de ferritina (µg/L)"
+                        value={ferritina}
+                        placeholder="Ej. 15"
+                        onChange={setFerritina}
+                      />
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="clasificacion-ferritina-ninos-tres-cuatro"
+                          className="block text-sm font-semibold text-[#000077]"
+                        >
+                          15. Clasificación de la ferritina
+                        </label>
+                        <input
+                          id="clasificacion-ferritina-ninos-tres-cuatro"
+                          name="clasificacion_ferritina_ninos_tres_cuatro"
+                          type="text"
+                          readOnly
+                          value={clasificacionFerritina}
+                          placeholder="Se calcula automáticamente"
+                          className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </section>
                 )}
               </>
             )}
