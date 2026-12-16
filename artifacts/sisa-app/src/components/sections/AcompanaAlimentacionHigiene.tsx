@@ -4,6 +4,7 @@ interface AcompanaAlimentacionHigieneProps {
   visita: number;
   esMenor?: boolean;
   esFichaNinosPequenos?: boolean;
+  esNinoUnoDos?: boolean;
   numeroAdicional?: number;
 }
 
@@ -55,6 +56,7 @@ export default function AcompanaAlimentacionHigiene({
   visita,
   esMenor = false,
   esFichaNinosPequenos = false,
+  esNinoUnoDos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaAlimentacionHigieneProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -82,14 +84,18 @@ export default function AcompanaAlimentacionHigiene({
         <fieldset key={question.key} className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
             {question.number + numeroAdicional}.{' '}
-            {esFichaNinosPequenos && question.key === 'alimentos_hierro'
-              ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)? *'
+            {esNinoUnoDos && question.key === 'alimentos_hierro'
+              ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)?'
+              : esFichaNinosPequenos && question.key === 'alimentos_hierro'
+                ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)? *'
               : esMenor
                 ? question.label.replaceAll('la gestante', 'el menor')
                 : question.label}
           </legend>
           <div className="flex flex-wrap gap-3">
-            {(esFichaNinosPequenos && question.key === 'alimentos_hierro'
+            {(esFichaNinosPequenos &&
+            !esNinoUnoDos &&
+            question.key === 'alimentos_hierro'
               ? [
                   ...question.options,
                   {

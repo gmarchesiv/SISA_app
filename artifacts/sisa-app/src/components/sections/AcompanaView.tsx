@@ -703,6 +703,7 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esFichaNinosPequenos={esFichaNinosPequenos}
+                    esNinoUnoDos={esNinoUnoDos}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaSituacionHogar
