@@ -40,6 +40,11 @@ const GESTIONA_BUTTONS: GestionaButtonItem[] = [
   },
 ];
 
+const ESTABLECIMIENTOS_DEMO = [
+  'Hospital Regional Docente de Huaraz',
+  'Hospital de Apoyo de Huari',
+];
+
 interface GestionaViewProps {
   activeSubSection: GestionaSubSectionId | null;
   onSelectSubSection: (id: GestionaSubSectionId | null) => void;
@@ -59,6 +64,19 @@ export default function GestionaView({
   const [asistioEstablecimiento, setAsistioEstablecimiento] = useState<
     string | null
   >(null);
+  const [establecimientoDestino, setEstablecimientoDestino] = useState('');
+  const [responsableReceptor, setResponsableReceptor] = useState('');
+  const [fechaAtencionDestino, setFechaAtencionDestino] = useState('');
+  const [recibioSuplementacion, setRecibioSuplementacion] = useState<
+    string | null
+  >(null);
+  const [tipoSuplementacion, setTipoSuplementacion] = useState('');
+  const [otroTipoSuplementacion, setOtroTipoSuplementacion] = useState('');
+  const [quienEntrega, setQuienEntrega] = useState('');
+  const [otroQuienEntrega, setOtroQuienEntrega] = useState('');
+  const [fechaInicioSuplementacion, setFechaInicioSuplementacion] =
+    useState('');
+  const [motivoNoAcudio, setMotivoNoAcudio] = useState('');
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -353,7 +371,19 @@ export default function GestionaView({
                         value={option.value}
                         checked={asistioEstablecimiento === option.value}
                         data-testid={`radio-asistio-establecimiento-${option.value}`}
-                        onChange={() => setAsistioEstablecimiento(option.value)}
+                        onChange={() => {
+                          setAsistioEstablecimiento(option.value);
+                          setEstablecimientoDestino('');
+                          setResponsableReceptor('');
+                          setFechaAtencionDestino('');
+                          setRecibioSuplementacion(null);
+                          setTipoSuplementacion('');
+                          setOtroTipoSuplementacion('');
+                          setQuienEntrega('');
+                          setOtroQuienEntrega('');
+                          setFechaInicioSuplementacion('');
+                          setMotivoNoAcudio('');
+                        }}
                         className="accent-[#000077]"
                       />
                       {option.label}
@@ -361,6 +391,325 @@ export default function GestionaView({
                   ))}
                 </div>
               </fieldset>
+            )}
+
+            {asistioEstablecimiento === 'si' && (
+              <>
+                <div className="space-y-3">
+                  <label
+                    htmlFor="establecimiento-atencion-gestiona"
+                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+                  >
+                    5. Nombre del establecimiento de salud al que acudió
+                  </label>
+                  <select
+                    id="establecimiento-atencion-gestiona"
+                    data-testid="select-establecimiento-atencion"
+                    value={establecimientoDestino}
+                    onChange={(event) =>
+                      setEstablecimientoDestino(event.target.value)
+                    }
+                    className="h-11 w-full max-w-2xl rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                  >
+                    <option value="" disabled>
+                      Seleccionar establecimiento...
+                    </option>
+                    {ESTABLECIMIENTOS_DEMO.map((establecimiento) => (
+                      <option key={establecimiento} value={establecimiento}>
+                        {establecimiento}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-[#4D4D51]/75">
+                    Lista de demostración basada en la tabla Establecimientos.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <label
+                    htmlFor="responsable-receptor-gestiona"
+                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+                  >
+                    6. Responsable del establecimiento de salud que recibió el
+                    caso: apellidos, nombres y cargo
+                  </label>
+                  <input
+                    id="responsable-receptor-gestiona"
+                    data-testid="input-responsable-receptor-gestiona"
+                    type="text"
+                    value={responsableReceptor}
+                    onChange={(event) =>
+                      setResponsableReceptor(event.target.value)
+                    }
+                    placeholder="Apellidos, nombres y cargo"
+                    className="h-11 w-full max-w-2xl rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] placeholder:text-[#4D4D51]/50 focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  <label
+                    htmlFor="fecha-atencion-destino-gestiona"
+                    className="block text-sm font-semibold text-[#000077] sm:text-base"
+                  >
+                    7. Fecha de la atención en el establecimiento de destino
+                  </label>
+                  <input
+                    id="fecha-atencion-destino-gestiona"
+                    data-testid="input-fecha-atencion-destino"
+                    type="date"
+                    value={fechaAtencionDestino}
+                    onChange={(event) =>
+                      setFechaAtencionDestino(event.target.value)
+                    }
+                    className="h-11 w-full max-w-2xl rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                  />
+                </div>
+
+                <fieldset className="space-y-3">
+                  <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                    8. ¿Recibió suplementación con hierro?
+                  </legend>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { value: 'si', label: 'Sí' },
+                      { value: 'no', label: 'No' },
+                    ].map((option) => (
+                      <label
+                        key={option.value}
+                        className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                          recibioSuplementacion === option.value
+                            ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                            : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="recibio-suplementacion-gestiona"
+                          value={option.value}
+                          checked={recibioSuplementacion === option.value}
+                          data-testid={`radio-recibio-suplementacion-${option.value}`}
+                          onChange={() => {
+                            setRecibioSuplementacion(option.value);
+                            setTipoSuplementacion('');
+                            setOtroTipoSuplementacion('');
+                            setQuienEntrega('');
+                            setOtroQuienEntrega('');
+                            setFechaInicioSuplementacion('');
+                          }}
+                          className="accent-[#000077]"
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
+
+            {asistioEstablecimiento === 'si' &&
+              recibioSuplementacion === 'si' && (
+                <>
+                  <fieldset className="space-y-3">
+                    <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                      9. Tipo de suplementación *
+                    </legend>
+                    <div className="flex flex-col gap-3">
+                      {[
+                        {
+                          value: 'sulfato_ferroso_tableta',
+                          label: 'Sulfato ferroso (tableta)',
+                        },
+                        {
+                          value: 'complejo_polimaltosado_tableta',
+                          label: 'Complejo polimaltosado férrico (tableta)',
+                        },
+                        {
+                          value: 'sulfato_ferroso_acido_folico',
+                          label: 'Sulfato ferroso con ácido fólico (tableta)',
+                        },
+                        { value: 'otro', label: 'Otro' },
+                      ].map((option) => (
+                        <label
+                          key={option.value}
+                          className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                        >
+                          <input
+                            type="radio"
+                            name="tipo-suplementacion-gestiona"
+                            value={option.value}
+                            checked={tipoSuplementacion === option.value}
+                            data-testid={`radio-tipo-suplementacion-${option.value}`}
+                            onChange={() => {
+                              setTipoSuplementacion(option.value);
+                              if (option.value !== 'otro') {
+                                setOtroTipoSuplementacion('');
+                              }
+                            }}
+                            className="accent-[#000077]"
+                          />
+                          {option.label}
+                        </label>
+                      ))}
+                    </div>
+                    {tipoSuplementacion === 'otro' && (
+                      <label
+                        htmlFor="otro-tipo-suplementacion-gestiona"
+                        className="block max-w-2xl space-y-1.5 text-sm font-semibold text-[#000077]"
+                      >
+                        Especifique otro tipo
+                        <input
+                          id="otro-tipo-suplementacion-gestiona"
+                          data-testid="input-otro-tipo-suplementacion"
+                          type="text"
+                          value={otroTipoSuplementacion}
+                          onChange={(event) =>
+                            setOtroTipoSuplementacion(event.target.value)
+                          }
+                          required
+                          className="h-11 w-full rounded-lg border border-[#4D4D51]/25 px-3.5 font-normal text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                        />
+                      </label>
+                    )}
+                  </fieldset>
+
+                  <fieldset className="space-y-3">
+                    <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                      10. ¿Quién le entrega la suplementación? *
+                    </legend>
+                    <div className="flex flex-wrap gap-3">
+                      {[
+                        {
+                          value: 'establecimiento',
+                          label: 'Establecimiento de salud',
+                        },
+                        { value: 'sisa', label: 'SISA' },
+                        { value: 'otro', label: 'Otro' },
+                      ].map((option) => (
+                        <label
+                          key={option.value}
+                          className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                            quienEntrega === option.value
+                              ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                              : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="quien-entrega-suplementacion-gestiona"
+                            value={option.value}
+                            checked={quienEntrega === option.value}
+                            data-testid={`radio-quien-entrega-${option.value}`}
+                            onChange={() => {
+                              setQuienEntrega(option.value);
+                              if (option.value !== 'otro') {
+                                setOtroQuienEntrega('');
+                              }
+                            }}
+                            className="accent-[#000077]"
+                          />
+                          {option.label}
+                        </label>
+                      ))}
+                    </div>
+                    {quienEntrega === 'otro' && (
+                      <label
+                        htmlFor="otro-quien-entrega-gestiona"
+                        className="block max-w-2xl space-y-1.5 text-sm font-semibold text-[#000077]"
+                      >
+                        Especifique quién entrega
+                        <input
+                          id="otro-quien-entrega-gestiona"
+                          data-testid="input-otro-quien-entrega"
+                          type="text"
+                          value={otroQuienEntrega}
+                          onChange={(event) =>
+                            setOtroQuienEntrega(event.target.value)
+                          }
+                          required
+                          className="h-11 w-full rounded-lg border border-[#4D4D51]/25 px-3.5 font-normal text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                        />
+                      </label>
+                    )}
+                  </fieldset>
+
+                  <div className="space-y-3">
+                    <label
+                      htmlFor="fecha-inicio-suplementacion-gestiona"
+                      className="block text-sm font-semibold text-[#000077] sm:text-base"
+                    >
+                      11. Fecha de inicio de la suplementación
+                    </label>
+                    <input
+                      id="fecha-inicio-suplementacion-gestiona"
+                      data-testid="input-fecha-inicio-suplementacion"
+                      type="date"
+                      value={fechaInicioSuplementacion}
+                      onChange={(event) =>
+                        setFechaInicioSuplementacion(event.target.value)
+                      }
+                      className="h-11 w-full max-w-2xl rounded-lg border border-[#4D4D51]/25 bg-white px-3.5 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
+                    />
+                  </div>
+                </>
+              )}
+
+            {asistioEstablecimiento === 'si' &&
+              recibioSuplementacion === 'no' && (
+                <p
+                  data-testid="status-continue-question-13"
+                  role="status"
+                  className="rounded-lg border border-[#1367FF]/20 bg-[#1367FF]/[0.04] px-4 py-3 text-sm text-[#000077]"
+                >
+                  Continúa en la pregunta 13.
+                </p>
+              )}
+
+            {asistioEstablecimiento === 'no' && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                  12. Motivo por el que el adolescente derivado no acudió al
+                  establecimiento de destino
+                </legend>
+                <div className="flex flex-col gap-3">
+                  {[
+                    {
+                      value: 'sin_tiempo_transporte',
+                      label: 'No tiene tiempo o transporte',
+                    },
+                    { value: 'no_cree_necesario', label: 'No cree necesario' },
+                    {
+                      value: 'acudio_otro_establecimiento',
+                      label: 'Acudió a otro establecimiento',
+                    },
+                  ].map((option) => (
+                    <label
+                      key={option.value}
+                      className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+                    >
+                      <input
+                        type="radio"
+                        name="motivo-no-acudio-gestiona"
+                        value={option.value}
+                        checked={motivoNoAcudio === option.value}
+                        data-testid={`radio-motivo-no-acudio-${option.value}`}
+                        onChange={() => setMotivoNoAcudio(option.value)}
+                        className="accent-[#000077]"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {asistioEstablecimiento === 'pendiente' && (
+              <p
+                data-testid="status-gestiona-asistencia-pendiente"
+                role="status"
+                className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/[0.06] px-4 py-3 text-sm font-semibold text-[#000077]"
+              >
+                Caso en estado pendiente
+              </p>
             )}
 
             {(contactoLlamada === 'no_contesta' ||
