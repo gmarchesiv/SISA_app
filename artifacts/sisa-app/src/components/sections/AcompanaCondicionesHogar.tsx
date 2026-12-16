@@ -3,6 +3,7 @@ import { useState } from 'react';
 interface AcompanaCondicionesHogarProps {
   active: boolean;
   esMenor?: boolean;
+  esAdolescente?: boolean;
   numeroAdicional?: number;
 }
 
@@ -115,6 +116,7 @@ const optionLabelClass =
 export default function AcompanaCondicionesHogar({
   active,
   esMenor = false,
+  esAdolescente = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaCondicionesHogarProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -125,6 +127,18 @@ export default function AcompanaCondicionesHogar({
   });
   const [socialPrograms, setSocialPrograms] = useState<string[]>([]);
   const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
+  const isRemovedAdolescentQuestion = (number: number) =>
+    esAdolescente && number >= 35 && number <= 38;
+  const visibleRadioQuestions = HOUSEHOLD_RADIO_QUESTIONS.filter((question) => {
+    const displayedNumber = question.number + numeroAdicional;
+    return !isRemovedAdolescentQuestion(displayedNumber);
+  });
+  const showSocialPrograms = !isRemovedAdolescentQuestion(
+    34 + numeroAdicional,
+  );
+  const showGpsLocation = !isRemovedAdolescentQuestion(
+    36 + numeroAdicional,
+  );
 
   function updateCount(key: string, value: string) {
     if (/^\d*$/.test(value)) {
@@ -155,7 +169,7 @@ export default function AcompanaCondicionesHogar({
         CONDICIONES DEL HOGAR (SOLO EN LA VISITA 1)
       </legend>
 
-      {HOUSEHOLD_RADIO_QUESTIONS.map((question) => (
+      {visibleRadioQuestions.map((question) => (
         <fieldset key={question.key} className="space-y-3">
           <legend className="text-sm font-semibold text-[#000077] sm:text-base">
             {question.number + numeroAdicional}.{' '}
@@ -209,33 +223,38 @@ export default function AcompanaCondicionesHogar({
         </div>
       ))}
 
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-          {34 + numeroAdicional}. Programas sociales que recibe el hogar
-        </legend>
-        <div className="flex flex-col gap-3">
-          {SOCIAL_PROGRAMS.map((program) => (
-            <label key={program.value} className={optionLabelClass}>
-              <input
-                type="checkbox"
-                value={program.value}
-                checked={socialPrograms.includes(program.value)}
-                data-testid={`checkbox-programa-social-${program.value}`}
-                onChange={() => toggleSocialProgram(program.value)}
-                className="accent-[#000077]"
-              />
-              {program.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {showSocialPrograms && (
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+            {34 + numeroAdicional}. Programas sociales que recibe el hogar
+          </legend>
+          <div className="flex flex-col gap-3">
+            {SOCIAL_PROGRAMS.map((program) => (
+              <label key={program.value} className={optionLabelClass}>
+                <input
+                  type="checkbox"
+                  value={program.value}
+                  checked={socialPrograms.includes(program.value)}
+                  data-testid={`checkbox-programa-social-${program.value}`}
+                  onChange={() => toggleSocialProgram(program.value)}
+                  className="accent-[#000077]"
+                />
+                {program.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
-      <p
-        data-testid="text-ubicacion-vivienda-gps-disabled"
-        className="text-sm font-semibold text-[#000077]"
-      >
-        {36 + numeroAdicional}. Ubicación de la vivienda: funcionalidad GPS no habilitada
-      </p>
+      {showGpsLocation && (
+        <p
+          data-testid="text-ubicacion-vivienda-gps-disabled"
+          className="text-sm font-semibold text-[#000077]"
+        >
+          {36 + numeroAdicional}. Ubicación de la vivienda: funcionalidad GPS no
+          habilitada
+        </p>
+      )}
     </fieldset>
   );
 }

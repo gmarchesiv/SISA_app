@@ -693,6 +693,7 @@ export default function AcompanaView({
                   <AcompanaCondicionesHogar
                     active={numeroVisita === 1}
                     esMenor={esMenor}
+                    esAdolescente={esAdolescente}
                     numeroAdicional={numeroAdicional}
                   />
                 </>
