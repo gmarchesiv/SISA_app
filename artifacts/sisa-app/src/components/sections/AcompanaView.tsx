@@ -17,6 +17,7 @@ import AcompanaTriajeVisita from '@/components/sections/AcompanaTriajeVisita';
 import AcompanaSuplementacionAdherencia from '@/components/sections/AcompanaSuplementacionAdherencia';
 import AcompanaAlimentacionHigiene from '@/components/sections/AcompanaAlimentacionHigiene';
 import AcompanaSituacionHogar from '@/components/sections/AcompanaSituacionHogar';
+import AcompanaAccionesSeguimiento from '@/components/sections/AcompanaAccionesSeguimiento';
 import {
   RESPONSABLES_DEMO,
   type ResponsableSisa,
@@ -520,6 +521,16 @@ export default function AcompanaView({
                   <AcompanaSituacionHogar
                     key={`situacion-hogar-${numeroVisita}`}
                     visita={numeroVisita}
+                  />
+                  <AcompanaAccionesSeguimiento
+                    key={`acciones-seguimiento-${numeroVisita}`}
+                    visita={numeroVisita}
+                    esUltimaVisita={
+                      (planAcompanamiento === '6_meses' &&
+                        numeroVisita === 6) ||
+                      (planAcompanamiento === '12_meses' &&
+                        numeroVisita === 12)
+                    }
                   />
                   <AcompanaCondicionesHogar active={numeroVisita === 1} />
                 </>
