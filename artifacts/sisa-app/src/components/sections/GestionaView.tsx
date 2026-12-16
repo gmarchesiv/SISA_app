@@ -1,4 +1,5 @@
-import { type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
+import type { Caso } from '@workspace/api-client-react';
 import {
   ArrowLeft,
   ClipboardList,
@@ -41,8 +42,43 @@ export default function GestionaView({
   activeSubSection,
   onSelectSubSection,
 }: GestionaViewProps) {
+  const [casoEnGestion, setCasoEnGestion] = useState<Caso | null>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
+
+  if (casoEnGestion) {
+    const nombreParticipante =
+      `${casoEnGestion.apellidosParticipante}, ${casoEnGestion.nombresParticipante}`;
+    const edad = `${casoEnGestion.edad} ${
+      casoEnGestion.edad === 1 ? 'año' : 'años'
+    }`;
+
+    return (
+      <section
+        aria-label="Gestiona -Anemia"
+        className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
+      >
+        <h1
+          data-testid="heading-gestiona-anemia"
+          className="font-[Montserrat] text-2xl font-bold tracking-tight text-[#000077]"
+        >
+          Gestiona -Anemia
+        </h1>
+        <p
+          data-testid="text-participante-en-gestion"
+          className="mt-6 text-lg font-semibold text-[#000077]"
+        >
+          {nombreParticipante}
+        </p>
+        <p
+          data-testid="text-edad-participante-en-gestion"
+          className="mt-1 text-base text-[#4D4D51]"
+        >
+          {edad}
+        </p>
+      </section>
+    );
+  }
 
   if (currentSubItem) {
     const SubIcon = currentSubItem.icon;
@@ -68,7 +104,9 @@ export default function GestionaView({
           </button>
         </div>
         <div className="flex-1">
-          {currentSubItem.id === 'anemia' && <GestionaAnemiaLookup />}
+          {currentSubItem.id === 'anemia' && (
+            <GestionaAnemiaLookup onManageCase={setCasoEnGestion} />
+          )}
         </div>
       </section>
     );
