@@ -54,6 +54,11 @@ export default function GestionaView({
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
     useState<ResponsableSisa | null>(null);
+  const [contactoLlamada, setContactoLlamada] = useState<string | null>(null);
+  const [segundoContacto, setSegundoContacto] = useState<string | null>(null);
+  const [asistioEstablecimiento, setAsistioEstablecimiento] = useState<
+    string | null
+  >(null);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -262,6 +267,143 @@ export default function GestionaView({
                 className="h-11 w-full max-w-2xl cursor-default rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] px-3.5 text-sm text-[#000077] placeholder:text-[#4D4D51]/50 focus:outline-none"
               />
             </div>
+
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                3. ¿Se logró el contacto por llamada con el adolescente o su
+                apoderado?
+              </legend>
+              <div className="flex flex-wrap gap-3">
+                {[
+                  { value: 'si', label: 'Sí' },
+                  { value: 'no_contesta', label: 'No contesta' },
+                  {
+                    value: 'numero_errado_apagado',
+                    label: 'Número errado o apagado',
+                  },
+                  {
+                    value: 'no_quiere_continuar',
+                    label: 'La persona no quiere continuar',
+                  },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                      contactoLlamada === option.value
+                        ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                        : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="contacto-llamada-gestiona"
+                      value={option.value}
+                      checked={contactoLlamada === option.value}
+                      data-testid={`radio-contacto-llamada-${option.value}`}
+                      onChange={() => {
+                        setContactoLlamada(option.value);
+                        setSegundoContacto(null);
+                        setAsistioEstablecimiento(null);
+                      }}
+                      className="accent-[#000077]"
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {contactoLlamada === 'si' && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                  4. ¿El adolescente derivado acudió al establecimiento de
+                  destino? *
+                </legend>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { value: 'si', label: 'Sí' },
+                    { value: 'no', label: 'No' },
+                    { value: 'pendiente', label: 'Pendiente' },
+                  ].map((option) => (
+                    <label
+                      key={option.value}
+                      className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                        asistioEstablecimiento === option.value
+                          ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                          : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="asistio-establecimiento-gestiona"
+                        value={option.value}
+                        checked={asistioEstablecimiento === option.value}
+                        data-testid={`radio-asistio-establecimiento-${option.value}`}
+                        onChange={() => setAsistioEstablecimiento(option.value)}
+                        className="accent-[#000077]"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {(contactoLlamada === 'no_contesta' ||
+              contactoLlamada === 'numero_errado_apagado') && (
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold text-[#000077] sm:text-base">
+                  ¿Se le contactará una segunda vez?
+                </legend>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { value: 'si', label: 'Sí' },
+                    { value: 'no', label: 'No' },
+                  ].map((option) => (
+                    <label
+                      key={option.value}
+                      className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+                        segundoContacto === option.value
+                          ? 'border-[#1367FF] bg-[#1367FF]/[0.06] text-[#000077]'
+                          : 'border-[#4D4D51]/20 text-[#4D4D51] hover:border-[#1367FF]/50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="segundo-contacto-gestiona"
+                        value={option.value}
+                        checked={segundoContacto === option.value}
+                        data-testid={`radio-segundo-contacto-${option.value}`}
+                        onChange={() => setSegundoContacto(option.value)}
+                        className="accent-[#000077]"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {(contactoLlamada === 'no_quiere_continuar' ||
+              segundoContacto === 'si') && (
+              <p
+                data-testid="status-gestiona-caso-cerrado"
+                role="status"
+                className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+              >
+                Se terminó la fase Gestiona. Se cierra el caso
+              </p>
+            )}
+
+            {segundoContacto === 'no' && (
+              <p
+                data-testid="status-gestiona-caso-pendiente"
+                role="status"
+                className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/[0.06] px-4 py-3 text-sm font-semibold text-[#000077]"
+              >
+                Caso en estado pendiente
+              </p>
+            )}
           </div>
         </form>
       </section>
