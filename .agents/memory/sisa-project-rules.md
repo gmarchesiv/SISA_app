@@ -31,9 +31,9 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user asked to copy the infant ficha and include both ages based on the existing saved case age.
   **How to apply:** Keep the copied questions until the user refines them; route cases with completed age 1 or 2 to this title.
 
-- The Adolescentes, Menores de 1 año, and Niños de 1 y 2 años Acompaña fichas should not show trailing asterisks on question labels.
+- The Gestantes, Adolescentes, Menores de 1 año, and Niños de 1 y 2 años Acompaña fichas should not show trailing asterisks on question labels.
   **Why:** The user clarified that the asterisks were mistakes in these cohorts.
-  **How to apply:** Remove terminal required markers for these three fichas only; preserve markers in other cohorts unless asked.
+  **How to apply:** Remove terminal required markers for these four fichas only; preserve markers in other cohorts unless asked.
 
 - Identify Acompaña participant cohorts through the ficha title; do not add a second anemia-classification display to repeat the cohort.
   **Why:** The user clarified that “classification” meant the adolescent cohort and chose to leave the development-only anemia-result field unused.

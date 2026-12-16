@@ -6,6 +6,7 @@ interface AcompanaTriajeVisitaProps {
   esMenor?: boolean;
   esAdolescente?: boolean;
   esFichaNinosPequenos?: boolean;
+  omitirAsteriscos?: boolean;
   esNinoUnoDos?: boolean;
   sexoParticipante?: 'Masculino' | 'Femenino';
 }
@@ -120,6 +121,7 @@ export default function AcompanaTriajeVisita({
   esMenor = false,
   esAdolescente = false,
   esFichaNinosPequenos = false,
+  omitirAsteriscos = false,
   esNinoUnoDos = false,
   sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
@@ -365,8 +367,9 @@ export default function AcompanaTriajeVisita({
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
               {11 + numeroAdicional}.{' '}
               {esMenor
-                ? '¿Acudió a su control de salud? *'
-                : '¿Acudió a su control prenatal? *'}
+                ? '¿Acudió a su control de salud?'
+                : '¿Acudió a su control prenatal?'}
+              {omitirAsteriscos ? '' : ' *'}
             </legend>
             <div className="flex flex-wrap gap-3">
               {[

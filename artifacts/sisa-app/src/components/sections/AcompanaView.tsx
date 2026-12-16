@@ -182,7 +182,7 @@ export default function AcompanaView({
       casoEnAcompana.edad <= 2;
     const esFichaNinosPequenos = esMenorUnAno || esNinoUnoDos;
     const omitirAsteriscosPreguntas =
-      esAdolescente || esFichaNinosPequenos;
+      esAdolescente || esFichaNinosPequenos || casoEnAcompana.esGestante;
     const usaEstructuraAdolescentes = esAdolescente || esFichaNinosPequenos;
     const ajusteNumeroPreguntas = esFichaNinosPequenos ? 1 : 0;
     const numeroAdicionalBase = usaEstructuraAdolescentes
@@ -682,6 +682,7 @@ export default function AcompanaView({
                     esMenor={esMenor}
                     esAdolescente={usaEstructuraAdolescentes}
                     esFichaNinosPequenos={esFichaNinosPequenos}
+                    omitirAsteriscos={omitirAsteriscosPreguntas}
                     esNinoUnoDos={esNinoUnoDos}
                     sexoParticipante={sexoParticipante}
                   />
@@ -734,6 +735,7 @@ export default function AcompanaView({
                     esMenor={esMenor}
                     esAdolescente={usaEstructuraAdolescentes}
                     esFichaNinosPequenos={esFichaNinosPequenos}
+                    omitirAsteriscos={omitirAsteriscosPreguntas}
                     numeroAdicional={numeroAdicional}
                   />
                 </>

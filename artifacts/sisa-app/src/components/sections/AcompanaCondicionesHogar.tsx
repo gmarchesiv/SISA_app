@@ -6,6 +6,7 @@ interface AcompanaCondicionesHogarProps {
   esMenor?: boolean;
   esAdolescente?: boolean;
   esFichaNinosPequenos?: boolean;
+  omitirAsteriscos?: boolean;
   numeroAdicional?: number;
 }
 
@@ -149,6 +150,7 @@ export default function AcompanaCondicionesHogar({
   esMenor = false,
   esAdolescente = false,
   esFichaNinosPequenos = false,
+  omitirAsteriscos = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaCondicionesHogarProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -211,7 +213,7 @@ export default function AcompanaCondicionesHogar({
             {question.number + numeroAdicional}.{' '}
             {esMenor && question.key === 'seguro'
               ? 'Seguro de salud del menor'
-              : esFichaNinosPequenos || esAdolescente
+              : esFichaNinosPequenos || esAdolescente || omitirAsteriscos
                 ? question.label.replace(/ \*$/, '')
                 : question.label}
           </legend>
@@ -338,7 +340,9 @@ export default function AcompanaCondicionesHogar({
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
               {35 + numeroAdicional}. Programas sociales que recibe el hogar
-              {esFichaNinosPequenos || esAdolescente ? '' : ' *'}
+              {esFichaNinosPequenos || esAdolescente || omitirAsteriscos
+                ? ''
+                : ' *'}
             </legend>
             <AcompanaMultiSelectDropdown
               ariaLabel="Seleccionar programas sociales"
@@ -372,7 +376,9 @@ export default function AcompanaCondicionesHogar({
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
               {36 + numeroAdicional}. Tiempo de traslado al establecimiento de salud más cercano
-              {esFichaNinosPequenos || esAdolescente ? '' : ' *'}
+              {esFichaNinosPequenos || esAdolescente || omitirAsteriscos
+                ? ''
+                : ' *'}
             </legend>
             <div className="flex flex-col gap-3">
               {TRANSPORT_TIME_OPTIONS.map((option) => (
