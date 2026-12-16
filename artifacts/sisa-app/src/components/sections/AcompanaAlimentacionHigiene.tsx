@@ -87,7 +87,7 @@ export default function AcompanaAlimentacionHigiene({
             {esNinoUnoDos && question.key === 'alimentos_hierro'
               ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)?'
               : esFichaNinosPequenos && question.key === 'alimentos_hierro'
-                ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)? *'
+                ? '¿Come a diario alimentos de origen animal ricos en hierro (sangrecita, hígado, bazo, pescado, carnes)?'
               : esMenor
                 ? question.label.replaceAll('la gestante', 'el menor')
                 : question.label}

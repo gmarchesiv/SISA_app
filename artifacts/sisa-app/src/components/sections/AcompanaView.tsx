@@ -430,7 +430,7 @@ export default function AcompanaView({
 
               <fieldset className="mt-7 space-y-3">
                 <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                  3. ¿Se logró el contacto?{esNinoUnoDos ? '' : ' *'}
+                  3. ¿Se logró el contacto?{esFichaNinosPequenos ? '' : ' *'}
                 </legend>
                 <div className="flex flex-col gap-3">
                   {[
@@ -688,7 +688,6 @@ export default function AcompanaView({
                     visita={numeroVisita}
                     esMenor={esMenor}
                     esFichaNinosPequenos={esFichaNinosPequenos}
-                    esNinoUnoDos={esNinoUnoDos}
                     numeroAdicional={numeroAdicionalSuplementacion}
                   />
                   {usaEstructuraAdolescentes && (
@@ -697,7 +696,7 @@ export default function AcompanaView({
                       numeroCaso={casoEnAcompana.numeroCaso}
                       visita={numeroVisita}
                       numeroAdicional={esFichaNinosPequenos ? 1 : 0}
-                      esNinoUnoDos={esNinoUnoDos}
+                      esFichaNinosPequenos={esFichaNinosPequenos}
                     />
                   )}
                   <AcompanaAlimentacionHigiene
@@ -730,7 +729,6 @@ export default function AcompanaView({
                     esMenor={esMenor}
                     esAdolescente={usaEstructuraAdolescentes}
                     esFichaNinosPequenos={esFichaNinosPequenos}
-                    esNinoUnoDos={esNinoUnoDos}
                     numeroAdicional={numeroAdicional}
                   />
                 </>

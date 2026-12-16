@@ -266,7 +266,6 @@ export default function AcompanaTriajeVisita({
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {10 + numeroAdicional}. ¿Tiene alguna otra condición de salud?
-          {esFichaNinosPequenos && !esNinoUnoDos ? ' *' : ''}
         </legend>
         {esFichaNinosPequenos ? (
           <AcompanaMultiSelectDropdown
