@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AcompanaMultiSelectDropdown from '@/components/sections/AcompanaMultiSelectDropdown';
 
 interface AcompanaCondicionesHogarProps {
   active: boolean;
@@ -332,38 +333,13 @@ export default function AcompanaCondicionesHogar({
             <legend className="text-sm font-semibold text-[#000077] sm:text-base">
               37. Programas sociales que recibe el hogar *
             </legend>
-            <details className="w-full max-w-md rounded-lg border border-[#4D4D51]/25 bg-white">
-              <summary
-                aria-label="Seleccionar programas sociales"
-                className="cursor-pointer px-3.5 py-3 text-sm text-[#000077]"
-              >
-                {socialPrograms.length > 0
-                  ? ADOLESCENT_SOCIAL_PROGRAMS.filter((program) =>
-                      socialPrograms.includes(program.value),
-                    )
-                      .map((program) => program.label)
-                      .join(', ')
-                  : 'Seleccionar una o más opciones'}
-              </summary>
-              <div className="space-y-3 border-t border-[#000077]/10 px-3.5 py-3">
-                {ADOLESCENT_SOCIAL_PROGRAMS.map((program) => (
-                  <label
-                    key={program.value}
-                    className="flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
-                  >
-                    <input
-                      type="checkbox"
-                      value={program.value}
-                      checked={socialPrograms.includes(program.value)}
-                      data-testid={`checkbox-programa-social-adolescente-${program.value}`}
-                      onChange={() => toggleSocialProgram(program.value)}
-                      className="accent-[#000077]"
-                    />
-                    {program.label}
-                  </label>
-                ))}
-              </div>
-            </details>
+            <AcompanaMultiSelectDropdown
+              ariaLabel="Seleccionar programas sociales"
+              testIdPrefix="checkbox-programa-social-adolescente"
+              options={ADOLESCENT_SOCIAL_PROGRAMS}
+              selectedValues={socialPrograms}
+              onToggle={toggleSocialProgram}
+            />
             {socialPrograms.includes('otro') && (
               <div className="space-y-2">
                 <label

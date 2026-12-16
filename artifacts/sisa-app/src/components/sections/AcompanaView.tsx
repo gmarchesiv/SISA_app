@@ -677,12 +677,14 @@ export default function AcompanaView({
                     key={`situacion-hogar-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    esAdolescente={esAdolescente}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaAccionesSeguimiento
                     key={`acciones-seguimiento-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    esAdolescente={esAdolescente}
                     numeroAdicional={numeroAdicional}
                     esUltimaVisita={
                       (planAcompanamiento === '6_meses' &&

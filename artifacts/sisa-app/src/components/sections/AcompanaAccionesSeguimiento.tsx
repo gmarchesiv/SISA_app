@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import AcompanaMultiSelectDropdown from '@/components/sections/AcompanaMultiSelectDropdown';
 
 interface AcompanaAccionesSeguimientoProps {
   visita: number;
   esUltimaVisita: boolean;
   esMenor?: boolean;
+  esAdolescente?: boolean;
   numeroAdicional?: number;
 }
 
@@ -83,12 +85,25 @@ export default function AcompanaAccionesSeguimiento({
   visita,
   esUltimaVisita,
   esMenor = false,
+  esAdolescente = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaAccionesSeguimientoProps) {
   const [acciones, setAcciones] = useState<string[]>([]);
   const [seguimiento, setSeguimiento] = useState<string[]>([]);
   const [fechaProximaVisita, setFechaProximaVisita] = useState('');
   const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
+  const actionOptions = ACCIONES_SISA.map((accion) => ({
+    value: accion.value,
+    label:
+      esMenor && accion.value === 'coordino_control'
+        ? 'Se coordinó el control de salud del menor o una consulta médica'
+        : accion.label,
+  }));
+  const followupOptions = SEGUIMIENTO_FAMILIA.map((opcion) => ({
+    value: opcion.value,
+    label: opcion.label,
+    disabled: opcion.value === 'cierre_plan' && !esUltimaVisita,
+  }));
 
   return (
     <section
@@ -112,43 +127,61 @@ export default function AcompanaAccionesSeguimiento({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {23 + numeroAdicional}. Acciones realizadas por el personal de SISA en esta visita
         </legend>
-        <div className="flex flex-col gap-3">
-          {ACCIONES_SISA.map((accion) => (
-            <label
-              key={accion.value}
-              className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
-            >
-              <input
-                type="checkbox"
-                value={accion.value}
-                checked={acciones.includes(accion.value)}
-                data-testid={`checkbox-accion-sisa-${accion.value}-${visita}`}
-                onChange={() =>
-                  toggleSelection(acciones, setAcciones, accion.value)
-                }
-                className="accent-[#000077]"
-              />
-              {esMenor && accion.value === 'coordino_control'
-                ? 'Se coordinó el control de salud del menor o una consulta médica'
-                : accion.label}
-            </label>
-          ))}
-        </div>
+        {esAdolescente ? (
+          <AcompanaMultiSelectDropdown
+            ariaLabel="Seleccionar acciones realizadas por el personal de SISA"
+            testIdPrefix={`checkbox-accion-sisa-${visita}`}
+            options={actionOptions}
+            selectedValues={acciones}
+            onToggle={(value) =>
+              toggleSelection(acciones, setAcciones, value)
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {actionOptions.map((accion) => (
+              <label
+                key={accion.value}
+                className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+              >
+                <input
+                  type="checkbox"
+                  value={accion.value}
+                  checked={acciones.includes(accion.value)}
+                  data-testid={`checkbox-accion-sisa-${accion.value}-${visita}`}
+                  onChange={() =>
+                    toggleSelection(acciones, setAcciones, accion.value)
+                  }
+                  className="accent-[#000077]"
+                />
+                {accion.label}
+              </label>
+            ))}
+          </div>
+        )}
       </fieldset>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {24 + numeroAdicional}. Seguimiento acordado con la familia
         </legend>
-        <div className="flex flex-col gap-3">
-          {SEGUIMIENTO_FAMILIA.map((opcion) => {
-            const disabled =
-              opcion.value === 'cierre_plan' && !esUltimaVisita;
-            return (
+        {esAdolescente ? (
+          <AcompanaMultiSelectDropdown
+            ariaLabel="Seleccionar seguimiento acordado con la familia"
+            testIdPrefix={`checkbox-seguimiento-familia-${visita}`}
+            options={followupOptions}
+            selectedValues={seguimiento}
+            onToggle={(value) =>
+              toggleSelection(seguimiento, setSeguimiento, value)
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {followupOptions.map((opcion) => (
               <label
                 key={opcion.value}
                 className={`inline-flex items-center gap-2 text-sm ${
-                  disabled
+                  opcion.disabled
                     ? 'cursor-not-allowed text-[#4D4D51]/55'
                     : 'cursor-pointer text-[#4D4D51]'
                 }`}
@@ -157,7 +190,7 @@ export default function AcompanaAccionesSeguimiento({
                   type="checkbox"
                   value={opcion.value}
                   checked={seguimiento.includes(opcion.value)}
-                  disabled={disabled}
+                  disabled={opcion.disabled}
                   data-testid={`checkbox-seguimiento-familia-${opcion.value}-${visita}`}
                   onChange={() =>
                     toggleSelection(seguimiento, setSeguimiento, opcion.value)
@@ -166,9 +199,9 @@ export default function AcompanaAccionesSeguimiento({
                 />
                 {opcion.label}
               </label>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </fieldset>
 
       {esUltimaVisita ? (

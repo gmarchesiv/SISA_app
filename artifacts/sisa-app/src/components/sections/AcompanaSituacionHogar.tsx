@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import AcompanaMultiSelectDropdown from '@/components/sections/AcompanaMultiSelectDropdown';
 
 interface AcompanaSituacionHogarProps {
   visita: number;
   esMenor?: boolean;
+  esAdolescente?: boolean;
   numeroAdicional?: number;
 }
 
@@ -43,11 +45,19 @@ const SITUACIONES_HOGAR = [
 export default function AcompanaSituacionHogar({
   visita,
   esMenor = false,
+  esAdolescente = false,
   numeroAdicional: numeroAdicionalProp,
 }: AcompanaSituacionHogarProps) {
   const [situaciones, setSituaciones] = useState<string[]>([]);
   const [otraSituacion, setOtraSituacion] = useState('');
   const numeroAdicional = numeroAdicionalProp ?? (esMenor ? 1 : 0);
+  const situationOptions = SITUACIONES_HOGAR.map((situacion) => ({
+    value: situacion.value,
+    label:
+      esMenor && situacion.value === 'tristeza_ansiedad_cansancio'
+        ? 'Tristeza, ansiedad o cansancio del menor o de quien lo cuida'
+        : situacion.label,
+  }));
 
   function toggleSituacion(value: string) {
     setSituaciones((current) =>
@@ -79,26 +89,34 @@ export default function AcompanaSituacionHogar({
         <legend className="text-sm font-semibold text-[#000077] sm:text-base">
           {22 + numeroAdicional}. ¿Se identificó alguna de estas situaciones en el hogar?
         </legend>
-        <div className="flex flex-col gap-3">
-          {SITUACIONES_HOGAR.map((situacion) => (
-            <label
-              key={situacion.value}
-              className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
-            >
-              <input
-                type="checkbox"
-                value={situacion.value}
-                checked={situaciones.includes(situacion.value)}
-                data-testid={`checkbox-situacion-hogar-${situacion.value}-${visita}`}
-                onChange={() => toggleSituacion(situacion.value)}
-                className="accent-[#000077]"
-              />
-              {esMenor && situacion.value === 'tristeza_ansiedad_cansancio'
-                ? 'Tristeza, ansiedad o cansancio del menor o de quien lo cuida'
-                : situacion.label}
-            </label>
-          ))}
-        </div>
+        {esAdolescente ? (
+          <AcompanaMultiSelectDropdown
+            ariaLabel="Seleccionar situaciones identificadas en el hogar"
+            testIdPrefix={`checkbox-situacion-hogar-${visita}`}
+            options={situationOptions}
+            selectedValues={situaciones}
+            onToggle={toggleSituacion}
+          />
+        ) : (
+          <div className="flex flex-col gap-3">
+            {situationOptions.map((situacion) => (
+              <label
+                key={situacion.value}
+                className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4D4D51]"
+              >
+                <input
+                  type="checkbox"
+                  value={situacion.value}
+                  checked={situaciones.includes(situacion.value)}
+                  data-testid={`checkbox-situacion-hogar-${situacion.value}-${visita}`}
+                  onChange={() => toggleSituacion(situacion.value)}
+                  className="accent-[#000077]"
+                />
+                {situacion.label}
+              </label>
+            ))}
+          </div>
+        )}
         {situaciones.includes('otra') && (
           <div className="space-y-2">
             <label
