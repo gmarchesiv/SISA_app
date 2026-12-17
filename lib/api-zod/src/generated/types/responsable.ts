@@ -9,6 +9,8 @@
 export interface Responsable {
   id: number;
   idCliente: number;
+  /** @nullable */
+  correo: string | null;
   nombre: string;
   apellido: string;
   cargo: string;

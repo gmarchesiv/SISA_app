@@ -7,6 +7,7 @@ export const responsableTable = pgTable("Responsable", {
   apellido: text("apellido").notNull(),
   cargo: text("cargo").notNull(),
   idCliente: integer("cliente_id").notNull().default(0),
+  correo: text("correo"),
 });
 
 export const insertResponsableSchema = createInsertSchema(
