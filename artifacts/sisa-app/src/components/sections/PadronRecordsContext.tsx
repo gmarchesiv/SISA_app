@@ -12,6 +12,7 @@ export interface ApoderadoRecord {
   apellidos: string;
   nombres: string;
   telefono: string;
+  correo: string;
 }
 
 export interface ParticipanteRecord {
@@ -31,6 +32,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     apellidos: 'Chávez Medina',
     nombres: 'Rosaura',
     telefono: '932714685',
+    correo: 'rosaura.chavez@apoderado.pe',
   },
   {
     id: '2',
@@ -38,6 +40,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     apellidos: 'Condori Flores',
     nombres: 'Miguel Ángel',
     telefono: '987326451',
+    correo: 'miguel.condori@apoderado.pe',
   },
   {
     id: '3',
@@ -45,6 +48,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     apellidos: 'Vargas Luna',
     nombres: 'Elena Patricia',
     telefono: '951680234',
+    correo: 'elena.vargas@apoderado.pe',
   },
   {
     id: '4',
@@ -52,6 +56,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     apellidos: 'Rojas Ccahuana',
     nombres: 'Luis Fernando',
     telefono: '974205863',
+    correo: 'luis.rojas@apoderado.pe',
   },
 ];
 

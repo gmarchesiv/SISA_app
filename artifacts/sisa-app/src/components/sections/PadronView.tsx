@@ -59,6 +59,7 @@ interface PhoneEditableRecord {
   nombre: string;
   dni: string;
   telefono: string;
+  correo?: string;
 }
 
 function PhoneRecordsEditor({
@@ -110,6 +111,11 @@ function PhoneRecordsEditor({
             <p className="mt-0.5 text-xs text-[#4D4D51]">
               DNI: {record.dni}
             </p>
+            {record.correo && (
+              <p className="mt-0.5 truncate text-xs text-[#4D4D51]">
+                Correo: {record.correo}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label
@@ -237,6 +243,7 @@ export default function PadronView({ selection, onSelect }: PadronViewProps) {
                 nombre: `${record.apellidos}, ${record.nombres}`,
                 dni: record.dni,
                 telefono: record.telefono,
+                correo: record.correo,
               }))}
               onSave={updateApoderadoPhone}
             />
