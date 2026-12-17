@@ -735,6 +735,7 @@ export default function AcompanaView({
                     key={`acciones-seguimiento-${numeroVisita}`}
                     visita={numeroVisita}
                     esMenor={esMenor}
+                    esMenorUnAno={esMenorUnAno}
                     esNinoUnoDos={esNinoUnoDos}
                     esNinoTresCuatro={esNinoTresCuatro}
                     esAdolescente={usaEstructuraAdolescentes}

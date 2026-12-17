@@ -5,6 +5,7 @@ interface AcompanaAccionesSeguimientoProps {
   visita: number;
   esUltimaVisita: boolean;
   esMenor?: boolean;
+  esMenorUnAno?: boolean;
   esNinoUnoDos?: boolean;
   esNinoTresCuatro?: boolean;
   esAdolescente?: boolean;
@@ -88,6 +89,7 @@ export default function AcompanaAccionesSeguimiento({
   visita,
   esUltimaVisita,
   esMenor = false,
+  esMenorUnAno = false,
   esNinoUnoDos = false,
   esNinoTresCuatro = false,
   esAdolescente = false,
@@ -102,7 +104,7 @@ export default function AcompanaAccionesSeguimiento({
     value: accion.value,
     label:
       accion.value === 'coordino_control'
-        ? esNinoTresCuatro || esNinoUnoDos
+        ? esMenorUnAno || esNinoUnoDos || esNinoTresCuatro
           ? 'Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica'
           : esMenor
             ? 'Se coordinó el control de salud del menor o una consulta médica'
