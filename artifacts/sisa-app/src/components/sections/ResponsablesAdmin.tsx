@@ -259,7 +259,7 @@ export default function ResponsablesAdmin() {
           <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['ID', 'Nombre', 'Apellido', 'Cargo', 'Correo', 'Cliente ID', 'ID rol', 'Acciones'].map((heading) => (
+                {['ID', 'Nombre', 'Apellido', 'Cargo', 'Correo', 'Cliente', 'ID rol', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -287,9 +287,8 @@ export default function ResponsablesAdmin() {
                   <td className="px-4 py-3">{responsable.cargo}</td>
                   <td className="px-4 py-3">{responsable.correo ?? '—'}</td>
                   <td className="px-4 py-3">
-                    {responsable.idCliente === 0
-                      ? '0 · Sin cliente'
-                      : `${responsable.idCliente} · ${clienteNames.get(responsable.idCliente) ?? 'Cliente'}`}
+                    {clienteNames.get(responsable.idCliente) ??
+                      (responsable.idCliente === 0 ? 'SISA' : 'Cliente')}
                   </td>
                   <td className="px-4 py-3">
                     {responsable.idRol} · {roleNames.get(responsable.idRol) ?? 'Rol'}
@@ -405,12 +404,15 @@ export default function ResponsablesAdmin() {
                       className={fieldClassName}
                       {...form.register('idCliente', { valueAsNumber: true })}
                     >
-                      <option value={0}>0 · Sin cliente</option>
-                      {clientes.map((cliente) => (
-                        <option key={cliente.id} value={cliente.id}>
-                          {cliente.id} · {cliente.razonSocial}
-                        </option>
-                      ))}
+                      {clientes.length === 0 ? (
+                        <option value={0}>SISA</option>
+                      ) : (
+                        clientes.map((cliente) => (
+                          <option key={cliente.id} value={cliente.id}>
+                            {cliente.razonSocial}
+                          </option>
+                        ))
+                      )}
                     </select>
                     {clientesQuery.isError && (
                       <FieldError>No se pudieron cargar los clientes.</FieldError>
