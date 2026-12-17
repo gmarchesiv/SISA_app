@@ -31,8 +31,9 @@ export default function UnidadesAdmin() {
   const updateUnidad = useUpdateUnidad();
   const deleteUnidad = useDeleteUnidad();
 
+  const [selectedClienteId, setSelectedClienteId] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
-  const [idCliente, setIdCliente] = useState('');
+  const [formClienteId, setFormClienteId] = useState('');
   const [unidadNombre, setUnidadNombre] = useState('');
   const [idDepartamento, setIdDepartamento] = useState('');
   const [idProvincia, setIdProvincia] = useState('');
@@ -48,10 +49,6 @@ export default function UnidadesAdmin() {
   const provincias = ubigeoQuery.data?.provincias ?? [];
   const distritos = ubigeoQuery.data?.distritos ?? [];
 
-  const clienteById = useMemo(
-    () => new Map(clientes.map((c) => [c.id, c.razonSocial])),
-    [clientes],
-  );
   const departamentoById = useMemo(
     () => new Map(departamentos.map((d) => [d.id, d.nombre])),
     [departamentos],
@@ -65,6 +62,14 @@ export default function UnidadesAdmin() {
     [distritos],
   );
 
+  const selectedClienteNum = Number(selectedClienteId) || 0;
+  const unidadesFiltradas = useMemo(() => {
+    if (!selectedClienteNum) return [];
+    return (unidadesQuery.data ?? []).filter(
+      (item) => item.idCliente === selectedClienteNum,
+    );
+  }, [unidadesQuery.data, selectedClienteNum]);
+
   const selectedDepId = Number(idDepartamento) || 0;
   const selectedProvId = Number(idProvincia) || 0;
 
@@ -76,7 +81,7 @@ export default function UnidadesAdmin() {
     : [];
 
   function openCreateDialog() {
-    setIdCliente('');
+    setFormClienteId(selectedClienteId);
     setUnidadNombre('');
     setIdDepartamento('');
     setIdProvincia('');
@@ -87,7 +92,7 @@ export default function UnidadesAdmin() {
   }
 
   function openEditDialog(item: Unidad) {
-    setIdCliente(String(item.idCliente));
+    setFormClienteId(String(item.idCliente));
     setUnidadNombre(item.unidad);
     setIdDepartamento(String(item.idDepartamento));
     setIdProvincia(String(item.idProvincia));
@@ -106,7 +111,7 @@ export default function UnidadesAdmin() {
     event.preventDefault();
     if (!dialog || (dialog.type !== 'create' && dialog.type !== 'edit')) return;
 
-    const parsedCliente = Number(idCliente);
+    const parsedCliente = Number(formClienteId);
     const parsedDep = Number(idDepartamento);
     const parsedProv = Number(idProvincia);
     const parsedDist = Number(idDistrito);
@@ -142,6 +147,9 @@ export default function UnidadesAdmin() {
         await createUnidad.mutateAsync({ data });
         setStatusMessage('Unidad de negocio creada.');
       }
+      if (!selectedClienteId) {
+        setSelectedClienteId(String(parsedCliente));
+      }
       await queryClient.invalidateQueries({
         queryKey: getListUnidadesQueryKey(),
       });
@@ -170,19 +178,49 @@ export default function UnidadesAdmin() {
     }
   }
 
-  const unidades = unidadesQuery.data ?? [];
+  const isLoading =
+    unidadesQuery.isLoading || clientesQuery.isLoading || ubigeoQuery.isLoading;
 
   return (
-    <div className="mt-6 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-[Montserrat] text-base font-bold text-[#000077]">
-            Unidades de negocio registradas
-          </h2>
-          <p className="mt-1 text-sm text-[#4D4D51]">
-            Administre las unidades asociadas a cada cliente y su ubicación.
-          </p>
+    <div className="mt-6 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="w-full max-w-md space-y-1.5">
+          <label
+            htmlFor="filtro-cliente-unidades"
+            className="block text-sm font-semibold text-[#000077]"
+          >
+            Cliente
+          </label>
+          <div className="relative">
+            <select
+              id="filtro-cliente-unidades"
+              data-testid="select-filtro-cliente-unidades"
+              value={selectedClienteId}
+              disabled={clientesQuery.isLoading || clientesQuery.isError}
+              onChange={(event) => {
+                setSelectedClienteId(event.target.value);
+                setStatusMessage('');
+              }}
+              className="h-11 w-full appearance-none rounded-lg border border-[#4D4D51]/25 bg-white pl-3.5 pr-9 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20 disabled:cursor-not-allowed disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50"
+            >
+              <option value="">
+                {clientesQuery.isLoading
+                  ? 'Cargando clientes...'
+                  : 'Seleccionar cliente...'}
+              </option>
+              {clientes.map((cliente) => (
+                <option key={cliente.id} value={cliente.id}>
+                  {cliente.razonSocial}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4D4D51]/70"
+              aria-hidden="true"
+            />
+          </div>
         </div>
+
         <button
           type="button"
           data-testid="button-create-unidad"
@@ -199,11 +237,22 @@ export default function UnidadesAdmin() {
           {statusMessage}
         </p>
       )}
-      {unidadesQuery.isLoading && (
-        <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
-          Cargando unidades de negocio...
-        </p>
+
+      {clientesQuery.isError && (
+        <div className="rounded-xl border border-[#FC7000]/30 bg-white p-4">
+          <p className="text-sm text-[#FC7000]" role="alert">
+            No se pudieron cargar los clientes: {clientesQuery.error.message}
+          </p>
+          <button
+            type="button"
+            onClick={() => void clientesQuery.refetch()}
+            className="mt-3 text-sm font-semibold text-[#000077] underline"
+          >
+            Reintentar
+          </button>
+        </div>
       )}
+
       {unidadesQuery.isError && (
         <div className="rounded-xl border border-[#FC7000]/30 bg-white p-4">
           <p className="text-sm text-[#FC7000]" role="alert">
@@ -219,96 +268,70 @@ export default function UnidadesAdmin() {
           </button>
         </div>
       )}
-      {unidadesQuery.isSuccess && unidades.length === 0 && (
+
+      {!selectedClienteNum && !clientesQuery.isError && (
         <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
-          No hay unidades de negocio registradas.
+          Seleccione un cliente para ver sus unidades de negocio.
         </p>
       )}
-      {unidadesQuery.isSuccess && unidades.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <thead className="bg-[#000077]/[0.04] text-[#000077]">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  ID
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  ID Cliente
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Unidad
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  ID Departamento
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  ID Provincia
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  ID Distrito
-                </th>
-                <th scope="col" className="px-4 py-3 text-center font-semibold">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#000077]/10">
-              {unidades.map((item) => {
-                const clienteNombre = clienteById.get(item.idCliente);
-                const depNombre = departamentoById.get(item.idDepartamento);
-                const provNombre = provinciaById.get(item.idProvincia);
-                const distNombre = distritoById.get(item.idDistrito);
 
-                return (
+      {selectedClienteNum > 0 && isLoading && (
+        <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
+          Cargando unidades de negocio...
+        </p>
+      )}
+
+      {selectedClienteNum > 0 &&
+        !isLoading &&
+        unidadesQuery.isSuccess &&
+        unidadesFiltradas.length === 0 && (
+          <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
+            Este cliente no tiene unidades de negocio registradas.
+          </p>
+        )}
+
+      {selectedClienteNum > 0 &&
+        !isLoading &&
+        unidadesQuery.isSuccess &&
+        unidadesFiltradas.length > 0 && (
+          <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <thead className="bg-[#000077]/[0.04] text-[#000077]">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Unidad
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Departamento
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Provincia
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Distrito
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-center font-semibold"
+                  >
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#000077]/10">
+                {unidadesFiltradas.map((item) => (
                   <tr key={item.id} className="text-[#4D4D51]">
-                    <td className="px-4 py-3 font-mono text-[#000077]">
-                      {item.id}
-                    </td>
-                    <td
-                      className="px-4 py-3"
-                      title={clienteNombre ?? undefined}
-                    >
-                      <span className="font-mono text-[#000077]">
-                        {item.idCliente}
-                      </span>
-                      {clienteNombre && (
-                        <span className="ml-1.5 text-xs text-[#4D4D51]/80">
-                          ({clienteNombre})
-                        </span>
-                      )}
-                    </td>
                     <td className="px-4 py-3 font-medium text-[#000077]">
                       {item.unidad}
                     </td>
-                    <td className="px-4 py-3" title={depNombre ?? undefined}>
-                      <span className="font-mono text-[#000077]">
-                        {item.idDepartamento}
-                      </span>
-                      {depNombre && (
-                        <span className="ml-1.5 text-xs text-[#4D4D51]/80">
-                          ({depNombre})
-                        </span>
-                      )}
+                    <td className="px-4 py-3">
+                      {departamentoById.get(item.idDepartamento) ?? '—'}
                     </td>
-                    <td className="px-4 py-3" title={provNombre ?? undefined}>
-                      <span className="font-mono text-[#000077]">
-                        {item.idProvincia}
-                      </span>
-                      {provNombre && (
-                        <span className="ml-1.5 text-xs text-[#4D4D51]/80">
-                          ({provNombre})
-                        </span>
-                      )}
+                    <td className="px-4 py-3">
+                      {provinciaById.get(item.idProvincia) ?? '—'}
                     </td>
-                    <td className="px-4 py-3" title={distNombre ?? undefined}>
-                      <span className="font-mono text-[#000077]">
-                        {item.idDistrito}
-                      </span>
-                      {distNombre && (
-                        <span className="ml-1.5 text-xs text-[#4D4D51]/80">
-                          ({distNombre})
-                        </span>
-                      )}
+                    <td className="px-4 py-3">
+                      {distritoById.get(item.idDistrito) ?? '—'}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-center gap-2">
@@ -338,12 +361,11 @@ export default function UnidadesAdmin() {
                       </div>
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
       {(dialog?.type === 'create' || dialog?.type === 'edit') && (
         <div
@@ -372,21 +394,21 @@ export default function UnidadesAdmin() {
                   htmlFor="unidad-cliente"
                   className="block text-sm font-semibold text-[#000077]"
                 >
-                  ID Cliente
+                  Cliente
                 </label>
                 <div className="relative">
                   <select
                     id="unidad-cliente"
                     data-testid="select-unidad-cliente"
                     required
-                    value={idCliente}
-                    onChange={(event) => setIdCliente(event.target.value)}
+                    value={formClienteId}
+                    onChange={(event) => setFormClienteId(event.target.value)}
                     className="h-11 w-full appearance-none rounded-lg border border-[#4D4D51]/25 bg-white pl-3.5 pr-9 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20"
                   >
                     <option value="">Seleccionar cliente...</option>
                     {clientes.map((cliente) => (
                       <option key={cliente.id} value={cliente.id}>
-                        {cliente.id} — {cliente.razonSocial}
+                        {cliente.razonSocial}
                       </option>
                     ))}
                   </select>
@@ -440,7 +462,7 @@ export default function UnidadesAdmin() {
                       <option value="">Seleccionar...</option>
                       {departamentos.map((dep) => (
                         <option key={dep.id} value={dep.id}>
-                          {dep.id} — {dep.nombre}
+                          {dep.nombre}
                         </option>
                       ))}
                     </select>
@@ -474,7 +496,7 @@ export default function UnidadesAdmin() {
                       <option value="">Seleccionar...</option>
                       {provinciasFiltradas.map((prov) => (
                         <option key={prov.id} value={prov.id}>
-                          {prov.id} — {prov.nombre}
+                          {prov.nombre}
                         </option>
                       ))}
                     </select>
@@ -505,7 +527,7 @@ export default function UnidadesAdmin() {
                       <option value="">Seleccionar...</option>
                       {distritosFiltrados.map((dist) => (
                         <option key={dist.id} value={dist.id}>
-                          {dist.id} — {dist.nombre}
+                          {dist.nombre}
                         </option>
                       ))}
                     </select>
