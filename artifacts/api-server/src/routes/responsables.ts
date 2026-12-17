@@ -19,7 +19,14 @@ router.get("/responsables", async (req, res): Promise<void> => {
   if (!isDevelopmentRequest(req, res)) return;
 
   const responsables = await db
-    .select()
+    .select({
+      id: responsableTable.id,
+      idCliente: responsableTable.idCliente,
+      correo: responsableTable.correo,
+      nombre: responsableTable.nombre,
+      apellido: responsableTable.apellido,
+      cargo: responsableTable.cargo,
+    })
     .from(responsableTable)
     .orderBy(asc(responsableTable.id));
 
