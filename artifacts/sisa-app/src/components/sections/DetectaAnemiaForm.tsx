@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
-import { useCreateCaso, type Caso, type CasoInput } from '@workspace/api-client-react';
+import {
+  useCreateCaso,
+  useListUbigeoCatalogos,
+  type Caso,
+  type CasoInput,
+} from '@workspace/api-client-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
 import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnAno';
@@ -38,87 +43,6 @@ export function isAdultMaleOutsideEnabledRange(
 ): boolean {
   return sexo === 'Masculino' && age !== null && age > 17;
 }
-
-// Placeholder UBIGEO hierarchy with altitudes (msnm) until linked to DB UBIGEO tables
-const UBIGEO_DEMO: Record<string, Record<string, Record<string, number>>> = {
-  Áncash: {
-    Huari: {
-      'San Marcos': 2964,
-      'Chavín de Huántar': 3180,
-      Huachis: 3268,
-      Huari: 3149,
-    },
-    Huaraz: {
-      Huaraz: 3052,
-      Independencia: 3052,
-      Jangas: 2825,
-    },
-  },
-  Apurímac: {
-    Cotabambas: {
-      Challhuahuacho: 3698,
-      Tambobamba: 3250,
-      Coyllurqui: 3165,
-      Haquira: 3671,
-    },
-    Abancay: {
-      Abancay: 2378,
-      Tamburco: 2581,
-      Curahuasi: 2688,
-    },
-  },
-  Cajamarca: {
-    Cajamarca: {
-      Cajamarca: 2750,
-      'Baños del Inca': 2667,
-      'La Encañada': 3098,
-    },
-    Hualgayoc: {
-      Bambamarca: 2532,
-      Hualgayoc: 3502,
-      Chugur: 2753,
-    },
-  },
-  Cusco: {
-    Espinar: {
-      Espinar: 3927,
-      Coporaque: 3942,
-      Pallpata: 3980,
-      Suyckutambo: 4801,
-    },
-    Chumbivilcas: {
-      'Santo Tomás': 3660,
-      Velille: 3730,
-      Livitaca: 3741,
-    },
-  },
-  Moquegua: {
-    'Mariscal Nieto': {
-      Moquegua: 1410,
-      Torata: 2207,
-      Samegua: 1558,
-      Carumas: 2985,
-    },
-    Ilo: {
-      Ilo: 15,
-      'El Algarrobal': 150,
-      Pacocha: 5,
-    },
-  },
-  Lima: {
-    Lima: {
-      Lima: 154,
-      Miraflores: 79,
-      'San Isidro': 109,
-      'Santiago de Surco': 72,
-    },
-    Huarochirí: {
-      Matucana: 2378,
-      'San Mateo': 3149,
-      Chicla: 3793,
-    },
-  },
-};
 
 export default function DetectaAnemiaForm({
   onContinueAcompanaAnemia,
@@ -174,35 +98,53 @@ export default function DetectaAnemiaForm({
   const [casoCreado, setCasoCreado] = useState<Caso | null>(null);
   const [errorCreacionCaso, setErrorCreacionCaso] = useState('');
   const createCasoMutation = useCreateCaso();
+  const ubigeoQuery = useListUbigeoCatalogos();
 
-  const departamentos = Object.keys(UBIGEO_DEMO);
-  const provincias = departamento
-    ? Object.keys(UBIGEO_DEMO[departamento] ?? {})
+  const ubigeo = ubigeoQuery.data;
+  const departamentos = ubigeo?.departamentos ?? [];
+  const departamentoSeleccionado = departamentos.find(
+    (item) => item.nombre === departamento,
+  );
+  const provincias = departamentoSeleccionado
+    ? (ubigeo?.provincias ?? []).filter(
+        (item) => item.departamentoId === departamentoSeleccionado.id,
+      )
     : [];
-  const distritos =
-    departamento && provincia
-      ? Object.keys(UBIGEO_DEMO[departamento]?.[provincia] ?? {})
-      : [];
-  const altitudMsnm =
-    departamento && provincia && distrito
-      ? UBIGEO_DEMO[departamento]?.[provincia]?.[distrito] ?? null
-      : null;
+  const provinciaSeleccionada = provincias.find(
+    (item) => item.nombre === provincia,
+  );
+  const distritos = provinciaSeleccionada
+    ? (ubigeo?.distritos ?? []).filter(
+        (item) => item.provinciaId === provinciaSeleccionada.id,
+      )
+    : [];
+  const distritoSeleccionado = distritos.find(
+    (item) => item.nombre === distrito,
+  );
+  const altitudMsnm = distritoSeleccionado?.altitudMsnm ?? null;
 
-  const provinciasResidencia = departamentoResidencia
-    ? Object.keys(UBIGEO_DEMO[departamentoResidencia] ?? {})
+  const departamentoResidenciaSeleccionado = departamentos.find(
+    (item) => item.nombre === departamentoResidencia,
+  );
+  const provinciasResidencia = departamentoResidenciaSeleccionado
+    ? (ubigeo?.provincias ?? []).filter(
+        (item) =>
+          item.departamentoId === departamentoResidenciaSeleccionado.id,
+      )
     : [];
-  const distritosResidencia =
-    departamentoResidencia && provinciaResidencia
-      ? Object.keys(
-          UBIGEO_DEMO[departamentoResidencia]?.[provinciaResidencia] ?? {},
-        )
-      : [];
+  const provinciaResidenciaSeleccionada = provinciasResidencia.find(
+    (item) => item.nombre === provinciaResidencia,
+  );
+  const distritosResidencia = provinciaResidenciaSeleccionada
+    ? (ubigeo?.distritos ?? []).filter(
+        (item) => item.provinciaId === provinciaResidenciaSeleccionada.id,
+      )
+    : [];
+  const distritoResidenciaSeleccionado = distritosResidencia.find(
+    (item) => item.nombre === distritoResidencia,
+  );
   const altitudResidenciaMsnm =
-    departamentoResidencia && provinciaResidencia && distritoResidencia
-      ? UBIGEO_DEMO[departamentoResidencia]?.[provinciaResidencia]?.[
-          distritoResidencia
-        ] ?? null
-      : null;
+    distritoResidenciaSeleccionado?.altitudMsnm ?? null;
 
   const todayIso = new Date().toISOString().split('T')[0];
   const participantAge = calculateAge(fechaNacimiento);
@@ -1368,6 +1310,18 @@ export default function DetectaAnemiaForm({
                   />
                 </div>
 
+                {ubigeoQuery.isError && (
+                  <p className="text-sm text-[#FC7000]" role="alert">
+                    No se pudo cargar el catálogo de departamentos, provincias y distritos.
+                    {` ${ubigeoQuery.error.message}`}
+                  </p>
+                )}
+                {ubigeoQuery.isSuccess && departamentos.length === 0 && (
+                  <p className="text-sm text-[#FC7000]" role="alert">
+                    El catálogo de ubicaciones está vacío.
+                  </p>
+                )}
+
                 {/* Distrito donde se toma la muestra: Departamento, Provincia, Distrito */}
                 <fieldset className="space-y-3 pt-1">
                   <legend className="text-sm font-semibold text-[#000077]">
@@ -1387,6 +1341,11 @@ export default function DetectaAnemiaForm({
                           id="muestra-departamento"
                           name="departamento"
                           value={departamento}
+                          disabled={
+                            ubigeoQuery.isLoading ||
+                            ubigeoQuery.isError ||
+                            departamentos.length === 0
+                          }
                           onChange={(e) => {
                             setDepartamento(e.target.value);
                             setProvincia('');
@@ -1394,10 +1353,14 @@ export default function DetectaAnemiaForm({
                           }}
                           className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 cursor-pointer"
                         >
-                          <option value="">Seleccionar...</option>
+                          <option value="">
+                            {ubigeoQuery.isLoading
+                              ? 'Cargando...'
+                              : 'Seleccionar...'}
+                          </option>
                           {departamentos.map((dep) => (
-                            <option key={dep} value={dep}>
-                              {dep}
+                            <option key={dep.id} value={dep.nombre}>
+                              {dep.nombre}
                             </option>
                           ))}
                         </select>
@@ -1420,7 +1383,7 @@ export default function DetectaAnemiaForm({
                           id="muestra-provincia"
                           name="provincia"
                           value={provincia}
-                          disabled={!departamento}
+                          disabled={!departamento || provincias.length === 0}
                           onChange={(e) => {
                             setProvincia(e.target.value);
                             setDistrito('');
@@ -1429,8 +1392,8 @@ export default function DetectaAnemiaForm({
                         >
                           <option value="">Seleccionar...</option>
                           {provincias.map((prov) => (
-                            <option key={prov} value={prov}>
-                              {prov}
+                            <option key={prov.id} value={prov.nombre}>
+                              {prov.nombre}
                             </option>
                           ))}
                         </select>
@@ -1453,14 +1416,14 @@ export default function DetectaAnemiaForm({
                           id="muestra-distrito"
                           name="distrito"
                           value={distrito}
-                          disabled={!provincia}
+                          disabled={!provincia || distritos.length === 0}
                           onChange={(e) => setDistrito(e.target.value)}
                           className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50 disabled:cursor-not-allowed cursor-pointer"
                         >
                           <option value="">Seleccionar...</option>
                           {distritos.map((dist) => (
-                            <option key={dist} value={dist}>
-                              {dist}
+                            <option key={dist.id} value={dist.nombre}>
+                              {dist.nombre}
                             </option>
                           ))}
                         </select>
@@ -1511,6 +1474,11 @@ export default function DetectaAnemiaForm({
                           id="residencia-departamento"
                           name="departamento_residencia"
                           value={departamentoResidencia}
+                          disabled={
+                            ubigeoQuery.isLoading ||
+                            ubigeoQuery.isError ||
+                            departamentos.length === 0
+                          }
                           onChange={(e) => {
                             setDepartamentoResidencia(e.target.value);
                             setProvinciaResidencia('');
@@ -1518,10 +1486,14 @@ export default function DetectaAnemiaForm({
                           }}
                           className="w-full h-11 pl-3.5 pr-9 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] appearance-none transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 cursor-pointer"
                         >
-                          <option value="">Seleccionar...</option>
+                          <option value="">
+                            {ubigeoQuery.isLoading
+                              ? 'Cargando...'
+                              : 'Seleccionar...'}
+                          </option>
                           {departamentos.map((dep) => (
-                            <option key={dep} value={dep}>
-                              {dep}
+                            <option key={dep.id} value={dep.nombre}>
+                              {dep.nombre}
                             </option>
                           ))}
                         </select>
@@ -1544,7 +1516,10 @@ export default function DetectaAnemiaForm({
                           id="residencia-provincia"
                           name="provincia_residencia"
                           value={provinciaResidencia}
-                          disabled={!departamentoResidencia}
+                          disabled={
+                            !departamentoResidencia ||
+                            provinciasResidencia.length === 0
+                          }
                           onChange={(e) => {
                             setProvinciaResidencia(e.target.value);
                             setDistritoResidencia('');
@@ -1553,8 +1528,8 @@ export default function DetectaAnemiaForm({
                         >
                           <option value="">Seleccionar...</option>
                           {provinciasResidencia.map((prov) => (
-                            <option key={prov} value={prov}>
-                              {prov}
+                            <option key={prov.id} value={prov.nombre}>
+                              {prov.nombre}
                             </option>
                           ))}
                         </select>
@@ -1577,7 +1552,10 @@ export default function DetectaAnemiaForm({
                           id="residencia-distrito"
                           name="distrito_residencia"
                           value={distritoResidencia}
-                          disabled={!provinciaResidencia}
+                          disabled={
+                            !provinciaResidencia ||
+                            distritosResidencia.length === 0
+                          }
                           onChange={(e) =>
                             setDistritoResidencia(e.target.value)
                           }
@@ -1585,8 +1563,8 @@ export default function DetectaAnemiaForm({
                         >
                           <option value="">Seleccionar...</option>
                           {distritosResidencia.map((dist) => (
-                            <option key={dist} value={dist}>
-                              {dist}
+                            <option key={dist.id} value={dist.nombre}>
+                              {dist.nombre}
                             </option>
                           ))}
                         </select>

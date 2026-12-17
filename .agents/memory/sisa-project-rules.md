@@ -23,6 +23,10 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The new client-management API has no authorization layer yet.
   **How to apply:** Preserve its development guard; do not expose client mutations in production until authentication and authorization are in place.
 
+- Use PostgreSQL `Departamento`, `Provincia`, and `Distrito` as the shared UBIGEO source for Administración and Detecta; keep district altitude with the district.
+  **Why:** The user asked to normalize Detecta’s demo geography into reusable administration tables, and altitude drives anemia adjustment.
+  **How to apply:** Keep Detecta’s cascading location selectors backed by these tables and derive altitude from the chosen district.
+
 - Acompaña-Anemia has Gestantes and Menores de Edad fichas; the Menores de Edad ficha starts as a copy of Gestantes.
   **Why:** The user asked to copy all current Gestantes questions for non-Gestantes and refine the wording question by question.
   **How to apply:** Keep both cohorts' current question sets visible; apply later wording or behavior changes to the requested cohort only.

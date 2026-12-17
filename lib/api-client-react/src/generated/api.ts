@@ -35,7 +35,8 @@ import type {
   ClienteUpdate,
   Clientes,
   ErrorResponse,
-  HealthStatus
+  HealthStatus,
+  UbigeoCatalogos
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -84,6 +85,120 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListUbigeoCatalogosUrl = () => {
+
+
+
+
+  return `/api/ubigeo`
+}
+
+/**
+ * Returns the existing location catalog and district altitudes.
+ * @summary List department, province, and district catalogs
+ */
+export const listUbigeoCatalogos = async ( options?: Parameters<typeof customFetch>[1]): Promise<UbigeoCatalogos> => {
+
+  return customFetch<UbigeoCatalogos>(getListUbigeoCatalogosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListUbigeoCatalogosQueryKey = () => {
+    return [
+    `/api/ubigeo`
+    ] as const;
+    }
+
+
+export const getListUbigeoCatalogosQueryOptions = <TData = Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListUbigeoCatalogosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUbigeoCatalogos>>> = ({ signal }) => listUbigeoCatalogos({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListUbigeoCatalogosQueryResult = NonNullable<Awaited<ReturnType<typeof listUbigeoCatalogos>>>
+export type ListUbigeoCatalogosQueryError = ErrorType<unknown>
+
+
+/**
+ * Returns the existing location catalog and district altitudes.
+ * @summary List department, province, and district catalogs
+ */
+export function useListUbigeoCatalogos<TData = Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUbigeoCatalogos>>,
+          TError,
+          Awaited<ReturnType<typeof listUbigeoCatalogos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the existing location catalog and district altitudes.
+ * @summary List department, province, and district catalogs
+ */
+export function useListUbigeoCatalogos<TData = Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUbigeoCatalogos>>,
+          TError,
+          Awaited<ReturnType<typeof listUbigeoCatalogos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the existing location catalog and district altitudes.
+ * @summary List department, province, and district catalogs
+ */
+export function useListUbigeoCatalogos<TData = Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns the existing location catalog and district altitudes.
+ * @summary List department, province, and district catalogs
+ */
+export function useListUbigeoCatalogos<TData = Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUbigeoCatalogos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListUbigeoCatalogosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListClientesUrl = () => {
 

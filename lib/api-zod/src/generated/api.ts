@@ -9,6 +9,29 @@ import * as zod from 'zod';
 
 
 /**
+ * Returns the existing location catalog and district altitudes.
+ * @summary List department, province, and district catalogs
+ */
+export const ListUbigeoCatalogosResponse = zod.object({
+  "departamentos": zod.array(zod.object({
+  "id": zod.int(),
+  "nombre": zod.string()
+})),
+  "provincias": zod.array(zod.object({
+  "id": zod.int(),
+  "departamentoId": zod.int(),
+  "nombre": zod.string()
+})),
+  "distritos": zod.array(zod.object({
+  "id": zod.int(),
+  "provinciaId": zod.int(),
+  "nombre": zod.string(),
+  "altitudMsnm": zod.int()
+}))
+})
+
+
+/**
  * Development-only endpoint; lists registered clients.
  * @summary List clients
  */

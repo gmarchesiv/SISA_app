@@ -14,7 +14,22 @@ tags:
     description: Case creation and lookup for development testing
   - name: clientes
     description: Client records for Administración
+  - name: ubigeo
+    description: Department, province, and district catalog
 paths:
+  /ubigeo:
+    get:
+      operationId: listUbigeoCatalogos
+      tags: [ubigeo]
+      summary: List department, province, and district catalogs
+      description: Returns the existing location catalog and district altitudes.
+      responses:
+        "200":
+          description: Ubigeo catalog tables
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UbigeoCatalogos"
   /clientes:
     get:
       operationId: listClientes
@@ -346,6 +361,52 @@ components:
           type: string
       required:
         - status
+    UbigeoCatalogos:
+      type: object
+      properties:
+        departamentos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Departamento"
+        provincias:
+          type: array
+          items:
+            $ref: "#/components/schemas/Provincia"
+        distritos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Distrito"
+      required: [departamentos, provincias, distritos]
+    Departamento:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+      required: [id, nombre]
+    Provincia:
+      type: object
+      properties:
+        id:
+          type: integer
+        departamentoId:
+          type: integer
+        nombre:
+          type: string
+      required: [id, departamentoId, nombre]
+    Distrito:
+      type: object
+      properties:
+        id:
+          type: integer
+        provinciaId:
+          type: integer
+        nombre:
+          type: string
+        altitudMsnm:
+          type: integer
+      required: [id, provinciaId, nombre, altitudMsnm]
     Cliente:
       type: object
       properties:

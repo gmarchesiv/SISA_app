@@ -9,6 +9,30 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface Departamento {
+  id: number;
+  nombre: string;
+}
+
+export interface Provincia {
+  id: number;
+  departamentoId: number;
+  nombre: string;
+}
+
+export interface Distrito {
+  id: number;
+  provinciaId: number;
+  nombre: string;
+  altitudMsnm: number;
+}
+
+export interface UbigeoCatalogos {
+  departamentos: Departamento[];
+  provincias: Provincia[];
+  distritos: Distrito[];
+}
+
 export interface Cliente {
   id: number;
   razonSocial: string;
