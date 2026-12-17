@@ -655,13 +655,13 @@ export default function DetectaAnemiaForm({
                 </div>
               </div>
 
-              {/* Cargo del Responsable de SISA (auto-populated from match) */}
+              {/* Cargo del Responsable (auto-populated from match) */}
               <div className="space-y-2">
                 <label
                   htmlFor="cargo-responsable-sisa"
                   className="block text-sm font-semibold text-[#000077]"
                 >
-                  Cargo del Responsable de SISA
+                  Cargo del Responsable
                 </label>
                 <input
                   id="cargo-responsable-sisa"
