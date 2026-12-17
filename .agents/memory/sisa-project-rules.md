@@ -39,9 +39,9 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user asked for the 5–11-year cohort, including age 11, based on the age calculated from the participant record.
   **How to apply:** Keep the copied questionnaire behavior until the user refines it; use the saved case age for routing.
 
-- Question 26 in all Acompaña child fichas through age 11 should say “Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica.”
-  **Why:** The user requested this wording for each child cohort.
-  **How to apply:** Keep the CRED wording for children under 12; retain Gestantes wording unless asked.
+- Question 26 uses cohort-specific action wording: CRED for child cohorts through age 4, and establishment-health control wording for ages 5–11.
+  **Why:** The user specified distinct action labels for the 5–11-year ficha.
+  **How to apply:** Ages 5–11 use “técnica de administración” in the supplement-check option and “control en el establecimiento de salud o una consulta médica”; under-five children keep the CRED wording.
 
 - The Gestantes, Adolescentes, and Acompaña child fichas through age 11 should not show trailing asterisks on question labels.
   **Why:** The user clarified that the asterisks were mistakes in these cohorts.

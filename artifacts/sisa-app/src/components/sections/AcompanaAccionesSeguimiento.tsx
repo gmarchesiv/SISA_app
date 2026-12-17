@@ -105,15 +105,18 @@ export default function AcompanaAccionesSeguimiento({
   const actionOptions = ACCIONES_SISA.map((accion) => ({
     value: accion.value,
     label:
-      accion.value === 'coordino_control'
-        ? esMenorUnAno ||
-          esNinoUnoDos ||
-          esNinoTresCuatro ||
-          esNinoCincoAOnce
-          ? 'Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica'
-          : esMenor
-            ? 'Se coordinó el control de salud del menor o una consulta médica'
-            : accion.label
+      esNinoCincoAOnce && accion.value === 'verifico_suplemento'
+        ? 'Se verificó cómo toma el suplemento (cantidad, técnica de administración y molestias)'
+        : accion.value === 'coordino_control'
+        ? esNinoCincoAOnce
+          ? 'Se coordinó el control en el establecimiento de salud o una consulta médica'
+          : esMenorUnAno ||
+              esNinoUnoDos ||
+              esNinoTresCuatro
+            ? 'Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica'
+            : esMenor
+              ? 'Se coordinó el control de salud del menor o una consulta médica'
+              : accion.label
         : accion.label,
   }));
   const followupOptions = SEGUIMIENTO_FAMILIA.map((opcion) => ({
