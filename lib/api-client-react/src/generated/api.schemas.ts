@@ -21,6 +21,14 @@ export interface ProgramaUpdate {
   programa?: string;
 }
 
+export interface Responsable {
+  id: number;
+  nombre: string;
+  cargo: string;
+}
+
+export type Responsables = Responsable[];
+
 export interface Campana {
   id: number;
   idPrograma: number;

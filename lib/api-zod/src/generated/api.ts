@@ -234,6 +234,18 @@ export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
 
 
 /**
+ * Development-only endpoint; lists responsible staff records used by the questionnaires.
+ * @summary List SISA responsables
+ */
+export const ListResponsablesResponseItem = zod.object({
+  "id": zod.int(),
+  "nombre": zod.string(),
+  "cargo": zod.string()
+})
+export const ListResponsablesResponse = zod.array(ListResponsablesResponseItem)
+
+
+/**
  * Development-only endpoint; updates a program name.
  * @summary Update a program
  */

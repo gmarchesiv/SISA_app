@@ -35,6 +35,8 @@ export * from './programa';
 export * from './programas';
 export * from './programaUpdate';
 export * from './provincia';
+export * from './responsable';
+export * from './responsables';
 export * from './ubigeoCatalogos';
 export * from './unidad';
 export * from './unidades';

@@ -1,0 +1,17 @@
+import { createInsertSchema } from "drizzle-zod";
+import { pgTable, serial, text } from "drizzle-orm/pg-core";
+
+export const responsableTable = pgTable("Responsable", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  cargo: text("cargo").notNull(),
+});
+
+export const insertResponsableSchema = createInsertSchema(
+  responsableTable,
+).omit({
+  id: true,
+});
+
+export type InsertResponsable = typeof responsableTable.$inferInsert;
+export type ResponsableRecord = typeof responsableTable.$inferSelect;

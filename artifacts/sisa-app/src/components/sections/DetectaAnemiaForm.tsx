@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
 import {
   useCreateCaso,
+  useListResponsables,
   useListUbigeoCatalogos,
   type Caso,
   type CasoInput,
+  type Responsable,
 } from '@workspace/api-client-react';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
@@ -13,10 +15,6 @@ import FichaAnemiaNinosUnoADos from '@/components/sections/FichaAnemiaNinosUnoAD
 import FichaAnemiaNinosTresACuatro from '@/components/sections/FichaAnemiaNinosTresACuatro';
 import FichaAnemiaNinosCincoOnce from '@/components/sections/FichaAnemiaNinosCincoOnce';
 import CaseInfoBanner from '@/components/sections/CaseInfoBanner';
-import {
-  RESPONSABLES_DEMO,
-  type ResponsableSisa,
-} from '@/components/sections/responsablesSisa';
 import {
   usePadronRecords,
   type ApoderadoRecord,
@@ -56,7 +54,7 @@ export default function DetectaAnemiaForm({
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
-    useState<ResponsableSisa | null>(null);
+    useState<Responsable | null>(null);
   const [fechaNacimiento, setFechaNacimiento] = useState('');
   const [autorizacionApoderado, setAutorizacionApoderado] = useState<
     'si' | 'no' | null
@@ -99,6 +97,7 @@ export default function DetectaAnemiaForm({
   const [errorCreacionCaso, setErrorCreacionCaso] = useState('');
   const createCasoMutation = useCreateCaso();
   const ubigeoQuery = useListUbigeoCatalogos();
+  const responsablesQuery = useListResponsables();
 
   const ubigeo = ubigeoQuery.data;
   const departamentos = ubigeo?.departamentos ?? [];
@@ -201,7 +200,8 @@ export default function DetectaAnemiaForm({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const filteredResponsables = RESPONSABLES_DEMO.filter((item) =>
+  const responsables = responsablesQuery.data ?? [];
+  const filteredResponsables = responsables.filter((item) =>
     item.nombre.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
 
@@ -243,7 +243,7 @@ export default function DetectaAnemiaForm({
     setParticipanteMenuOpen(null);
   }
 
-  function handleSelectResponsable(item: ResponsableSisa) {
+  function handleSelectResponsable(item: Responsable) {
     setSelectedResponsable(item);
     setSearchQuery(item.nombre);
     setMenuOpen(false);
@@ -622,7 +622,18 @@ export default function DetectaAnemiaForm({
                       role="listbox"
                       className="absolute z-20 mt-1.5 w-full max-h-56 overflow-y-auto rounded-xl bg-white border border-[#000077]/15 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)] py-1.5"
                     >
-                      {filteredResponsables.length > 0 ? (
+                      {responsablesQuery.isLoading ? (
+                        <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
+                          Cargando responsables...
+                        </li>
+                      ) : responsablesQuery.isError ? (
+                        <li
+                          className="px-3.5 py-2.5 text-sm text-[#FC7000]"
+                          role="alert"
+                        >
+                          No se pudo cargar la lista de responsables.
+                        </li>
+                      ) : filteredResponsables.length > 0 ? (
                         filteredResponsables.map((item) => {
                           const isSelected =
                             selectedResponsable?.id === item.id;

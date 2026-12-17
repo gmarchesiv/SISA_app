@@ -18,6 +18,8 @@ tags:
     description: Business unit records for Administración
   - name: programas
     description: Program records for Administración
+  - name: responsables
+    description: SISA responsible staff records for questionnaires
   - name: campanas
     description: Campaign records for Administración
   - name: establecimientos
@@ -278,6 +280,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Programas"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /responsables:
+    get:
+      operationId: listResponsables
+      tags: [responsables]
+      summary: List SISA responsables
+      description: Development-only endpoint; lists responsible staff records used by the questionnaires.
+      responses:
+        "200":
+          description: Responsable list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Responsables"
         "404":
           description: Endpoint unavailable outside development
           content:
@@ -837,6 +858,23 @@ components:
         programa:
           type: string
           minLength: 1
+    Responsable:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        cargo:
+          type: string
+      required:
+        - id
+        - nombre
+        - cargo
+    Responsables:
+      type: array
+      items:
+        $ref: "#/components/schemas/Responsable"
     Campana:
       type: object
       properties:

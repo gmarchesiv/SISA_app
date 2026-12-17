@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import type { Caso } from '@workspace/api-client-react';
+import {
+  useListResponsables,
+  type Caso,
+  type Responsable,
+} from '@workspace/api-client-react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -20,10 +24,6 @@ import AcompanaAlimentacionHigiene from '@/components/sections/AcompanaAlimentac
 import AcompanaSituacionHogar from '@/components/sections/AcompanaSituacionHogar';
 import AcompanaAccionesSeguimiento from '@/components/sections/AcompanaAccionesSeguimiento';
 import AcompanaCierrePlan from '@/components/sections/AcompanaCierrePlan';
-import {
-  RESPONSABLES_DEMO,
-  type ResponsableSisa,
-} from '@/components/sections/responsablesSisa';
 import { usePadronRecords } from '@/components/sections/PadronRecordsContext';
 
 export type AcompanaSubSectionId =
@@ -105,11 +105,12 @@ export default function AcompanaView({
   onSelectSubSection,
 }: AcompanaViewProps) {
   const { participantes } = usePadronRecords();
+  const responsablesQuery = useListResponsables();
   const [casoEnAcompana, setCasoEnAcompana] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
-    useState<ResponsableSisa | null>(null);
+    useState<Responsable | null>(null);
   const [contactoAcompana, setContactoAcompana] = useState<string | null>(null);
   const [segundoIntentoAcompana, setSegundoIntentoAcompana] = useState<
     string | null
@@ -138,13 +139,14 @@ export default function AcompanaView({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const filteredResponsables = RESPONSABLES_DEMO.filter((responsable) =>
+  const responsables = responsablesQuery.data ?? [];
+  const filteredResponsables = responsables.filter((responsable) =>
     responsable.nombre
       .toLowerCase()
       .includes(responsableQuery.trim().toLowerCase()),
   );
 
-  function selectResponsable(responsable: ResponsableSisa) {
+  function selectResponsable(responsable: Responsable) {
     setSelectedResponsable(responsable);
     setResponsableQuery(responsable.nombre);
     setResponsableMenuOpen(false);
@@ -391,7 +393,18 @@ export default function AcompanaView({
                         role="listbox"
                         className="absolute z-20 mt-1.5 max-h-56 w-full overflow-y-auto rounded-xl border border-[#000077]/15 bg-white py-1.5 shadow-[0_12px_32px_-12px_rgba(0,0,119,0.22)]"
                       >
-                        {filteredResponsables.length > 0 ? (
+                        {responsablesQuery.isLoading ? (
+                          <li className="px-3.5 py-2.5 text-sm text-[#4D4D51]/70">
+                            Cargando responsables...
+                          </li>
+                        ) : responsablesQuery.isError ? (
+                          <li
+                            className="px-3.5 py-2.5 text-sm text-[#FC7000]"
+                            role="alert"
+                          >
+                            No se pudo cargar la lista de responsables.
+                          </li>
+                        ) : filteredResponsables.length > 0 ? (
                           filteredResponsables.map((responsable) => {
                             const isSelected =
                               selectedResponsable?.id === responsable.id;

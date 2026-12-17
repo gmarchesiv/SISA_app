@@ -47,6 +47,7 @@ import type {
   Programa,
   ProgramaUpdate,
   Programas,
+  Responsables,
   UbigeoCatalogos,
   Unidad,
   UnidadInput,
@@ -889,6 +890,120 @@ export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListProgramasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListResponsablesUrl = () => {
+
+
+
+
+  return `/api/responsables`
+}
+
+/**
+ * Development-only endpoint; lists responsible staff records used by the questionnaires.
+ * @summary List SISA responsables
+ */
+export const listResponsables = async ( options?: Parameters<typeof customFetch>[1]): Promise<Responsables> => {
+
+  return customFetch<Responsables>(getListResponsablesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListResponsablesQueryKey = () => {
+    return [
+    `/api/responsables`
+    ] as const;
+    }
+
+
+export const getListResponsablesQueryOptions = <TData = Awaited<ReturnType<typeof listResponsables>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResponsables>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListResponsablesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listResponsables>>> = ({ signal }) => listResponsables({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listResponsables>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListResponsablesQueryResult = NonNullable<Awaited<ReturnType<typeof listResponsables>>>
+export type ListResponsablesQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists responsible staff records used by the questionnaires.
+ * @summary List SISA responsables
+ */
+export function useListResponsables<TData = Awaited<ReturnType<typeof listResponsables>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResponsables>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listResponsables>>,
+          TError,
+          Awaited<ReturnType<typeof listResponsables>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists responsible staff records used by the questionnaires.
+ * @summary List SISA responsables
+ */
+export function useListResponsables<TData = Awaited<ReturnType<typeof listResponsables>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResponsables>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listResponsables>>,
+          TError,
+          Awaited<ReturnType<typeof listResponsables>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists responsible staff records used by the questionnaires.
+ * @summary List SISA responsables
+ */
+export function useListResponsables<TData = Awaited<ReturnType<typeof listResponsables>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResponsables>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists responsible staff records used by the questionnaires.
+ * @summary List SISA responsables
+ */
+export function useListResponsables<TData = Awaited<ReturnType<typeof listResponsables>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResponsables>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListResponsablesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

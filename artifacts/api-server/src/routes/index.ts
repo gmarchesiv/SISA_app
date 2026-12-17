@@ -8,6 +8,7 @@ import programasRouter from "./programas";
 import campanasRouter from "./campanas";
 import establecimientosRouter from "./establecimientos";
 import ubigeoRouter from "./ubigeo";
+import responsablesRouter from "./responsables";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(programasRouter);
 router.use(campanasRouter);
 router.use(establecimientosRouter);
 router.use(ubigeoRouter);
+router.use(responsablesRouter);
 
 export default router;
