@@ -36,6 +36,7 @@ import type {
   Clientes,
   ErrorResponse,
   HealthStatus,
+  Programas,
   UbigeoCatalogos,
   Unidad,
   UnidadInput,
@@ -89,6 +90,120 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListProgramasUrl = () => {
+
+
+
+
+  return `/api/programas`
+}
+
+/**
+ * Development-only endpoint; lists registered programs.
+ * @summary List programs
+ */
+export const listProgramas = async ( options?: Parameters<typeof customFetch>[1]): Promise<Programas> => {
+
+  return customFetch<Programas>(getListProgramasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListProgramasQueryKey = () => {
+    return [
+    `/api/programas`
+    ] as const;
+    }
+
+
+export const getListProgramasQueryOptions = <TData = Awaited<ReturnType<typeof listProgramas>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgramas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListProgramasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProgramas>>> = ({ signal }) => listProgramas({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listProgramas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListProgramasQueryResult = NonNullable<Awaited<ReturnType<typeof listProgramas>>>
+export type ListProgramasQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists registered programs.
+ * @summary List programs
+ */
+export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgramas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listProgramas>>,
+          TError,
+          Awaited<ReturnType<typeof listProgramas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered programs.
+ * @summary List programs
+ */
+export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgramas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listProgramas>>,
+          TError,
+          Awaited<ReturnType<typeof listProgramas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered programs.
+ * @summary List programs
+ */
+export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgramas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered programs.
+ * @summary List programs
+ */
+export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgramas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListProgramasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListUbigeoCatalogosUrl = () => {
 

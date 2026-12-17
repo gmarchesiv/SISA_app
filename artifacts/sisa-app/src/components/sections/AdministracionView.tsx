@@ -10,6 +10,7 @@ import {
   UserCog,
 } from 'lucide-react';
 import ClientesAdmin from '@/components/sections/ClientesAdmin';
+import ProgramasAdmin from '@/components/sections/ProgramasAdmin';
 import UnidadesAdmin from '@/components/sections/UnidadesAdmin';
 
 export type AdminSubSectionId =
@@ -74,6 +75,10 @@ export default function AdministracionView({
           <ClientesAdmin />
         ) : activeSubSection === 'unidades_negocio' ? (
           <UnidadesAdmin />
+        ) : activeSubSection === 'programas' ? (
+          <ProgramasAdmin
+            onCreateCampaign={() => onSelectSubSection('campanas')}
+          />
         ) : (
           <div className="flex-1" />
         )}

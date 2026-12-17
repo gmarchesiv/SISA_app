@@ -23,6 +23,8 @@ export * from './departamento';
 export * from './distrito';
 export * from './errorResponse';
 export * from './healthStatus';
+export * from './programa';
+export * from './programas';
 export * from './provincia';
 export * from './ubigeoCatalogos';
 export * from './unidad';

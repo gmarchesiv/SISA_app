@@ -16,9 +16,30 @@ tags:
     description: Client records for Administración
   - name: unidades
     description: Business unit records for Administración
+  - name: programas
+    description: Program records for Administración
   - name: ubigeo
     description: Department, province, and district catalog
 paths:
+  /programas:
+    get:
+      operationId: listProgramas
+      tags: [programas]
+      summary: List programs
+      description: Development-only endpoint; lists registered programs.
+      responses:
+        "200":
+          description: Program list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Programas"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /ubigeo:
     get:
       operationId: listUbigeoCatalogos
@@ -477,6 +498,18 @@ components:
           type: string
       required:
         - status
+    Programa:
+      type: object
+      properties:
+        id:
+          type: integer
+        programa:
+          type: string
+      required: [id, programa]
+    Programas:
+      type: array
+      items:
+        $ref: "#/components/schemas/Programa"
     UbigeoCatalogos:
       type: object
       properties:

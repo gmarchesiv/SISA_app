@@ -9,6 +9,13 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface Programa {
+  id: number;
+  programa: string;
+}
+
+export type Programas = Programa[];
+
 export interface Departamento {
   id: number;
   nombre: string;

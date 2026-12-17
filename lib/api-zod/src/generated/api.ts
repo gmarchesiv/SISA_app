@@ -9,6 +9,17 @@ import * as zod from 'zod';
 
 
 /**
+ * Development-only endpoint; lists registered programs.
+ * @summary List programs
+ */
+export const ListProgramasResponseItem = zod.object({
+  "id": zod.int(),
+  "programa": zod.string()
+})
+export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
+
+
+/**
  * Returns the existing location catalog and district altitudes.
  * @summary List department, province, and district catalogs
  */

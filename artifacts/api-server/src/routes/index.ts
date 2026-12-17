@@ -4,6 +4,7 @@ import acompanaAnemiaRouter from "./acompanaAnemia";
 import healthRouter from "./health";
 import clientesRouter from "./clientes";
 import unidadesRouter from "./unidades";
+import programasRouter from "./programas";
 import ubigeoRouter from "./ubigeo";
 
 const router: IRouter = Router();
@@ -13,6 +14,7 @@ router.use(casosRouter);
 router.use(acompanaAnemiaRouter);
 router.use(clientesRouter);
 router.use(unidadesRouter);
+router.use(programasRouter);
 router.use(ubigeoRouter);
 
 export default router;
