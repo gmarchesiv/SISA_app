@@ -1,4 +1,4 @@
-import { type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
   Briefcase,
@@ -9,6 +9,7 @@ import {
   Settings,
   UserCog,
 } from 'lucide-react';
+import CampanasAdmin from '@/components/sections/CampanasAdmin';
 import ClientesAdmin from '@/components/sections/ClientesAdmin';
 import ProgramasAdmin from '@/components/sections/ProgramasAdmin';
 import UnidadesAdmin from '@/components/sections/UnidadesAdmin';
@@ -45,6 +46,8 @@ export default function AdministracionView({
   activeSubSection,
   onSelectSubSection,
 }: AdministracionViewProps) {
+  const [campanasInitialMode, setCampanasInitialMode] = useState<'list' | 'create'>('list');
+
   const currentSubItem =
     ADMIN_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
 
@@ -64,7 +67,10 @@ export default function AdministracionView({
           </div>
           <button
             type="button"
-            onClick={() => onSelectSubSection(null)}
+            onClick={() => {
+              setCampanasInitialMode('list');
+              onSelectSubSection(null);
+            }}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -77,7 +83,15 @@ export default function AdministracionView({
           <UnidadesAdmin />
         ) : activeSubSection === 'programas' ? (
           <ProgramasAdmin
-            onCreateCampaign={() => onSelectSubSection('campanas')}
+            onCreateCampaign={() => {
+              setCampanasInitialMode('create');
+              onSelectSubSection('campanas');
+            }}
+          />
+        ) : activeSubSection === 'campanas' ? (
+          <CampanasAdmin
+            initialMode={campanasInitialMode}
+            onModeConsumed={() => setCampanasInitialMode('list')}
           />
         ) : (
           <div className="flex-1" />

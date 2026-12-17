@@ -25,3 +25,4 @@ export * from "./provincia";
 export * from "./distrito";
 export * from "./unidad";
 export * from "./programa";
+export * from "./campana";

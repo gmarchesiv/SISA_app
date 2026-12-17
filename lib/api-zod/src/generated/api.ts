@@ -9,6 +9,58 @@ import * as zod from 'zod';
 
 
 /**
+ * Development-only endpoint; lists registered campaigns with their program name.
+ * @summary List campaigns
+ */
+export const listCampanasResponseFechaInicioRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listCampanasResponseFechaFinalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const ListCampanasResponseItem = zod.object({
+  "id": zod.int(),
+  "idPrograma": zod.int(),
+  "programa": zod.string(),
+  "campana": zod.string(),
+  "fechaInicio": zod.string().regex(listCampanasResponseFechaInicioRegExp),
+  "fechaFinal": zod.string().regex(listCampanasResponseFechaFinalRegExp)
+})
+export const ListCampanasResponse = zod.array(ListCampanasResponseItem)
+
+
+/**
+ * Development-only endpoint; creates a campaign record.
+ * @summary Create a campaign
+ */
+export const createCampanaBodyIdProgramaMin = 1;
+
+export const createCampanaBodyCampanaMin = 1;
+
+export const createCampanaBodyFechaInicioRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCampanaBodyFechaFinalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateCampanaBody = zod.object({
+  "idPrograma": zod.int().min(createCampanaBodyIdProgramaMin),
+  "campana": zod.string().min(createCampanaBodyCampanaMin),
+  "fechaInicio": zod.string().regex(createCampanaBodyFechaInicioRegExp),
+  "fechaFinal": zod.string().regex(createCampanaBodyFechaFinalRegExp)
+})
+
+export const createCampanaResponseFechaInicioRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCampanaResponseFechaFinalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateCampanaResponse = zod.object({
+  "id": zod.int(),
+  "idPrograma": zod.int(),
+  "programa": zod.string(),
+  "campana": zod.string(),
+  "fechaInicio": zod.string().regex(createCampanaResponseFechaInicioRegExp),
+  "fechaFinal": zod.string().regex(createCampanaResponseFechaFinalRegExp)
+})
+
+
+/**
  * Development-only endpoint; lists registered programs.
  * @summary List programs
  */

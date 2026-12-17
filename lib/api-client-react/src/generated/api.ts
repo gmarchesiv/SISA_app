@@ -27,6 +27,9 @@ import type {
 import type {
   AcompanaAnemia,
   AcompanaAnemiaInput,
+  Campana,
+  CampanaInput,
+  Campanas,
   Caso,
   CasoInput,
   CasoUpdate,
@@ -90,6 +93,196 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListCampanasUrl = () => {
+
+
+
+
+  return `/api/campanas`
+}
+
+/**
+ * Development-only endpoint; lists registered campaigns with their program name.
+ * @summary List campaigns
+ */
+export const listCampanas = async ( options?: Parameters<typeof customFetch>[1]): Promise<Campanas> => {
+
+  return customFetch<Campanas>(getListCampanasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCampanasQueryKey = () => {
+    return [
+    `/api/campanas`
+    ] as const;
+    }
+
+
+export const getListCampanasQueryOptions = <TData = Awaited<ReturnType<typeof listCampanas>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampanas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCampanasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCampanas>>> = ({ signal }) => listCampanas({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCampanas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCampanasQueryResult = NonNullable<Awaited<ReturnType<typeof listCampanas>>>
+export type ListCampanasQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists registered campaigns with their program name.
+ * @summary List campaigns
+ */
+export function useListCampanas<TData = Awaited<ReturnType<typeof listCampanas>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampanas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCampanas>>,
+          TError,
+          Awaited<ReturnType<typeof listCampanas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered campaigns with their program name.
+ * @summary List campaigns
+ */
+export function useListCampanas<TData = Awaited<ReturnType<typeof listCampanas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampanas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCampanas>>,
+          TError,
+          Awaited<ReturnType<typeof listCampanas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered campaigns with their program name.
+ * @summary List campaigns
+ */
+export function useListCampanas<TData = Awaited<ReturnType<typeof listCampanas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampanas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered campaigns with their program name.
+ * @summary List campaigns
+ */
+export function useListCampanas<TData = Awaited<ReturnType<typeof listCampanas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampanas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCampanasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCampanaUrl = () => {
+
+
+
+
+  return `/api/campanas`
+}
+
+/**
+ * Development-only endpoint; creates a campaign record.
+ * @summary Create a campaign
+ */
+export const createCampana = async (campanaInput: CampanaInput, options?: Parameters<typeof customFetch>[1]): Promise<Campana> => {
+
+  return customFetch<Campana>(getCreateCampanaUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(campanaInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCampanaMutationKey = () => ['createCampana'] as const;
+
+export const getCreateCampanaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCampana>>, TError,CreateCampanaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCampana>>, TError,CreateCampanaMutationVariables, TContext> => {
+
+const mutationKey = getCreateCampanaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCampana>>, CreateCampanaMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCampana(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCampanaMutationResult = NonNullable<Awaited<ReturnType<typeof createCampana>>>
+    export type CreateCampanaMutationBody = BodyType<CampanaInput>
+    export type CreateCampanaMutationError = ErrorType<ErrorResponse>
+    export type CreateCampanaMutationVariables = {data: BodyType<CampanaInput>}
+
+    /**
+ * Development-only endpoint; creates a campaign record.
+ * @summary Create a campaign
+ */
+export const useCreateCampana = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCampana>>, TError,CreateCampanaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCampana>>,
+        TError,
+        CreateCampanaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCampanaMutationOptions(options), queryClient);
+    }
 
 export const getListProgramasUrl = () => {
 

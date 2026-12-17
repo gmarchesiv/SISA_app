@@ -18,9 +18,60 @@ tags:
     description: Business unit records for Administración
   - name: programas
     description: Program records for Administración
+  - name: campanas
+    description: Campaign records for Administración
   - name: ubigeo
     description: Department, province, and district catalog
 paths:
+  /campanas:
+    get:
+      operationId: listCampanas
+      tags: [campanas]
+      summary: List campaigns
+      description: Development-only endpoint; lists registered campaigns with their program name.
+      responses:
+        "200":
+          description: Campaign list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campanas"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createCampana
+      tags: [campanas]
+      summary: Create a campaign
+      description: Development-only endpoint; creates a campaign record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CampanaInput"
+      responses:
+        "201":
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campana"
+        "400":
+          description: Invalid campaign data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /programas:
     get:
       operationId: listProgramas
@@ -510,6 +561,54 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/Programa"
+    Campana:
+      type: object
+      properties:
+        id:
+          type: integer
+        idPrograma:
+          type: integer
+        programa:
+          type: string
+        campana:
+          type: string
+        fechaInicio:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        fechaFinal:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+      required:
+        - id
+        - idPrograma
+        - programa
+        - campana
+        - fechaInicio
+        - fechaFinal
+    CampanaInput:
+      type: object
+      properties:
+        idPrograma:
+          type: integer
+          minimum: 1
+        campana:
+          type: string
+          minLength: 1
+        fechaInicio:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        fechaFinal:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+      required:
+        - idPrograma
+        - campana
+        - fechaInicio
+        - fechaFinal
+    Campanas:
+      type: array
+      items:
+        $ref: "#/components/schemas/Campana"
     UbigeoCatalogos:
       type: object
       properties:
