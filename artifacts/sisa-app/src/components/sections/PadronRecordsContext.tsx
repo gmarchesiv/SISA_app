@@ -102,7 +102,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Quispe Mamani',
     nombres: 'Juan Carlos',
     sexo: 'Masculino',
-    telefono: '',
+    telefono: '910284673',
   },
   {
     id: '108',
@@ -112,7 +112,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Flores Huamán',
     nombres: 'Ana Lucía',
     sexo: 'Femenino',
-    telefono: '',
+    telefono: '936715842',
   },
   {
     id: '109',
@@ -122,7 +122,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Salazar Ramos',
     nombres: 'Pedro Antonio',
     sexo: 'Masculino',
-    telefono: '',
+    telefono: '958204371',
   },
   {
     id: '110',
@@ -132,7 +132,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Mendoza Ccahuana',
     nombres: 'Carmen Rosa',
     sexo: 'Femenino',
-    telefono: '',
+    telefono: '982641507',
   },
 ];
 
@@ -148,6 +148,7 @@ interface PadronRecordsValue {
 const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
 const PARTICIPANT_PHONE_STORAGE_KEY = 'sisa_demo_participante_phones';
 const PARTICIPANT_PHONE_ID_MIGRATION_KEY = 'sisa_demo_participante_phone_id_migration';
+const PARTICIPANT_PHONE_SEED_VERSION_KEY = 'sisa_demo_participant_phone_seed_version';
 const LEGACY_PARTICIPANT_ID_BY_ID: Record<string, string> = {
   '101': 'p1',
   '102': 'p2',
@@ -193,6 +194,15 @@ function loadParticipantPhones(): Record<string, string> {
         delete phones[legacyId];
       }
       window.localStorage.setItem(PARTICIPANT_PHONE_ID_MIGRATION_KEY, '1');
+    }
+
+    if (window.localStorage.getItem(PARTICIPANT_PHONE_SEED_VERSION_KEY) !== '1') {
+      for (const participant of DEMO_PARTICIPANTES) {
+        if (participant.telefono && !phones[participant.id]?.trim()) {
+          phones[participant.id] = participant.telefono;
+        }
+      }
+      window.localStorage.setItem(PARTICIPANT_PHONE_SEED_VERSION_KEY, '1');
     }
   } catch {
     return phones;
