@@ -44,6 +44,8 @@ import type {
   EstablecimientoUpdate,
   Establecimientos,
   HealthStatus,
+  Programa,
+  ProgramaUpdate,
   Programas,
   UbigeoCatalogos,
   Unidad,
@@ -898,6 +900,159 @@ export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas
 
 
 
+
+export const getUpdateProgramaUrl = (id: number,) => {
+
+
+
+
+  return `/api/programas/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a program name.
+ * @summary Update a program
+ */
+export const updatePrograma = async (id: number,
+    programaUpdate: ProgramaUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Programa> => {
+
+  return customFetch<Programa>(getUpdateProgramaUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(programaUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateProgramaMutationKey = () => ['updatePrograma'] as const;
+
+export const getUpdateProgramaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePrograma>>, TError,UpdateProgramaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePrograma>>, TError,UpdateProgramaMutationVariables, TContext> => {
+
+const mutationKey = getUpdateProgramaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePrograma>>, UpdateProgramaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePrograma(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProgramaMutationResult = NonNullable<Awaited<ReturnType<typeof updatePrograma>>>
+    export type UpdateProgramaMutationBody = BodyType<ProgramaUpdate>
+    export type UpdateProgramaMutationError = ErrorType<ErrorResponse>
+    export type UpdateProgramaMutationVariables = {id: number;data: BodyType<ProgramaUpdate>}
+
+    /**
+ * Development-only endpoint; updates a program name.
+ * @summary Update a program
+ */
+export const useUpdatePrograma = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePrograma>>, TError,UpdateProgramaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePrograma>>,
+        TError,
+        UpdateProgramaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateProgramaMutationOptions(options), queryClient);
+    }
+
+export const getDeleteProgramaUrl = (id: number,) => {
+
+
+
+
+  return `/api/programas/${id}`
+}
+
+/**
+ * Development-only endpoint; refuses deletion while campaigns use the program.
+ * @summary Delete a program
+ */
+export const deletePrograma = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteProgramaUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteProgramaMutationKey = () => ['deletePrograma'] as const;
+
+export const getDeleteProgramaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePrograma>>, TError,DeleteProgramaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePrograma>>, TError,DeleteProgramaMutationVariables, TContext> => {
+
+const mutationKey = getDeleteProgramaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePrograma>>, DeleteProgramaMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePrograma(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteProgramaMutationResult = NonNullable<Awaited<ReturnType<typeof deletePrograma>>>
+
+    export type DeleteProgramaMutationError = ErrorType<ErrorResponse>
+    export type DeleteProgramaMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; refuses deletion while campaigns use the program.
+ * @summary Delete a program
+ */
+export const useDeletePrograma = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePrograma>>, TError,DeleteProgramaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deletePrograma>>,
+        TError,
+        DeleteProgramaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteProgramaMutationOptions(options), queryClient);
+    }
 
 export const getListUbigeoCatalogosUrl = () => {
 

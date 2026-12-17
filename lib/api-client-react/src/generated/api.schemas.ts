@@ -16,6 +16,11 @@ export interface Programa {
 
 export type Programas = Programa[];
 
+export interface ProgramaUpdate {
+  /** @minLength 1 */
+  programa?: string;
+}
+
 export interface Campana {
   id: number;
   idPrograma: number;

@@ -284,6 +284,83 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /programas/{id}:
+    patch:
+      operationId: updatePrograma
+      tags: [programas]
+      summary: Update a program
+      description: Development-only endpoint; updates a program name.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgramaUpdate"
+      responses:
+        "200":
+          description: Program updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Programa"
+        "400":
+          description: Invalid program data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Program not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: A program with that name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePrograma
+      tags: [programas]
+      summary: Delete a program
+      description: Development-only endpoint; refuses deletion while campaigns use the program.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Program deleted
+        "400":
+          description: Invalid program ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Program not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Program is referenced by campaigns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /ubigeo:
     get:
       operationId: listUbigeoCatalogos
@@ -754,6 +831,12 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/Programa"
+    ProgramaUpdate:
+      type: object
+      properties:
+        programa:
+          type: string
+          minLength: 1
     Campana:
       type: object
       properties:

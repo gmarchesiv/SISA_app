@@ -234,6 +234,47 @@ export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
 
 
 /**
+ * Development-only endpoint; updates a program name.
+ * @summary Update a program
+ */
+export const updateProgramaPathIdMin = 1;
+
+
+
+export const UpdateProgramaParams = zod.object({
+  "id": zod.coerce.number().int().min(updateProgramaPathIdMin)
+})
+
+export const updateProgramaBodyProgramaMin = 1;
+
+
+
+export const UpdateProgramaBody = zod.object({
+  "programa": zod.string().min(updateProgramaBodyProgramaMin).optional()
+})
+
+export const UpdateProgramaResponse = zod.object({
+  "id": zod.int(),
+  "programa": zod.string()
+})
+
+
+/**
+ * Development-only endpoint; refuses deletion while campaigns use the program.
+ * @summary Delete a program
+ */
+export const deleteProgramaPathIdMin = 1;
+
+
+
+export const DeleteProgramaParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteProgramaPathIdMin)
+})
+
+export const DeleteProgramaResponse = zod.void()
+
+
+/**
  * Returns the existing location catalog and district altitudes.
  * @summary List department, province, and district catalogs
  */

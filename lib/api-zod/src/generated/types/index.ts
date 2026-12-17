@@ -33,6 +33,7 @@ export * from './establecimientoUpdate';
 export * from './healthStatus';
 export * from './programa';
 export * from './programas';
+export * from './programaUpdate';
 export * from './provincia';
 export * from './ubigeoCatalogos';
 export * from './unidad';
