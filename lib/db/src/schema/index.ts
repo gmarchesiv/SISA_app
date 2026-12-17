@@ -28,4 +28,5 @@ export * from "./programa";
 export * from "./campana";
 export * from "./establecimiento";
 export * from "./rol";
+export * from "./permiso";
 export * from "./responsable";
