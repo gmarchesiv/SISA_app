@@ -22,6 +22,7 @@ router.get("/responsables", async (req, res): Promise<void> => {
     .select({
       id: responsableTable.id,
       idCliente: responsableTable.idCliente,
+      idRol: responsableTable.idRol,
       correo: responsableTable.correo,
       nombre: responsableTable.nombre,
       apellido: responsableTable.apellido,

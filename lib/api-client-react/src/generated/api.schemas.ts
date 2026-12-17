@@ -24,6 +24,7 @@ export interface ProgramaUpdate {
 export interface Responsable {
   id: number;
   idCliente: number;
+  idRol: number;
   /** @nullable */
   correo: string | null;
   nombre: string;

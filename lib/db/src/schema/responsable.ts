@@ -1,5 +1,6 @@
 import { createInsertSchema } from "drizzle-zod";
 import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { rolTable } from "./rol";
 
 export const responsableTable = pgTable("Responsable", {
   id: serial("id").primaryKey(),
@@ -9,6 +10,9 @@ export const responsableTable = pgTable("Responsable", {
   idCliente: integer("cliente_id").notNull().default(0),
   correo: text("correo"),
   contrasena: text("contrasena"),
+  idRol: integer("id_rol")
+    .notNull()
+    .references(() => rolTable.id),
 });
 
 export const insertResponsableSchema = createInsertSchema(
