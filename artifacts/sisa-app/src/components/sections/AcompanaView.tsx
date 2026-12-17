@@ -184,10 +184,17 @@ export default function AcompanaView({
       !casoEnAcompana.esGestante &&
       casoEnAcompana.edad >= 3 &&
       casoEnAcompana.edad <= 4;
+    const esNinoCincoAOnce =
+      !casoEnAcompana.esGestante &&
+      casoEnAcompana.edad >= 5 &&
+      casoEnAcompana.edad <= 11;
     const esFichaNinosPequenos =
-      esMenorUnAno || esNinoUnoDos || esNinoTresCuatro;
-    const usaFormularioNinosUnoADos =
-      esNinoUnoDos || esNinoTresCuatro;
+      esMenorUnAno ||
+      esNinoUnoDos ||
+      esNinoTresCuatro ||
+      esNinoCincoAOnce;
+    const usaFormularioNinosMayoresDeUnAno =
+      esNinoUnoDos || esNinoTresCuatro || esNinoCincoAOnce;
     const omitirAsteriscosPreguntas =
       esAdolescente || esFichaNinosPequenos || casoEnAcompana.esGestante;
     const usaEstructuraAdolescentes = esAdolescente || esFichaNinosPequenos;
@@ -221,9 +228,11 @@ export default function AcompanaView({
           ? 'Ficha Acompaña Anemia - Niños de 1 y 2 años'
           : esNinoTresCuatro
             ? 'Ficha Acompaña Anemia - Niños de 3 y 4 años'
-          : esAdolescente
-            ? 'Ficha Acompaña Anemia - Adolescentes'
-            : 'Ficha Acompaña Anemia - Menores de Edad';
+            : esNinoCincoAOnce
+              ? 'Ficha Acompaña Anemia - Niños de 5 a 11 años'
+              : esAdolescente
+                ? 'Ficha Acompaña Anemia - Adolescentes'
+                : 'Ficha Acompaña Anemia - Menores de Edad';
     const fechaVisitaActual =
       numeroVisita === null ? '' : (fechasVisita[numeroVisita] ?? '');
     let avisoSemanasGestacion = '';
@@ -693,7 +702,6 @@ export default function AcompanaView({
                     esGestante={casoEnAcompana.esGestante}
                     esFichaNinosPequenos={esFichaNinosPequenos}
                     omitirAsteriscos={omitirAsteriscosPreguntas}
-                    esNinoUnoDos={usaFormularioNinosUnoADos}
                     sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia
@@ -720,7 +728,7 @@ export default function AcompanaView({
                     esMenor={esMenor}
                     esFichaNinosPequenos={esFichaNinosPequenos}
                     omitirAsteriscos={omitirAsteriscosPreguntas}
-                    esNinoUnoDos={usaFormularioNinosUnoADos}
+                    esNinoMayorDeUnAno={usaFormularioNinosMayoresDeUnAno}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaSituacionHogar
@@ -738,6 +746,7 @@ export default function AcompanaView({
                     esMenorUnAno={esMenorUnAno}
                     esNinoUnoDos={esNinoUnoDos}
                     esNinoTresCuatro={esNinoTresCuatro}
+                    esNinoCincoAOnce={esNinoCincoAOnce}
                     esAdolescente={usaEstructuraAdolescentes}
                     esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicional}

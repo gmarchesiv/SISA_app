@@ -35,13 +35,17 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user asked for the 3–4-year cohort, including age 4, based on the age calculated from the participant record.
   **How to apply:** Keep the copied questionnaire behavior until the user refines it; use the saved case age for routing.
 
-- Question 26 in all Acompaña child fichas through age 4 should say “Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica.”
-  **Why:** The user requested this wording for each child cohort.
-  **How to apply:** Keep the CRED wording for children under 5; retain older-child and Gestantes wording unless asked.
+- Acompaña Niños de 5 a 11 años starts as an exact copy of Niños de 3 y 4 años and routes by saved participant age 5–11 inclusive.
+  **Why:** The user asked for the 5–11-year cohort, including age 11, based on the age calculated from the participant record.
+  **How to apply:** Keep the copied questionnaire behavior until the user refines it; use the saved case age for routing.
 
-- The Gestantes, Adolescentes, and Acompaña child fichas through age 4 should not show trailing asterisks on question labels.
+- Question 26 in all Acompaña child fichas through age 11 should say “Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica.”
+  **Why:** The user requested this wording for each child cohort.
+  **How to apply:** Keep the CRED wording for children under 12; retain Gestantes wording unless asked.
+
+- The Gestantes, Adolescentes, and Acompaña child fichas through age 11 should not show trailing asterisks on question labels.
   **Why:** The user clarified that the asterisks were mistakes in these cohorts.
-  **How to apply:** Remove terminal required markers for these fichas only; preserve markers in older-child cohorts unless asked.
+  **How to apply:** Remove terminal required markers for these fichas; preserve markers in other cohorts unless asked.
 
 - Identify Acompaña participant cohorts through the ficha title; do not add a second anemia-classification display to repeat the cohort.
   **Why:** The user clarified that “classification” meant the adolescent cohort and chose to leave the development-only anemia-result field unused.

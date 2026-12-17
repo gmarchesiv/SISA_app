@@ -8,7 +8,6 @@ interface AcompanaTriajeVisitaProps {
   esGestante?: boolean;
   esFichaNinosPequenos?: boolean;
   omitirAsteriscos?: boolean;
-  esNinoUnoDos?: boolean;
   sexoParticipante?: 'Masculino' | 'Femenino';
 }
 
@@ -124,7 +123,6 @@ export default function AcompanaTriajeVisita({
   esGestante = false,
   esFichaNinosPequenos = false,
   omitirAsteriscos = false,
-  esNinoUnoDos = false,
   sexoParticipante,
 }: AcompanaTriajeVisitaProps) {
   const [decimalValues, setDecimalValues] = useState<Record<string, string>>(
