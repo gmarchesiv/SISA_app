@@ -25,3 +25,7 @@ export * from './errorResponse';
 export * from './healthStatus';
 export * from './provincia';
 export * from './ubigeoCatalogos';
+export * from './unidad';
+export * from './unidades';
+export * from './unidadInput';
+export * from './unidadUpdate';

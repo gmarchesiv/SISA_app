@@ -32,6 +32,112 @@ export const ListUbigeoCatalogosResponse = zod.object({
 
 
 /**
+ * Development-only endpoint; lists registered business units.
+ * @summary List business units
+ */
+export const ListUnidadesResponseItem = zod.object({
+  "id": zod.int(),
+  "idCliente": zod.int(),
+  "unidad": zod.string(),
+  "idDepartamento": zod.int(),
+  "idProvincia": zod.int(),
+  "idDistrito": zod.int()
+})
+export const ListUnidadesResponse = zod.array(ListUnidadesResponseItem)
+
+
+/**
+ * Development-only endpoint; creates a business unit record.
+ * @summary Create a business unit
+ */
+export const createUnidadBodyIdClienteMin = 1;
+
+export const createUnidadBodyUnidadMin = 1;
+
+export const createUnidadBodyIdDepartamentoMin = 1;
+
+export const createUnidadBodyIdProvinciaMin = 1;
+
+export const createUnidadBodyIdDistritoMin = 1;
+
+
+
+export const CreateUnidadBody = zod.object({
+  "idCliente": zod.int().min(createUnidadBodyIdClienteMin),
+  "unidad": zod.string().min(createUnidadBodyUnidadMin),
+  "idDepartamento": zod.int().min(createUnidadBodyIdDepartamentoMin),
+  "idProvincia": zod.int().min(createUnidadBodyIdProvinciaMin),
+  "idDistrito": zod.int().min(createUnidadBodyIdDistritoMin)
+})
+
+export const CreateUnidadResponse = zod.object({
+  "id": zod.int(),
+  "idCliente": zod.int(),
+  "unidad": zod.string(),
+  "idDepartamento": zod.int(),
+  "idProvincia": zod.int(),
+  "idDistrito": zod.int()
+})
+
+
+/**
+ * Development-only endpoint; updates a business unit record.
+ * @summary Update a business unit
+ */
+export const updateUnidadPathIdMin = 1;
+
+
+
+export const UpdateUnidadParams = zod.object({
+  "id": zod.coerce.number().int().min(updateUnidadPathIdMin)
+})
+
+export const updateUnidadBodyIdClienteMin = 1;
+
+export const updateUnidadBodyUnidadMin = 1;
+
+export const updateUnidadBodyIdDepartamentoMin = 1;
+
+export const updateUnidadBodyIdProvinciaMin = 1;
+
+export const updateUnidadBodyIdDistritoMin = 1;
+
+
+
+export const UpdateUnidadBody = zod.object({
+  "idCliente": zod.int().min(updateUnidadBodyIdClienteMin).optional(),
+  "unidad": zod.string().min(updateUnidadBodyUnidadMin).optional(),
+  "idDepartamento": zod.int().min(updateUnidadBodyIdDepartamentoMin).optional(),
+  "idProvincia": zod.int().min(updateUnidadBodyIdProvinciaMin).optional(),
+  "idDistrito": zod.int().min(updateUnidadBodyIdDistritoMin).optional()
+})
+
+export const UpdateUnidadResponse = zod.object({
+  "id": zod.int(),
+  "idCliente": zod.int(),
+  "unidad": zod.string(),
+  "idDepartamento": zod.int(),
+  "idProvincia": zod.int(),
+  "idDistrito": zod.int()
+})
+
+
+/**
+ * Development-only endpoint; deletes a business unit record.
+ * @summary Delete a business unit
+ */
+export const deleteUnidadPathIdMin = 1;
+
+
+
+export const DeleteUnidadParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteUnidadPathIdMin)
+})
+
+export const DeleteUnidadResponse = zod.void()
+
+
+/**
  * Development-only endpoint; lists registered clients.
  * @summary List clients
  */

@@ -56,6 +56,43 @@ export interface ClienteUpdate {
 
 export type Clientes = Cliente[];
 
+export interface Unidad {
+  id: number;
+  idCliente: number;
+  unidad: string;
+  idDepartamento: number;
+  idProvincia: number;
+  idDistrito: number;
+}
+
+export interface UnidadInput {
+  /** @minimum 1 */
+  idCliente: number;
+  /** @minLength 1 */
+  unidad: string;
+  /** @minimum 1 */
+  idDepartamento: number;
+  /** @minimum 1 */
+  idProvincia: number;
+  /** @minimum 1 */
+  idDistrito: number;
+}
+
+export interface UnidadUpdate {
+  /** @minimum 1 */
+  idCliente?: number;
+  /** @minLength 1 */
+  unidad?: string;
+  /** @minimum 1 */
+  idDepartamento?: number;
+  /** @minimum 1 */
+  idProvincia?: number;
+  /** @minimum 1 */
+  idDistrito?: number;
+}
+
+export type Unidades = Unidad[];
+
 export interface CasoInput {
   /** @minLength 1 */
   nombresParticipante: string;

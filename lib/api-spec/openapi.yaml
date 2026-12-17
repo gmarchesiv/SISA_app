@@ -14,6 +14,8 @@ tags:
     description: Case creation and lookup for development testing
   - name: clientes
     description: Client records for Administración
+  - name: unidades
+    description: Business unit records for Administración
   - name: ubigeo
     description: Department, province, and district catalog
 paths:
@@ -30,6 +32,120 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UbigeoCatalogos"
+  /unidades:
+    get:
+      operationId: listUnidades
+      tags: [unidades]
+      summary: List business units
+      description: Development-only endpoint; lists registered business units.
+      responses:
+        "200":
+          description: Business unit list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Unidades"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createUnidad
+      tags: [unidades]
+      summary: Create a business unit
+      description: Development-only endpoint; creates a business unit record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnidadInput"
+      responses:
+        "201":
+          description: Business unit created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Unidad"
+        "400":
+          description: Invalid business unit data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /unidades/{id}:
+    patch:
+      operationId: updateUnidad
+      tags: [unidades]
+      summary: Update a business unit
+      description: Development-only endpoint; updates a business unit record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnidadUpdate"
+      responses:
+        "200":
+          description: Business unit updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Unidad"
+        "400":
+          description: Invalid business unit ID or update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Business unit not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteUnidad
+      tags: [unidades]
+      summary: Delete a business unit
+      description: Development-only endpoint; deletes a business unit record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Business unit deleted
+        "400":
+          description: Invalid business unit ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Business unit not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /clientes:
     get:
       operationId: listClientes
@@ -441,6 +557,74 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/Cliente"
+    Unidad:
+      type: object
+      properties:
+        id:
+          type: integer
+        idCliente:
+          type: integer
+        unidad:
+          type: string
+        idDepartamento:
+          type: integer
+        idProvincia:
+          type: integer
+        idDistrito:
+          type: integer
+      required:
+        - id
+        - idCliente
+        - unidad
+        - idDepartamento
+        - idProvincia
+        - idDistrito
+    UnidadInput:
+      type: object
+      properties:
+        idCliente:
+          type: integer
+          minimum: 1
+        unidad:
+          type: string
+          minLength: 1
+        idDepartamento:
+          type: integer
+          minimum: 1
+        idProvincia:
+          type: integer
+          minimum: 1
+        idDistrito:
+          type: integer
+          minimum: 1
+      required:
+        - idCliente
+        - unidad
+        - idDepartamento
+        - idProvincia
+        - idDistrito
+    UnidadUpdate:
+      type: object
+      properties:
+        idCliente:
+          type: integer
+          minimum: 1
+        unidad:
+          type: string
+          minLength: 1
+        idDepartamento:
+          type: integer
+          minimum: 1
+        idProvincia:
+          type: integer
+          minimum: 1
+        idDistrito:
+          type: integer
+          minimum: 1
+    Unidades:
+      type: array
+      items:
+        $ref: "#/components/schemas/Unidad"
     CasoInput:
       type: object
       properties:

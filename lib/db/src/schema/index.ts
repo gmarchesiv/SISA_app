@@ -23,3 +23,4 @@ export * from "./cliente";
 export * from "./departamento";
 export * from "./provincia";
 export * from "./distrito";
+export * from "./unidad";

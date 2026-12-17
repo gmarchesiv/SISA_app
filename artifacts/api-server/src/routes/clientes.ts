@@ -133,6 +133,15 @@ router.patch("/clientes/:id", async (req, res): Promise<void> => {
   }
 });
 
+function isForeignKeyViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23503"
+  );
+}
+
 router.delete("/clientes/:id", async (req, res): Promise<void> => {
   if (!isDevelopmentRequest(req, res)) return;
 
@@ -142,17 +151,30 @@ router.delete("/clientes/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const [cliente] = await db
-    .delete(clienteTable)
-    .where(eq(clienteTable.id, params.data.id))
-    .returning({ id: clienteTable.id });
+  try {
+    const [cliente] = await db
+      .delete(clienteTable)
+      .where(eq(clienteTable.id, params.data.id))
+      .returning({ id: clienteTable.id });
 
-  if (!cliente) {
-    res.status(404).json({ error: "No se encontró el cliente." });
-    return;
+    if (!cliente) {
+      res.status(404).json({ error: "No se encontró el cliente." });
+      return;
+    }
+
+    res.sendStatus(204);
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      res.status(409).json({
+        error:
+          "No se puede eliminar el cliente porque tiene unidades de negocio asociadas.",
+      });
+      return;
+    }
+
+    req.log.error({ err: error }, "Failed to delete client");
+    res.status(500).json({ error: "No se pudo eliminar el cliente." });
   }
-
-  res.sendStatus(204);
 });
 
 export default router;

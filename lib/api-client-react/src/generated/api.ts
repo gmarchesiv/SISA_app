@@ -36,7 +36,11 @@ import type {
   Clientes,
   ErrorResponse,
   HealthStatus,
-  UbigeoCatalogos
+  UbigeoCatalogos,
+  Unidad,
+  UnidadInput,
+  UnidadUpdate,
+  Unidades
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -199,6 +203,349 @@ export function useListUbigeoCatalogos<TData = Awaited<ReturnType<typeof listUbi
 
 
 
+
+export const getListUnidadesUrl = () => {
+
+
+
+
+  return `/api/unidades`
+}
+
+/**
+ * Development-only endpoint; lists registered business units.
+ * @summary List business units
+ */
+export const listUnidades = async ( options?: Parameters<typeof customFetch>[1]): Promise<Unidades> => {
+
+  return customFetch<Unidades>(getListUnidadesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListUnidadesQueryKey = () => {
+    return [
+    `/api/unidades`
+    ] as const;
+    }
+
+
+export const getListUnidadesQueryOptions = <TData = Awaited<ReturnType<typeof listUnidades>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUnidades>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListUnidadesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUnidades>>> = ({ signal }) => listUnidades({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUnidades>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListUnidadesQueryResult = NonNullable<Awaited<ReturnType<typeof listUnidades>>>
+export type ListUnidadesQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists registered business units.
+ * @summary List business units
+ */
+export function useListUnidades<TData = Awaited<ReturnType<typeof listUnidades>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUnidades>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUnidades>>,
+          TError,
+          Awaited<ReturnType<typeof listUnidades>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered business units.
+ * @summary List business units
+ */
+export function useListUnidades<TData = Awaited<ReturnType<typeof listUnidades>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUnidades>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUnidades>>,
+          TError,
+          Awaited<ReturnType<typeof listUnidades>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered business units.
+ * @summary List business units
+ */
+export function useListUnidades<TData = Awaited<ReturnType<typeof listUnidades>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUnidades>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered business units.
+ * @summary List business units
+ */
+export function useListUnidades<TData = Awaited<ReturnType<typeof listUnidades>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUnidades>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListUnidadesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateUnidadUrl = () => {
+
+
+
+
+  return `/api/unidades`
+}
+
+/**
+ * Development-only endpoint; creates a business unit record.
+ * @summary Create a business unit
+ */
+export const createUnidad = async (unidadInput: UnidadInput, options?: Parameters<typeof customFetch>[1]): Promise<Unidad> => {
+
+  return customFetch<Unidad>(getCreateUnidadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(unidadInput)
+  }
+);}
+
+
+
+
+
+export const getCreateUnidadMutationKey = () => ['createUnidad'] as const;
+
+export const getCreateUnidadMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUnidad>>, TError,CreateUnidadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createUnidad>>, TError,CreateUnidadMutationVariables, TContext> => {
+
+const mutationKey = getCreateUnidadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createUnidad>>, CreateUnidadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createUnidad(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateUnidadMutationResult = NonNullable<Awaited<ReturnType<typeof createUnidad>>>
+    export type CreateUnidadMutationBody = BodyType<UnidadInput>
+    export type CreateUnidadMutationError = ErrorType<ErrorResponse>
+    export type CreateUnidadMutationVariables = {data: BodyType<UnidadInput>}
+
+    /**
+ * Development-only endpoint; creates a business unit record.
+ * @summary Create a business unit
+ */
+export const useCreateUnidad = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUnidad>>, TError,CreateUnidadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createUnidad>>,
+        TError,
+        CreateUnidadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateUnidadMutationOptions(options), queryClient);
+    }
+
+export const getUpdateUnidadUrl = (id: number,) => {
+
+
+
+
+  return `/api/unidades/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a business unit record.
+ * @summary Update a business unit
+ */
+export const updateUnidad = async (id: number,
+    unidadUpdate: UnidadUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Unidad> => {
+
+  return customFetch<Unidad>(getUpdateUnidadUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(unidadUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateUnidadMutationKey = () => ['updateUnidad'] as const;
+
+export const getUpdateUnidadMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUnidad>>, TError,UpdateUnidadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateUnidad>>, TError,UpdateUnidadMutationVariables, TContext> => {
+
+const mutationKey = getUpdateUnidadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUnidad>>, UpdateUnidadMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateUnidad(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateUnidadMutationResult = NonNullable<Awaited<ReturnType<typeof updateUnidad>>>
+    export type UpdateUnidadMutationBody = BodyType<UnidadUpdate>
+    export type UpdateUnidadMutationError = ErrorType<ErrorResponse>
+    export type UpdateUnidadMutationVariables = {id: number;data: BodyType<UnidadUpdate>}
+
+    /**
+ * Development-only endpoint; updates a business unit record.
+ * @summary Update a business unit
+ */
+export const useUpdateUnidad = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUnidad>>, TError,UpdateUnidadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateUnidad>>,
+        TError,
+        UpdateUnidadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateUnidadMutationOptions(options), queryClient);
+    }
+
+export const getDeleteUnidadUrl = (id: number,) => {
+
+
+
+
+  return `/api/unidades/${id}`
+}
+
+/**
+ * Development-only endpoint; deletes a business unit record.
+ * @summary Delete a business unit
+ */
+export const deleteUnidad = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteUnidadUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteUnidadMutationKey = () => ['deleteUnidad'] as const;
+
+export const getDeleteUnidadMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUnidad>>, TError,DeleteUnidadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteUnidad>>, TError,DeleteUnidadMutationVariables, TContext> => {
+
+const mutationKey = getDeleteUnidadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUnidad>>, DeleteUnidadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteUnidad(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteUnidadMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUnidad>>>
+
+    export type DeleteUnidadMutationError = ErrorType<ErrorResponse>
+    export type DeleteUnidadMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; deletes a business unit record.
+ * @summary Delete a business unit
+ */
+export const useDeleteUnidad = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUnidad>>, TError,DeleteUnidadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteUnidad>>,
+        TError,
+        DeleteUnidadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteUnidadMutationOptions(options), queryClient);
+    }
 
 export const getListClientesUrl = () => {
 
