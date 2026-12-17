@@ -219,7 +219,7 @@ export default function GestionaView({
           <div className="space-y-7 p-6 sm:p-8">
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                1. Responsable de SISA en GESTIONA: apellidos y nombres
+                1. Nombre del responsable
               </legend>
               <div
                 className="relative max-w-2xl"
@@ -340,7 +340,7 @@ export default function GestionaView({
                 htmlFor="cargo-responsable-sisa-gestiona"
                 className="block text-sm font-semibold text-[#000077] sm:text-base"
               >
-                2. Responsable de SISA en GESTIONA: cargo
+                2. Rol del Responsable
               </label>
               <input
                 id="cargo-responsable-sisa-gestiona"

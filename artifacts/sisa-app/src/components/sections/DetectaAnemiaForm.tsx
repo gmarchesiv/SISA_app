@@ -556,13 +556,13 @@ export default function DetectaAnemiaForm({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* Nombre del Responsable de SISA (searchable menu with magnifying glass) */}
+              {/* Nombre del responsable (searchable menu with magnifying glass) */}
               <div className="space-y-2" ref={dropdownRef}>
                 <label
                   htmlFor="nombre-responsable-sisa"
                   className="block text-sm font-semibold text-[#000077]"
                 >
-                  Nombre del Responsable de SISA
+                  Nombre del responsable
                 </label>
                 <div className="relative">
                   <Search
@@ -655,13 +655,13 @@ export default function DetectaAnemiaForm({
                 </div>
               </div>
 
-              {/* Cargo del Responsable de SISA (auto-populated from match) */}
+              {/* Rol del Responsable (auto-populated from match) */}
               <div className="space-y-2">
                 <label
                   htmlFor="cargo-responsable-sisa"
                   className="block text-sm font-semibold text-[#000077]"
                 >
-                  Cargo del Responsable de SISA
+                  Rol del Responsable
                 </label>
                 <input
                   id="cargo-responsable-sisa"

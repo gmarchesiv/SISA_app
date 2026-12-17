@@ -324,7 +324,7 @@ export default function AcompanaView({
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <fieldset className="space-y-3">
                   <legend className="text-sm font-semibold text-[#000077] sm:text-base">
-                    1. Responsable de SISA en ACOMPAÑA: apellidos y nombres
+                    1. Nombre del responsable
                   </legend>
                   <div className="relative" ref={responsableDropdownRef}>
                     <Search
@@ -434,7 +434,7 @@ export default function AcompanaView({
                     htmlFor="cargo-responsable-sisa-acompana"
                     className="block text-sm font-semibold text-[#000077] sm:text-base"
                   >
-                    2. Responsable de SISA en ACOMPAÑA: cargo
+                    2. Rol del Responsable
                   </label>
                   <input
                     id="cargo-responsable-sisa-acompana"
