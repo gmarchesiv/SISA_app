@@ -30,28 +30,28 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     dni: '42851934',
     apellidos: 'Chávez Medina',
     nombres: 'Rosaura',
-    telefono: '',
+    telefono: '932714685',
   },
   {
     id: '2',
     dni: '45120876',
     apellidos: 'Condori Flores',
     nombres: 'Miguel Ángel',
-    telefono: '',
+    telefono: '987326451',
   },
   {
     id: '3',
     dni: '40983412',
     apellidos: 'Vargas Luna',
     nombres: 'Elena Patricia',
-    telefono: '',
+    telefono: '951680234',
   },
   {
     id: '4',
     dni: '46719205',
     apellidos: 'Rojas Ccahuana',
     nombres: 'Luis Fernando',
-    telefono: '',
+    telefono: '974205863',
   },
 ];
 
@@ -157,6 +157,7 @@ interface PadronRecordsValue {
 
 const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
 const GUARDIAN_PHONE_STORAGE_KEY = 'sisa_demo_apoderado_phones';
+const GUARDIAN_PHONE_SEED_VERSION_KEY = 'sisa_demo_apoderado_phone_seed_version';
 const PARTICIPANT_PHONE_STORAGE_KEY = 'sisa_demo_participante_phones';
 
 function loadPhones(key: string): Record<string, string> {
@@ -176,6 +177,28 @@ function loadPhones(key: string): Record<string, string> {
   }
 }
 
+function loadGuardianPhones(): Record<string, string> {
+  const phones = loadPhones(GUARDIAN_PHONE_STORAGE_KEY);
+  if (typeof window === 'undefined') return phones;
+
+  try {
+    if (window.localStorage.getItem(GUARDIAN_PHONE_SEED_VERSION_KEY) !== '1') {
+      for (const record of DEMO_APODERADOS) {
+        if (!phones[record.id]?.trim()) {
+          phones[record.id] = record.telefono;
+        }
+      }
+      window.localStorage.setItem(GUARDIAN_PHONE_SEED_VERSION_KEY, '1');
+    }
+  } catch {
+    return Object.fromEntries(
+      DEMO_APODERADOS.map((record) => [record.id, record.telefono]),
+    );
+  }
+
+  return phones;
+}
+
 function savePhones(key: string, phones: Record<string, string>) {
   try {
     window.localStorage.setItem(key, JSON.stringify(phones));
@@ -186,7 +209,7 @@ function savePhones(key: string, phones: Record<string, string>) {
 
 export function PadronRecordsProvider({ children }: { children: ReactNode }) {
   const [guardianPhones, setGuardianPhones] = useState(() =>
-    loadPhones(GUARDIAN_PHONE_STORAGE_KEY),
+    loadGuardianPhones(),
   );
   const [participantPhones, setParticipantPhones] = useState(
     loadPhones(PARTICIPANT_PHONE_STORAGE_KEY),
