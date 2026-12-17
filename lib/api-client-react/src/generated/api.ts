@@ -27,6 +27,10 @@ import type {
 import type {
   AcompanaAnemia,
   AcompanaAnemiaInput,
+  Apoderado,
+  ApoderadoInput,
+  ApoderadoUpdate,
+  Apoderados,
   Campana,
   CampanaInput,
   CampanaUpdate,
@@ -905,6 +909,349 @@ export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas
 
 
 
+
+export const getListApoderadosUrl = () => {
+
+
+
+
+  return `/api/apoderados`
+}
+
+/**
+ * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+ * @summary List SISA apoderados
+ */
+export const listApoderados = async ( options?: Parameters<typeof customFetch>[1]): Promise<Apoderados> => {
+
+  return customFetch<Apoderados>(getListApoderadosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListApoderadosQueryKey = () => {
+    return [
+    `/api/apoderados`
+    ] as const;
+    }
+
+
+export const getListApoderadosQueryOptions = <TData = Awaited<ReturnType<typeof listApoderados>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApoderados>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListApoderadosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listApoderados>>> = ({ signal }) => listApoderados({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listApoderados>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListApoderadosQueryResult = NonNullable<Awaited<ReturnType<typeof listApoderados>>>
+export type ListApoderadosQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+ * @summary List SISA apoderados
+ */
+export function useListApoderados<TData = Awaited<ReturnType<typeof listApoderados>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApoderados>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listApoderados>>,
+          TError,
+          Awaited<ReturnType<typeof listApoderados>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+ * @summary List SISA apoderados
+ */
+export function useListApoderados<TData = Awaited<ReturnType<typeof listApoderados>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApoderados>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listApoderados>>,
+          TError,
+          Awaited<ReturnType<typeof listApoderados>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+ * @summary List SISA apoderados
+ */
+export function useListApoderados<TData = Awaited<ReturnType<typeof listApoderados>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApoderados>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+ * @summary List SISA apoderados
+ */
+export function useListApoderados<TData = Awaited<ReturnType<typeof listApoderados>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApoderados>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListApoderadosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateApoderadoUrl = () => {
+
+
+
+
+  return `/api/apoderados`
+}
+
+/**
+ * Development-only endpoint; creates a guardian (apoderado) record.
+ * @summary Create an apoderado
+ */
+export const createApoderado = async (apoderadoInput: ApoderadoInput, options?: Parameters<typeof customFetch>[1]): Promise<Apoderado> => {
+
+  return customFetch<Apoderado>(getCreateApoderadoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(apoderadoInput)
+  }
+);}
+
+
+
+
+
+export const getCreateApoderadoMutationKey = () => ['createApoderado'] as const;
+
+export const getCreateApoderadoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApoderado>>, TError,CreateApoderadoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createApoderado>>, TError,CreateApoderadoMutationVariables, TContext> => {
+
+const mutationKey = getCreateApoderadoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createApoderado>>, CreateApoderadoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createApoderado(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateApoderadoMutationResult = NonNullable<Awaited<ReturnType<typeof createApoderado>>>
+    export type CreateApoderadoMutationBody = BodyType<ApoderadoInput>
+    export type CreateApoderadoMutationError = ErrorType<ErrorResponse>
+    export type CreateApoderadoMutationVariables = {data: BodyType<ApoderadoInput>}
+
+    /**
+ * Development-only endpoint; creates a guardian (apoderado) record.
+ * @summary Create an apoderado
+ */
+export const useCreateApoderado = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApoderado>>, TError,CreateApoderadoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createApoderado>>,
+        TError,
+        CreateApoderadoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateApoderadoMutationOptions(options), queryClient);
+    }
+
+export const getUpdateApoderadoUrl = (id: number,) => {
+
+
+
+
+  return `/api/apoderados/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a guardian (apoderado) record.
+ * @summary Update an apoderado
+ */
+export const updateApoderado = async (id: number,
+    apoderadoUpdate: ApoderadoUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Apoderado> => {
+
+  return customFetch<Apoderado>(getUpdateApoderadoUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(apoderadoUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateApoderadoMutationKey = () => ['updateApoderado'] as const;
+
+export const getUpdateApoderadoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApoderado>>, TError,UpdateApoderadoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateApoderado>>, TError,UpdateApoderadoMutationVariables, TContext> => {
+
+const mutationKey = getUpdateApoderadoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateApoderado>>, UpdateApoderadoMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateApoderado(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateApoderadoMutationResult = NonNullable<Awaited<ReturnType<typeof updateApoderado>>>
+    export type UpdateApoderadoMutationBody = BodyType<ApoderadoUpdate>
+    export type UpdateApoderadoMutationError = ErrorType<ErrorResponse>
+    export type UpdateApoderadoMutationVariables = {id: number;data: BodyType<ApoderadoUpdate>}
+
+    /**
+ * Development-only endpoint; updates a guardian (apoderado) record.
+ * @summary Update an apoderado
+ */
+export const useUpdateApoderado = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApoderado>>, TError,UpdateApoderadoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateApoderado>>,
+        TError,
+        UpdateApoderadoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateApoderadoMutationOptions(options), queryClient);
+    }
+
+export const getDeleteApoderadoUrl = (id: number,) => {
+
+
+
+
+  return `/api/apoderados/${id}`
+}
+
+/**
+ * Development-only endpoint; permanently deletes a guardian (apoderado) record.
+ * @summary Delete an apoderado
+ */
+export const deleteApoderado = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteApoderadoUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteApoderadoMutationKey = () => ['deleteApoderado'] as const;
+
+export const getDeleteApoderadoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApoderado>>, TError,DeleteApoderadoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApoderado>>, TError,DeleteApoderadoMutationVariables, TContext> => {
+
+const mutationKey = getDeleteApoderadoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApoderado>>, DeleteApoderadoMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteApoderado(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApoderadoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApoderado>>>
+
+    export type DeleteApoderadoMutationError = ErrorType<ErrorResponse>
+    export type DeleteApoderadoMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; permanently deletes a guardian (apoderado) record.
+ * @summary Delete an apoderado
+ */
+export const useDeleteApoderado = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApoderado>>, TError,DeleteApoderadoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApoderado>>,
+        TError,
+        DeleteApoderadoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteApoderadoMutationOptions(options), queryClient);
+    }
 
 export const getListResponsablesUrl = () => {
 

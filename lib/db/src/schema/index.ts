@@ -31,3 +31,4 @@ export * from "./rol";
 export * from "./permiso";
 export * from "./rolPermiso";
 export * from "./responsable";
+export * from "./apoderado";

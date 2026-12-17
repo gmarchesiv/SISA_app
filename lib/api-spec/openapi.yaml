@@ -288,6 +288,132 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /apoderados:
+    get:
+      operationId: listApoderados
+      tags: [apoderados]
+      summary: List SISA apoderados
+      description: Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+      responses:
+        "200":
+          description: Apoderado list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Apoderados"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createApoderado
+      tags: [apoderados]
+      summary: Create an apoderado
+      description: Development-only endpoint; creates a guardian (apoderado) record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApoderadoInput"
+      responses:
+        "201":
+          description: Apoderado created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Apoderado"
+        "400":
+          description: Invalid apoderado data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate document number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /apoderados/{id}:
+    patch:
+      operationId: updateApoderado
+      tags: [apoderados]
+      summary: Update an apoderado
+      description: Development-only endpoint; updates a guardian (apoderado) record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApoderadoUpdate"
+      responses:
+        "200":
+          description: Apoderado updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Apoderado"
+        "400":
+          description: Invalid apoderado ID or update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Apoderado not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate document number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteApoderado
+      tags: [apoderados]
+      summary: Delete an apoderado
+      description: Development-only endpoint; permanently deletes a guardian (apoderado) record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Apoderado deleted
+        "400":
+          description: Invalid apoderado ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Apoderado not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /responsables:
     get:
       operationId: listResponsables
@@ -992,6 +1118,76 @@ components:
         programa:
           type: string
           minLength: 1
+    Apoderado:
+      type: object
+      properties:
+        id:
+          type: integer
+        nDocumento:
+          type: string
+        apellidos:
+          type: string
+        nombres:
+          type: string
+        telefono:
+          type: ["string", "null"]
+        correo:
+          type: ["string", "null"]
+          format: email
+      required:
+        - id
+        - nDocumento
+        - apellidos
+        - nombres
+        - telefono
+        - correo
+    ApoderadoInput:
+      type: object
+      properties:
+        nDocumento:
+          type: string
+          minLength: 1
+          maxLength: 32
+        apellidos:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nombres:
+          type: string
+          minLength: 1
+          maxLength: 120
+        telefono:
+          type: ["string", "null"]
+          maxLength: 20
+        correo:
+          type: ["string", "null"]
+          format: email
+      required: [nDocumento, apellidos, nombres, telefono, correo]
+    ApoderadoUpdate:
+      type: object
+      properties:
+        nDocumento:
+          type: string
+          minLength: 1
+          maxLength: 32
+        apellidos:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nombres:
+          type: string
+          minLength: 1
+          maxLength: 120
+        telefono:
+          type: ["string", "null"]
+          maxLength: 20
+        correo:
+          type: ["string", "null"]
+          format: email
+    Apoderados:
+      type: array
+      items:
+        $ref: "#/components/schemas/Apoderado"
     Responsable:
       type: object
       properties:

@@ -2,9 +2,16 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getListApoderadosQueryKey,
+  useListApoderados,
+  useUpdateApoderado,
+} from '@workspace/api-client-react';
 
 export interface ApoderadoRecord {
   id: string;
@@ -24,41 +31,6 @@ export interface ParticipanteRecord {
   sexo: 'Masculino' | 'Femenino';
   telefono: string;
 }
-
-export const DEMO_APODERADOS: ApoderadoRecord[] = [
-  {
-    id: '201',
-    dni: '42851934',
-    apellidos: 'Chávez Medina',
-    nombres: 'Rosaura',
-    telefono: '932714685',
-    correo: 'rosaura.chavez@apoderado.pe',
-  },
-  {
-    id: '202',
-    dni: '45120876',
-    apellidos: 'Condori Flores',
-    nombres: 'Miguel Ángel',
-    telefono: '987326451',
-    correo: 'miguel.condori@apoderado.pe',
-  },
-  {
-    id: '203',
-    dni: '40983412',
-    apellidos: 'Vargas Luna',
-    nombres: 'Elena Patricia',
-    telefono: '951680234',
-    correo: 'elena.vargas@apoderado.pe',
-  },
-  {
-    id: '204',
-    dni: '46719205',
-    apellidos: 'Rojas Ccahuana',
-    nombres: 'Luis Fernando',
-    telefono: '974205863',
-    correo: 'luis.rojas@apoderado.pe',
-  },
-];
 
 export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
@@ -155,22 +127,15 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
 
 interface PadronRecordsValue {
   apoderados: ApoderadoRecord[];
+  apoderadosLoading: boolean;
+  apoderadosError: string | null;
   participantes: ParticipanteRecord[];
-  updateApoderadoPhone: (id: string, telefono: string) => void;
+  updateApoderadoPhone: (id: string, telefono: string) => Promise<void>;
   updateParticipantePhone: (id: string, telefono: string) => void;
 }
 
 const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
-const GUARDIAN_PHONE_STORAGE_KEY = 'sisa_demo_apoderado_phones';
-const GUARDIAN_PHONE_ID_MIGRATION_KEY = 'sisa_demo_apoderado_phone_id_migration';
-const GUARDIAN_PHONE_SEED_VERSION_KEY = 'sisa_demo_apoderado_phone_seed_version';
 const PARTICIPANT_PHONE_STORAGE_KEY = 'sisa_demo_participante_phones';
-const LEGACY_GUARDIAN_ID_BY_ID: Record<string, string> = {
-  '201': '1',
-  '202': '2',
-  '203': '3',
-  '204': '4',
-};
 
 function loadPhones(key: string): Record<string, string> {
   if (typeof window === 'undefined') return {};
@@ -189,42 +154,6 @@ function loadPhones(key: string): Record<string, string> {
   }
 }
 
-function loadGuardianPhones(): Record<string, string> {
-  const phones = loadPhones(GUARDIAN_PHONE_STORAGE_KEY);
-  if (typeof window === 'undefined') return phones;
-
-  try {
-    if (window.localStorage.getItem(GUARDIAN_PHONE_ID_MIGRATION_KEY) !== '1') {
-      for (const record of DEMO_APODERADOS) {
-        const legacyId = LEGACY_GUARDIAN_ID_BY_ID[record.id];
-        if (!legacyId) continue;
-
-        const legacyPhone = phones[legacyId];
-        if (!phones[record.id]?.trim()) {
-          phones[record.id] = legacyPhone?.trim() ? legacyPhone : record.telefono;
-        }
-        delete phones[legacyId];
-      }
-      window.localStorage.setItem(GUARDIAN_PHONE_ID_MIGRATION_KEY, '1');
-    }
-
-    if (window.localStorage.getItem(GUARDIAN_PHONE_SEED_VERSION_KEY) !== '1') {
-      for (const record of DEMO_APODERADOS) {
-        if (!phones[record.id]?.trim()) {
-          phones[record.id] = record.telefono;
-        }
-      }
-      window.localStorage.setItem(GUARDIAN_PHONE_SEED_VERSION_KEY, '1');
-    }
-  } catch {
-    return Object.fromEntries(
-      DEMO_APODERADOS.map((record) => [record.id, record.telefono]),
-    );
-  }
-
-  return phones;
-}
-
 function savePhones(key: string, phones: Record<string, string>) {
   try {
     window.localStorage.setItem(key, JSON.stringify(phones));
@@ -234,37 +163,64 @@ function savePhones(key: string, phones: Record<string, string>) {
 }
 
 export function PadronRecordsProvider({ children }: { children: ReactNode }) {
-  const [guardianPhones, setGuardianPhones] = useState(() =>
-    loadGuardianPhones(),
-  );
-  const [participantPhones, setParticipantPhones] = useState(
+  const queryClient = useQueryClient();
+  const apoderadosQuery = useListApoderados();
+  const updateApoderadoMutation = useUpdateApoderado();
+
+  const [participantPhones, setParticipantPhones] = useState(() =>
     loadPhones(PARTICIPANT_PHONE_STORAGE_KEY),
   );
-
-  useEffect(() => {
-    savePhones(GUARDIAN_PHONE_STORAGE_KEY, guardianPhones);
-  }, [guardianPhones]);
 
   useEffect(() => {
     savePhones(PARTICIPANT_PHONE_STORAGE_KEY, participantPhones);
   }, [participantPhones]);
 
-  const apoderados = DEMO_APODERADOS.map((record) => ({
-    ...record,
-    telefono: guardianPhones[record.id] ?? record.telefono,
-  }));
-  const participantes = DEMO_PARTICIPANTES.map((record) => ({
-    ...record,
-    telefono: participantPhones[record.id] ?? record.telefono,
-  }));
+  const apoderados = useMemo<ApoderadoRecord[]>(
+    () =>
+      (apoderadosQuery.data ?? []).map((record) => ({
+        id: String(record.id),
+        dni: record.nDocumento,
+        apellidos: record.apellidos,
+        nombres: record.nombres,
+        telefono: record.telefono ?? '',
+        correo: record.correo ?? '',
+      })),
+    [apoderadosQuery.data],
+  );
+
+  const participantes = useMemo<ParticipanteRecord[]>(
+    () =>
+      DEMO_PARTICIPANTES.map((record) => ({
+        ...record,
+        telefono: participantPhones[record.id] ?? record.telefono,
+      })),
+    [participantPhones],
+  );
+
+  async function updateApoderadoPhone(id: string, telefono: string) {
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId < 1) {
+      throw new Error('ID de apoderado inválido.');
+    }
+    await updateApoderadoMutation.mutateAsync({
+      id: numericId,
+      data: { telefono: telefono.trim() || null },
+    });
+    await queryClient.invalidateQueries({
+      queryKey: getListApoderadosQueryKey(),
+    });
+  }
 
   return (
     <PadronRecordsContext.Provider
       value={{
         apoderados,
+        apoderadosLoading: apoderadosQuery.isLoading,
+        apoderadosError: apoderadosQuery.isError
+          ? apoderadosQuery.error.message
+          : null,
         participantes,
-        updateApoderadoPhone: (id, telefono) =>
-          setGuardianPhones((current) => ({ ...current, [id]: telefono })),
+        updateApoderadoPhone,
         updateParticipantePhone: (id, telefono) =>
           setParticipantPhones((current) => ({ ...current, [id]: telefono })),
       }}

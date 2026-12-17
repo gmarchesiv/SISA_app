@@ -21,6 +21,69 @@ export interface ProgramaUpdate {
   programa?: string;
 }
 
+export interface Apoderado {
+  id: number;
+  nDocumento: string;
+  apellidos: string;
+  nombres: string;
+  /** @nullable */
+  telefono: string | null;
+  /** @nullable */
+  correo: string | null;
+}
+
+export interface ApoderadoInput {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  nDocumento: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  apellidos: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nombres: string;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  telefono: string | null;
+  /** @nullable */
+  correo: string | null;
+}
+
+export interface ApoderadoUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  nDocumento?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  apellidos?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nombres?: string;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  telefono?: string | null;
+  /** @nullable */
+  correo?: string | null;
+}
+
+export type Apoderados = Apoderado[];
+
 export interface Responsable {
   id: number;
   idCliente: number;

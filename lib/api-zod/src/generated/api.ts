@@ -234,6 +234,114 @@ export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
 
 
 /**
+ * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
+ * @summary List SISA apoderados
+ */
+export const ListApoderadosResponseItem = zod.object({
+  "id": zod.int(),
+  "nDocumento": zod.string(),
+  "apellidos": zod.string(),
+  "nombres": zod.string(),
+  "telefono": zod.string().nullable(),
+  "correo": zod.email().nullable()
+})
+export const ListApoderadosResponse = zod.array(ListApoderadosResponseItem)
+
+
+/**
+ * Development-only endpoint; creates a guardian (apoderado) record.
+ * @summary Create an apoderado
+ */
+export const createApoderadoBodyNDocumentoMin = 1;
+export const createApoderadoBodyNDocumentoMax = 32;
+
+export const createApoderadoBodyApellidosMin = 1;
+export const createApoderadoBodyApellidosMax = 120;
+
+export const createApoderadoBodyNombresMin = 1;
+export const createApoderadoBodyNombresMax = 120;
+
+export const createApoderadoBodyTelefonoMax = 20;
+
+
+
+export const CreateApoderadoBody = zod.object({
+  "nDocumento": zod.string().min(createApoderadoBodyNDocumentoMin).max(createApoderadoBodyNDocumentoMax),
+  "apellidos": zod.string().min(createApoderadoBodyApellidosMin).max(createApoderadoBodyApellidosMax),
+  "nombres": zod.string().min(createApoderadoBodyNombresMin).max(createApoderadoBodyNombresMax),
+  "telefono": zod.string().max(createApoderadoBodyTelefonoMax).nullable(),
+  "correo": zod.email().nullable()
+})
+
+export const CreateApoderadoResponse = zod.object({
+  "id": zod.int(),
+  "nDocumento": zod.string(),
+  "apellidos": zod.string(),
+  "nombres": zod.string(),
+  "telefono": zod.string().nullable(),
+  "correo": zod.email().nullable()
+})
+
+
+/**
+ * Development-only endpoint; updates a guardian (apoderado) record.
+ * @summary Update an apoderado
+ */
+export const updateApoderadoPathIdMin = 1;
+
+
+
+export const UpdateApoderadoParams = zod.object({
+  "id": zod.coerce.number().int().min(updateApoderadoPathIdMin)
+})
+
+export const updateApoderadoBodyNDocumentoMin = 1;
+export const updateApoderadoBodyNDocumentoMax = 32;
+
+export const updateApoderadoBodyApellidosMin = 1;
+export const updateApoderadoBodyApellidosMax = 120;
+
+export const updateApoderadoBodyNombresMin = 1;
+export const updateApoderadoBodyNombresMax = 120;
+
+export const updateApoderadoBodyTelefonoMax = 20;
+
+
+
+export const UpdateApoderadoBody = zod.object({
+  "nDocumento": zod.string().min(updateApoderadoBodyNDocumentoMin).max(updateApoderadoBodyNDocumentoMax).optional(),
+  "apellidos": zod.string().min(updateApoderadoBodyApellidosMin).max(updateApoderadoBodyApellidosMax).optional(),
+  "nombres": zod.string().min(updateApoderadoBodyNombresMin).max(updateApoderadoBodyNombresMax).optional(),
+  "telefono": zod.string().max(updateApoderadoBodyTelefonoMax).nullish(),
+  "correo": zod.email().nullish()
+})
+
+export const UpdateApoderadoResponse = zod.object({
+  "id": zod.int(),
+  "nDocumento": zod.string(),
+  "apellidos": zod.string(),
+  "nombres": zod.string(),
+  "telefono": zod.string().nullable(),
+  "correo": zod.email().nullable()
+})
+
+
+/**
+ * Development-only endpoint; permanently deletes a guardian (apoderado) record.
+ * @summary Delete an apoderado
+ */
+export const deleteApoderadoPathIdMin = 1;
+
+
+
+export const DeleteApoderadoParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteApoderadoPathIdMin)
+})
+
+export const DeleteApoderadoResponse = zod.void()
+
+
+/**
  * Development-only endpoint; lists responsible staff records used by the questionnaires.
  * @summary List SISA responsables
  */

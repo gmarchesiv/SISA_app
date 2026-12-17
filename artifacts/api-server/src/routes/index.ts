@@ -10,6 +10,7 @@ import establecimientosRouter from "./establecimientos";
 import ubigeoRouter from "./ubigeo";
 import responsablesRouter from "./responsables";
 import rolesRouter from "./roles";
+import apoderadosRouter from "./apoderados";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(establecimientosRouter);
 router.use(ubigeoRouter);
 router.use(responsablesRouter);
 router.use(rolesRouter);
+router.use(apoderadosRouter);
 
 export default router;

@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
   FileSignature,
@@ -67,17 +67,37 @@ function PhoneRecordsEditor({
   records,
   onSave,
   showId = false,
+  isLoading = false,
+  loadError = null,
+  demoNotice = false,
 }: {
   title: string;
   records: PhoneEditableRecord[];
-  onSave: (id: string, telefono: string) => void;
+  onSave: (id: string, telefono: string) => void | Promise<void>;
   showId?: boolean;
+  isLoading?: boolean;
+  loadError?: string | null;
+  demoNotice?: boolean;
 }) {
   const [draftPhones, setDraftPhones] = useState<Record<string, string>>(() =>
     Object.fromEntries(records.map((record) => [record.id, record.telefono])),
   );
+  const [savingRecordId, setSavingRecordId] = useState<string | null>(null);
   const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
   const [errorRecordId, setErrorRecordId] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string>('');
+
+  useEffect(() => {
+    setDraftPhones((current) => {
+      const next = { ...current };
+      for (const record of records) {
+        if (!(record.id in next)) {
+          next[record.id] = record.telefono;
+        }
+      }
+      return next;
+    });
+  }, [records]);
 
   return (
     <div className="mt-6 space-y-4">
@@ -89,20 +109,42 @@ function PhoneRecordsEditor({
           Actualice el número de contacto de cada registro.
         </p>
       </div>
+      {isLoading && (
+        <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
+          Cargando registros...
+        </p>
+      )}
+      {loadError && (
+        <p className="rounded-xl border border-[#FC7000]/30 bg-white p-4 text-sm text-[#FC7000]" role="alert">
+          No se pudieron cargar los registros: {loadError}
+        </p>
+      )}
       {records.map((record) => (
         <form
           key={record.id}
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
             const telefono = draftPhones[record.id] ?? '';
             if (!/^[0-9+() -]{0,20}$/.test(telefono)) {
               setErrorRecordId(record.id);
+              setErrorMessage('Use solo números, espacios, paréntesis, + o guiones.');
               setSavedRecordId(null);
               return;
             }
-            onSave(record.id, telefono.trim());
+            setSavingRecordId(record.id);
             setErrorRecordId(null);
-            setSavedRecordId(record.id);
+            setSavedRecordId(null);
+            try {
+              await onSave(record.id, telefono.trim());
+              setSavedRecordId(record.id);
+            } catch (error) {
+              setErrorRecordId(record.id);
+              setErrorMessage(
+                error instanceof Error ? error.message : 'No se pudo guardar el teléfono.',
+              );
+            } finally {
+              setSavingRecordId(null);
+            }
           }}
           className={`grid grid-cols-1 items-end gap-3 rounded-xl border border-[#000077]/12 bg-white p-4 ${
             showId
@@ -160,14 +202,15 @@ function PhoneRecordsEditor({
           </div>
           <button
             type="submit"
+            disabled={savingRecordId === record.id}
             data-testid={`button-save-telefono-${title}-${record.id}`}
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:opacity-60"
           >
-            Guardar
+            {savingRecordId === record.id ? 'Guardando...' : 'Guardar'}
           </button>
           {errorRecordId === record.id && (
             <p className="text-xs font-medium text-[#FC7000]" role="alert">
-              Use solo números, espacios, paréntesis, + o guiones.
+              {errorMessage}
             </p>
           )}
           {savedRecordId === record.id && (
@@ -181,9 +224,11 @@ function PhoneRecordsEditor({
           )}
         </form>
       ))}
-      <p className="text-xs text-[#4D4D51]">
-        Los números se guardan en este navegador para esta demostración.
-      </p>
+      {demoNotice && (
+        <p className="text-xs text-[#4D4D51]">
+          Los números se guardan en este navegador para esta demostración.
+        </p>
+      )}
     </div>
   );
 }
@@ -191,6 +236,8 @@ function PhoneRecordsEditor({
 export default function PadronView({ selection, onSelect }: PadronViewProps) {
   const {
     apoderados,
+    apoderadosLoading,
+    apoderadosError,
     participantes,
     updateApoderadoPhone,
     updateParticipantePhone,
@@ -239,6 +286,7 @@ export default function PadronView({ selection, onSelect }: PadronViewProps) {
           selection.itemId === 'participante' && (
             <PhoneRecordsEditor
               title="participante"
+              demoNotice
               records={participantes.map((record: ParticipanteRecord) => ({
                 id: record.id,
                 nombre: `${record.apellidos}, ${record.nombres}`,
@@ -253,6 +301,8 @@ export default function PadronView({ selection, onSelect }: PadronViewProps) {
             <PhoneRecordsEditor
               title="apoderado"
               showId
+              isLoading={apoderadosLoading}
+              loadError={apoderadosError}
               records={apoderados.map((record: ApoderadoRecord) => ({
                 id: record.id,
                 nombre: `${record.apellidos}, ${record.nombres}`,
