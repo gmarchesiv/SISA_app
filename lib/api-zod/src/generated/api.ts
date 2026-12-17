@@ -26,6 +26,39 @@ export const ListEstablecimientosResponse = zod.array(ListEstablecimientosRespon
 
 
 /**
+ * Development-only endpoint; creates a health facility and links it to its location.
+ * @summary Create a health facility
+ */
+export const createEstablecimientoBodyEstablecimientoMin = 1;
+
+export const createEstablecimientoBodyIdDepartamentoMin = 1;
+
+export const createEstablecimientoBodyIdProvinciaMin = 1;
+
+export const createEstablecimientoBodyIdDistritoMin = 1;
+
+
+
+export const CreateEstablecimientoBody = zod.object({
+  "establecimiento": zod.string().min(createEstablecimientoBodyEstablecimientoMin),
+  "idDepartamento": zod.int().min(createEstablecimientoBodyIdDepartamentoMin),
+  "idProvincia": zod.int().min(createEstablecimientoBodyIdProvinciaMin),
+  "idDistrito": zod.int().min(createEstablecimientoBodyIdDistritoMin)
+})
+
+export const CreateEstablecimientoResponse = zod.object({
+  "id": zod.int(),
+  "establecimiento": zod.string(),
+  "idDepartamento": zod.int(),
+  "departamento": zod.string(),
+  "idProvincia": zod.int(),
+  "provincia": zod.string(),
+  "idDistrito": zod.int(),
+  "distrito": zod.string()
+})
+
+
+/**
  * Development-only endpoint; lists registered campaigns with their program name.
  * @summary List campaigns
  */

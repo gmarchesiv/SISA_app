@@ -38,6 +38,8 @@ import type {
   ClienteUpdate,
   Clientes,
   ErrorResponse,
+  Establecimiento,
+  EstablecimientoInput,
   Establecimientos,
   HealthStatus,
   Programas,
@@ -208,6 +210,82 @@ export function useListEstablecimientos<TData = Awaited<ReturnType<typeof listEs
 
 
 
+
+export const getCreateEstablecimientoUrl = () => {
+
+
+
+
+  return `/api/establecimientos`
+}
+
+/**
+ * Development-only endpoint; creates a health facility and links it to its location.
+ * @summary Create a health facility
+ */
+export const createEstablecimiento = async (establecimientoInput: EstablecimientoInput, options?: Parameters<typeof customFetch>[1]): Promise<Establecimiento> => {
+
+  return customFetch<Establecimiento>(getCreateEstablecimientoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(establecimientoInput)
+  }
+);}
+
+
+
+
+
+export const getCreateEstablecimientoMutationKey = () => ['createEstablecimiento'] as const;
+
+export const getCreateEstablecimientoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEstablecimiento>>, TError,CreateEstablecimientoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createEstablecimiento>>, TError,CreateEstablecimientoMutationVariables, TContext> => {
+
+const mutationKey = getCreateEstablecimientoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createEstablecimiento>>, CreateEstablecimientoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createEstablecimiento(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateEstablecimientoMutationResult = NonNullable<Awaited<ReturnType<typeof createEstablecimiento>>>
+    export type CreateEstablecimientoMutationBody = BodyType<EstablecimientoInput>
+    export type CreateEstablecimientoMutationError = ErrorType<ErrorResponse>
+    export type CreateEstablecimientoMutationVariables = {data: BodyType<EstablecimientoInput>}
+
+    /**
+ * Development-only endpoint; creates a health facility and links it to its location.
+ * @summary Create a health facility
+ */
+export const useCreateEstablecimiento = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEstablecimiento>>, TError,CreateEstablecimientoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createEstablecimiento>>,
+        TError,
+        CreateEstablecimientoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateEstablecimientoMutationOptions(options), queryClient);
+    }
 
 export const getListCampanasUrl = () => {
 

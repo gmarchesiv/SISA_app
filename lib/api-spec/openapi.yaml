@@ -44,6 +44,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createEstablecimiento
+      tags: [establecimientos]
+      summary: Create a health facility
+      description: Development-only endpoint; creates a health facility and links it to its location.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstablecimientoInput"
+      responses:
+        "201":
+          description: Health facility created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Establecimiento"
+        "400":
+          description: Invalid health facility data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Health facility already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /campanas:
     get:
       operationId: listCampanas
@@ -658,6 +694,26 @@ components:
         - provincia
         - idDistrito
         - distrito
+    EstablecimientoInput:
+      type: object
+      properties:
+        establecimiento:
+          type: string
+          minLength: 1
+        idDepartamento:
+          type: integer
+          minimum: 1
+        idProvincia:
+          type: integer
+          minimum: 1
+        idDistrito:
+          type: integer
+          minimum: 1
+      required:
+        - establecimiento
+        - idDepartamento
+        - idProvincia
+        - idDistrito
     Establecimientos:
       type: array
       items:

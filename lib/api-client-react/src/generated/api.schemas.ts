@@ -51,6 +51,17 @@ export interface Establecimiento {
   distrito: string;
 }
 
+export interface EstablecimientoInput {
+  /** @minLength 1 */
+  establecimiento: string;
+  /** @minimum 1 */
+  idDepartamento: number;
+  /** @minimum 1 */
+  idProvincia: number;
+  /** @minimum 1 */
+  idDistrito: number;
+}
+
 export type Establecimientos = Establecimiento[];
 
 export interface Departamento {
