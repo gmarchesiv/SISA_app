@@ -20,9 +20,30 @@ tags:
     description: Program records for Administración
   - name: campanas
     description: Campaign records for Administración
+  - name: establecimientos
+    description: Health facility records for Administración
   - name: ubigeo
     description: Department, province, and district catalog
 paths:
+  /establecimientos:
+    get:
+      operationId: listEstablecimientos
+      tags: [establecimientos]
+      summary: List health facilities
+      description: Development-only endpoint; lists registered health facilities.
+      responses:
+        "200":
+          description: Health facility list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Establecimientos"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /campanas:
     get:
       operationId: listCampanas
@@ -609,6 +630,18 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/Campana"
+    Establecimiento:
+      type: object
+      properties:
+        id:
+          type: integer
+        establecimiento:
+          type: string
+      required: [id, establecimiento]
+    Establecimientos:
+      type: array
+      items:
+        $ref: "#/components/schemas/Establecimiento"
     UbigeoCatalogos:
       type: object
       properties:

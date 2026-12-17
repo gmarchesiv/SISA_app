@@ -38,6 +38,7 @@ import type {
   ClienteUpdate,
   Clientes,
   ErrorResponse,
+  Establecimientos,
   HealthStatus,
   Programas,
   UbigeoCatalogos,
@@ -93,6 +94,120 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListEstablecimientosUrl = () => {
+
+
+
+
+  return `/api/establecimientos`
+}
+
+/**
+ * Development-only endpoint; lists registered health facilities.
+ * @summary List health facilities
+ */
+export const listEstablecimientos = async ( options?: Parameters<typeof customFetch>[1]): Promise<Establecimientos> => {
+
+  return customFetch<Establecimientos>(getListEstablecimientosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListEstablecimientosQueryKey = () => {
+    return [
+    `/api/establecimientos`
+    ] as const;
+    }
+
+
+export const getListEstablecimientosQueryOptions = <TData = Awaited<ReturnType<typeof listEstablecimientos>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstablecimientos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEstablecimientosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEstablecimientos>>> = ({ signal }) => listEstablecimientos({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEstablecimientos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListEstablecimientosQueryResult = NonNullable<Awaited<ReturnType<typeof listEstablecimientos>>>
+export type ListEstablecimientosQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists registered health facilities.
+ * @summary List health facilities
+ */
+export function useListEstablecimientos<TData = Awaited<ReturnType<typeof listEstablecimientos>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstablecimientos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEstablecimientos>>,
+          TError,
+          Awaited<ReturnType<typeof listEstablecimientos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered health facilities.
+ * @summary List health facilities
+ */
+export function useListEstablecimientos<TData = Awaited<ReturnType<typeof listEstablecimientos>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstablecimientos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEstablecimientos>>,
+          TError,
+          Awaited<ReturnType<typeof listEstablecimientos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered health facilities.
+ * @summary List health facilities
+ */
+export function useListEstablecimientos<TData = Awaited<ReturnType<typeof listEstablecimientos>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstablecimientos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered health facilities.
+ * @summary List health facilities
+ */
+export function useListEstablecimientos<TData = Awaited<ReturnType<typeof listEstablecimientos>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstablecimientos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListEstablecimientosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListCampanasUrl = () => {
 

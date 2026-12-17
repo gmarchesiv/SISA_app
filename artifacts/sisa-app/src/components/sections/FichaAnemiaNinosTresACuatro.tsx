@@ -1,15 +1,11 @@
 import { useState } from 'react';
+import { useListEstablecimientos } from '@workspace/api-client-react';
 import { ArrowLeft } from 'lucide-react';
 import CierreFaseButton from './CierreFaseButton';
 import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
-
-const ESTABLECIMIENTOS_DEMO = [
-  'Hospital Regional Docente de Huaraz',
-  'Hospital de Apoyo de Huari',
-];
 
 export default function FichaAnemiaNinosTresACuatro({
   participantName,
@@ -26,6 +22,7 @@ export default function FichaAnemiaNinosTresACuatro({
   onBack: () => void;
   ageBand?: '3-4' | '5-11';
 }) {
+  const { data: establecimientos = [] } = useListEstablecimientos();
   const [suplementoHierro, setSuplementoHierro] = useState('');
   const [diagnosticoPrevioAnemia, setDiagnosticoPrevioAnemia] = useState('');
   const [triaje, setTriaje] = useState<Record<string, string>>({});
@@ -591,9 +588,9 @@ export default function FichaAnemiaNinosTresACuatro({
                     <option value="" disabled>
                       Seleccionar establecimiento...
                     </option>
-                    {ESTABLECIMIENTOS_DEMO.map((nombre) => (
-                      <option key={nombre} value={nombre}>
-                        {nombre}
+                    {establecimientos.map((item) => (
+                      <option key={item.id} value={item.establecimiento}>
+                        {item.establecimiento}
                       </option>
                     ))}
                   </select>

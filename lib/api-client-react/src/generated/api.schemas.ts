@@ -40,6 +40,13 @@ export interface CampanaInput {
 
 export type Campanas = Campana[];
 
+export interface Establecimiento {
+  id: number;
+  establecimiento: string;
+}
+
+export type Establecimientos = Establecimiento[];
+
 export interface Departamento {
   id: number;
   nombre: string;

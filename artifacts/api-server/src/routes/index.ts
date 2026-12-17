@@ -6,6 +6,7 @@ import clientesRouter from "./clientes";
 import unidadesRouter from "./unidades";
 import programasRouter from "./programas";
 import campanasRouter from "./campanas";
+import establecimientosRouter from "./establecimientos";
 import ubigeoRouter from "./ubigeo";
 
 const router: IRouter = Router();
@@ -17,6 +18,7 @@ router.use(clientesRouter);
 router.use(unidadesRouter);
 router.use(programasRouter);
 router.use(campanasRouter);
+router.use(establecimientosRouter);
 router.use(ubigeoRouter);
 
 export default router;

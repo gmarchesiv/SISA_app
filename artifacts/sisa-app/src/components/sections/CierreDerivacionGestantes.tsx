@@ -1,10 +1,6 @@
 import { useState } from 'react';
+import { useListEstablecimientos } from '@workspace/api-client-react';
 import CierreFaseButton from './CierreFaseButton';
-
-const ESTABLECIMIENTOS = [
-  'Hospital Regional Docente de Huaraz',
-  'Hospital de Apoyo de Huari',
-];
 
 const RESPUESTAS_SI_NO = [
   { value: 'si', label: 'Sí' },
@@ -27,6 +23,7 @@ export default function CierreDerivacionGestantes({
 }: {
   onContinueAcompanaAnemia: () => void;
 }) {
+  const { data: establecimientos = [] } = useListEstablecimientos();
   const [consejeria, setConsejeria] = useState('');
   const [constancia, setConstancia] = useState('');
   const [derivacion, setDerivacion] = useState('');
@@ -97,8 +94,8 @@ export default function CierreDerivacionGestantes({
                 className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
               >
                 <option value="" disabled>Seleccionar establecimiento...</option>
-                {ESTABLECIMIENTOS.map((nombre) => (
-                  <option key={nombre} value={nombre}>{nombre}</option>
+                {establecimientos.map((item) => (
+                  <option key={item.id} value={item.establecimiento}>{item.establecimiento}</option>
                 ))}
               </select>
             </div>

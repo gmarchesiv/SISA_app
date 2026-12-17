@@ -9,6 +9,17 @@ import * as zod from 'zod';
 
 
 /**
+ * Development-only endpoint; lists registered health facilities.
+ * @summary List health facilities
+ */
+export const ListEstablecimientosResponseItem = zod.object({
+  "id": zod.int(),
+  "establecimiento": zod.string()
+})
+export const ListEstablecimientosResponse = zod.array(ListEstablecimientosResponseItem)
+
+
+/**
  * Development-only endpoint; lists registered campaigns with their program name.
  * @summary List campaigns
  */

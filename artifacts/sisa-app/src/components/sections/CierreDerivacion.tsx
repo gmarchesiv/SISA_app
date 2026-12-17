@@ -1,10 +1,6 @@
 import { useState } from 'react';
+import { useListEstablecimientos } from '@workspace/api-client-react';
 import CierreFaseButton from './CierreFaseButton';
-
-const ESTABLECIMIENTOS_DEMO = [
-  'Hospital Regional Docente de Huaraz',
-  'Hospital de Apoyo de Huari',
-];
 
 const SI_NO = [
   { value: 'si', label: 'Sí' },
@@ -23,6 +19,7 @@ function SectionHeading({ id, children }: { id: string; children: string }) {
 }
 
 export default function CierreDerivacion() {
+  const { data: establecimientos = [] } = useListEstablecimientos();
   const [consejeria, setConsejeria] = useState('');
   const [constancia, setConstancia] = useState('');
   const [derivacion, setDerivacion] = useState('');
@@ -114,11 +111,10 @@ export default function CierreDerivacion() {
                 className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
               >
                 <option value="" disabled>Seleccionar establecimiento...</option>
-                {ESTABLECIMIENTOS_DEMO.map((nombre) => (
-                  <option key={nombre} value={nombre}>{nombre}</option>
+                {establecimientos.map((item) => (
+                  <option key={item.id} value={item.establecimiento}>{item.establecimiento}</option>
                 ))}
               </select>
-              <p className="text-xs text-[#4D4D51]/70">Lista de demostración basada en la tabla Establecimientos.</p>
             </div>
 
             <div className="space-y-2">

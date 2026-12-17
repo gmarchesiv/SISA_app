@@ -25,6 +25,8 @@ export * from './clienteUpdate';
 export * from './departamento';
 export * from './distrito';
 export * from './errorResponse';
+export * from './establecimiento';
+export * from './establecimientos';
 export * from './healthStatus';
 export * from './programa';
 export * from './programas';

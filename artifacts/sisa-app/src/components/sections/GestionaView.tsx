@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import type { Caso } from '@workspace/api-client-react';
+import {
+  useListEstablecimientos,
+  type Caso,
+} from '@workspace/api-client-react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -40,11 +43,6 @@ const GESTIONA_BUTTONS: GestionaButtonItem[] = [
   },
 ];
 
-const ESTABLECIMIENTOS_DEMO = [
-  'Hospital Regional Docente de Huaraz',
-  'Hospital de Apoyo de Huari',
-];
-
 interface GestionaViewProps {
   activeSubSection: GestionaSubSectionId | null;
   onSelectSubSection: (id: GestionaSubSectionId | null) => void;
@@ -56,6 +54,7 @@ export default function GestionaView({
   onSelectSubSection,
   onContinueAcompanaAnemia,
 }: GestionaViewProps) {
+  const { data: establecimientos = [] } = useListEstablecimientos();
   const [casoEnGestion, setCasoEnGestion] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
@@ -470,15 +469,12 @@ export default function GestionaView({
                     <option value="" disabled>
                       Seleccionar establecimiento...
                     </option>
-                    {ESTABLECIMIENTOS_DEMO.map((establecimiento) => (
-                      <option key={establecimiento} value={establecimiento}>
-                        {establecimiento}
+                    {establecimientos.map((item) => (
+                      <option key={item.id} value={item.establecimiento}>
+                        {item.establecimiento}
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-[#4D4D51]/75">
-                    Lista de demostración basada en la tabla Establecimientos.
-                  </p>
                 </div>
 
                 <div className="space-y-3">

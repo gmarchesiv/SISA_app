@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import CampanasAdmin from '@/components/sections/CampanasAdmin';
 import ClientesAdmin from '@/components/sections/ClientesAdmin';
+import EstablecimientosAdmin from '@/components/sections/EstablecimientosAdmin';
 import ProgramasAdmin from '@/components/sections/ProgramasAdmin';
 import UnidadesAdmin from '@/components/sections/UnidadesAdmin';
 
@@ -93,6 +94,8 @@ export default function AdministracionView({
             initialMode={campanasInitialMode}
             onModeConsumed={() => setCampanasInitialMode('list')}
           />
+        ) : activeSubSection === 'establecimientos_salud' ? (
+          <EstablecimientosAdmin />
         ) : (
           <div className="flex-1" />
         )}
