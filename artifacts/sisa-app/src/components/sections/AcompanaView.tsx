@@ -434,7 +434,7 @@ export default function AcompanaView({
                     htmlFor="cargo-responsable-sisa-acompana"
                     className="block text-sm font-semibold text-[#000077] sm:text-base"
                   >
-                    2. Rol del Responsable
+                    2. Cargo del Responsable de SISA
                   </label>
                   <input
                     id="cargo-responsable-sisa-acompana"

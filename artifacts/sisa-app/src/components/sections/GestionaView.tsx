@@ -340,7 +340,7 @@ export default function GestionaView({
                 htmlFor="cargo-responsable-sisa-gestiona"
                 className="block text-sm font-semibold text-[#000077] sm:text-base"
               >
-                2. Rol del Responsable
+                2. Cargo del Responsable de SISA
               </label>
               <input
                 id="cargo-responsable-sisa-gestiona"
