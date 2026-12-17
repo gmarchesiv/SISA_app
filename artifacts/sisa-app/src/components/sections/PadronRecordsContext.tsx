@@ -25,6 +25,7 @@ export interface ApoderadoRecord {
 export interface ParticipanteRecord {
   id: string;
   dni: string;
+  fechaNacimiento: string;
   apoderadoId: string | null;
   apellidos: string;
   nombres: string;
@@ -36,6 +37,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '101',
     dni: '78412503',
+    fechaNacimiento: '2013-10-14',
     apoderadoId: '201',
     apellidos: 'Chávez Quispe',
     nombres: 'Mateo Sebastián',
@@ -45,6 +47,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '102',
     dni: '78412504',
+    fechaNacimiento: '2014-09-10',
     apoderadoId: '201',
     apellidos: 'Chávez Quispe',
     nombres: 'Valeria Sofía',
@@ -54,6 +57,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '103',
     dni: '79120438',
+    fechaNacimiento: '2026-01-25',
     apoderadoId: '202',
     apellidos: 'Condori Mamani',
     nombres: 'Diego Alejandro',
@@ -63,6 +67,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '104',
     dni: '77540921',
+    fechaNacimiento: '2019-10-10',
     apoderadoId: '203',
     apellidos: 'Vargas Salazar',
     nombres: 'Camila Andrea',
@@ -72,6 +77,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '105',
     dni: '77540922',
+    fechaNacimiento: '2022-10-10',
     apoderadoId: '203',
     apellidos: 'Vargas Salazar',
     nombres: 'Lucas Gabriel',
@@ -81,6 +87,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '106',
     dni: '80194326',
+    fechaNacimiento: '2024-12-03',
     apoderadoId: '204',
     apellidos: 'Rojas Huamán',
     nombres: 'Thiago Nicolás',
@@ -90,6 +97,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '107',
     dni: '41289563',
+    fechaNacimiento: '2000-03-03',
     apoderadoId: null,
     apellidos: 'Quispe Mamani',
     nombres: 'Juan Carlos',
@@ -99,6 +107,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '108',
     dni: '44718290',
+    fechaNacimiento: '2000-02-01',
     apoderadoId: null,
     apellidos: 'Flores Huamán',
     nombres: 'Ana Lucía',
@@ -108,6 +117,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '109',
     dni: '47832104',
+    fechaNacimiento: '1975-05-05',
     apoderadoId: null,
     apellidos: 'Salazar Ramos',
     nombres: 'Pedro Antonio',
@@ -117,6 +127,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: '110',
     dni: '43605817',
+    fechaNacimiento: '2001-02-01',
     apoderadoId: null,
     apellidos: 'Mendoza Ccahuana',
     nombres: 'Carmen Rosa',
