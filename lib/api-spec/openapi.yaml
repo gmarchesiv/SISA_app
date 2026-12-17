@@ -200,6 +200,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /campanas/{id}:
+    patch:
+      operationId: updateCampana
+      tags: [campanas]
+      summary: Update a campaign
+      description: Development-only endpoint; updates a campaign record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CampanaUpdate"
+      responses:
+        "200":
+          description: Campaign updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campana"
+        "400":
+          description: Invalid campaign data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Campaign not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCampana
+      tags: [campanas]
+      summary: Delete a campaign
+      description: Development-only endpoint; permanently deletes a campaign record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Campaign deleted
+        "400":
+          description: Invalid campaign ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Campaign not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /programas:
     get:
       operationId: listProgramas
@@ -733,6 +798,21 @@ components:
         - campana
         - fechaInicio
         - fechaFinal
+    CampanaUpdate:
+      type: object
+      properties:
+        idPrograma:
+          type: integer
+          minimum: 1
+        campana:
+          type: string
+          minLength: 1
+        fechaInicio:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        fechaFinal:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
     Campanas:
       type: array
       items:

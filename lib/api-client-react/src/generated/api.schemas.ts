@@ -38,6 +38,17 @@ export interface CampanaInput {
   fechaFinal: string;
 }
 
+export interface CampanaUpdate {
+  /** @minimum 1 */
+  idPrograma?: number;
+  /** @minLength 1 */
+  campana?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  fechaInicio?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  fechaFinal?: string;
+}
+
 export type Campanas = Campana[];
 
 export interface Establecimiento {

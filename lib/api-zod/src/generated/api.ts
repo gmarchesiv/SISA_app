@@ -167,6 +167,62 @@ export const CreateCampanaResponse = zod.object({
 
 
 /**
+ * Development-only endpoint; updates a campaign record.
+ * @summary Update a campaign
+ */
+export const updateCampanaPathIdMin = 1;
+
+
+
+export const UpdateCampanaParams = zod.object({
+  "id": zod.coerce.number().int().min(updateCampanaPathIdMin)
+})
+
+export const updateCampanaBodyIdProgramaMin = 1;
+
+export const updateCampanaBodyCampanaMin = 1;
+
+export const updateCampanaBodyFechaInicioRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateCampanaBodyFechaFinalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateCampanaBody = zod.object({
+  "idPrograma": zod.int().min(updateCampanaBodyIdProgramaMin).optional(),
+  "campana": zod.string().min(updateCampanaBodyCampanaMin).optional(),
+  "fechaInicio": zod.string().regex(updateCampanaBodyFechaInicioRegExp).optional(),
+  "fechaFinal": zod.string().regex(updateCampanaBodyFechaFinalRegExp).optional()
+})
+
+export const updateCampanaResponseFechaInicioRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateCampanaResponseFechaFinalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateCampanaResponse = zod.object({
+  "id": zod.int(),
+  "idPrograma": zod.int(),
+  "programa": zod.string(),
+  "campana": zod.string(),
+  "fechaInicio": zod.string().regex(updateCampanaResponseFechaInicioRegExp),
+  "fechaFinal": zod.string().regex(updateCampanaResponseFechaFinalRegExp)
+})
+
+
+/**
+ * Development-only endpoint; permanently deletes a campaign record.
+ * @summary Delete a campaign
+ */
+export const deleteCampanaPathIdMin = 1;
+
+
+
+export const DeleteCampanaParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteCampanaPathIdMin)
+})
+
+export const DeleteCampanaResponse = zod.void()
+
+
+/**
  * Development-only endpoint; lists registered programs.
  * @summary List programs
  */

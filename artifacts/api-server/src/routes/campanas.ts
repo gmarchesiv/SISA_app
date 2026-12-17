@@ -4,7 +4,11 @@ import { campanaTable, db, programaTable } from "@workspace/db";
 import {
   CreateCampanaBody,
   CreateCampanaResponse,
+  DeleteCampanaParams,
   ListCampanasResponse,
+  UpdateCampanaBody,
+  UpdateCampanaParams,
+  UpdateCampanaResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -113,6 +117,112 @@ router.post("/campanas", async (req, res): Promise<void> => {
       fechaFinal: created.fechaFinal,
     }),
   );
+});
+
+router.patch("/campanas/:id", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const params = UpdateCampanaParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const parsed = UpdateCampanaBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  if (Object.keys(parsed.data).length === 0) {
+    res.status(400).json({ error: "Debe proporcionar al menos un campo." });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(campanaTable)
+    .where(eq(campanaTable.id, params.data.id))
+    .limit(1);
+  if (!existing) {
+    res.status(404).json({ error: "No se encontró la campaña." });
+    return;
+  }
+
+  const nextValues = {
+    idPrograma: parsed.data.idPrograma ?? existing.idPrograma,
+    campana:
+      parsed.data.campana !== undefined
+        ? parsed.data.campana.trim()
+        : existing.campana,
+    fechaInicio: parsed.data.fechaInicio ?? existing.fechaInicio,
+    fechaFinal: parsed.data.fechaFinal ?? existing.fechaFinal,
+  };
+
+  if (!nextValues.campana) {
+    res.status(400).json({ error: "El nombre de la campaña es obligatorio." });
+    return;
+  }
+  if (
+    !isValidIsoDate(nextValues.fechaInicio) ||
+    !isValidIsoDate(nextValues.fechaFinal)
+  ) {
+    res.status(400).json({ error: "Las fechas ingresadas no son válidas." });
+    return;
+  }
+  if (nextValues.fechaFinal < nextValues.fechaInicio) {
+    res.status(400).json({
+      error: "La fecha final no puede ser anterior a la fecha de inicio.",
+    });
+    return;
+  }
+
+  const [programa] = await db
+    .select({ id: programaTable.id, programa: programaTable.programa })
+    .from(programaTable)
+    .where(eq(programaTable.id, nextValues.idPrograma))
+    .limit(1);
+  if (!programa) {
+    res.status(400).json({ error: "El programa seleccionado no existe." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(campanaTable)
+    .set(nextValues)
+    .where(eq(campanaTable.id, params.data.id))
+    .returning();
+
+  res.json(
+    UpdateCampanaResponse.parse({
+      id: updated.id,
+      idPrograma: updated.idPrograma,
+      programa: programa.programa,
+      campana: updated.campana,
+      fechaInicio: updated.fechaInicio,
+      fechaFinal: updated.fechaFinal,
+    }),
+  );
+});
+
+router.delete("/campanas/:id", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const params = DeleteCampanaParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [deleted] = await db
+    .delete(campanaTable)
+    .where(eq(campanaTable.id, params.data.id))
+    .returning({ id: campanaTable.id });
+  if (!deleted) {
+    res.status(404).json({ error: "No se encontró la campaña." });
+    return;
+  }
+
+  res.sendStatus(204);
 });
 
 export default router;

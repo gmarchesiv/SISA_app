@@ -29,6 +29,7 @@ import type {
   AcompanaAnemiaInput,
   Campana,
   CampanaInput,
+  CampanaUpdate,
   Campanas,
   Caso,
   CasoInput,
@@ -629,6 +630,159 @@ export const useCreateCampana = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateCampanaMutationOptions(options), queryClient);
+    }
+
+export const getUpdateCampanaUrl = (id: number,) => {
+
+
+
+
+  return `/api/campanas/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a campaign record.
+ * @summary Update a campaign
+ */
+export const updateCampana = async (id: number,
+    campanaUpdate: CampanaUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Campana> => {
+
+  return customFetch<Campana>(getUpdateCampanaUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(campanaUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCampanaMutationKey = () => ['updateCampana'] as const;
+
+export const getUpdateCampanaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCampana>>, TError,UpdateCampanaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCampana>>, TError,UpdateCampanaMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCampanaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCampana>>, UpdateCampanaMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateCampana(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCampanaMutationResult = NonNullable<Awaited<ReturnType<typeof updateCampana>>>
+    export type UpdateCampanaMutationBody = BodyType<CampanaUpdate>
+    export type UpdateCampanaMutationError = ErrorType<ErrorResponse>
+    export type UpdateCampanaMutationVariables = {id: number;data: BodyType<CampanaUpdate>}
+
+    /**
+ * Development-only endpoint; updates a campaign record.
+ * @summary Update a campaign
+ */
+export const useUpdateCampana = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCampana>>, TError,UpdateCampanaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCampana>>,
+        TError,
+        UpdateCampanaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCampanaMutationOptions(options), queryClient);
+    }
+
+export const getDeleteCampanaUrl = (id: number,) => {
+
+
+
+
+  return `/api/campanas/${id}`
+}
+
+/**
+ * Development-only endpoint; permanently deletes a campaign record.
+ * @summary Delete a campaign
+ */
+export const deleteCampana = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteCampanaUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCampanaMutationKey = () => ['deleteCampana'] as const;
+
+export const getDeleteCampanaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCampana>>, TError,DeleteCampanaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCampana>>, TError,DeleteCampanaMutationVariables, TContext> => {
+
+const mutationKey = getDeleteCampanaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCampana>>, DeleteCampanaMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteCampana(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCampanaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCampana>>>
+
+    export type DeleteCampanaMutationError = ErrorType<ErrorResponse>
+    export type DeleteCampanaMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; permanently deletes a campaign record.
+ * @summary Delete a campaign
+ */
+export const useDeleteCampana = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCampana>>, TError,DeleteCampanaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCampana>>,
+        TError,
+        DeleteCampanaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCampanaMutationOptions(options), queryClient);
     }
 
 export const getListProgramasUrl = () => {

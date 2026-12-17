@@ -13,6 +13,7 @@ export * from './acompanaAnemiaMedicamento';
 export * from './campana';
 export * from './campanaInput';
 export * from './campanas';
+export * from './campanaUpdate';
 export * from './caso';
 export * from './casoClasificacionAnemiaDetecta';
 export * from './casoInput';

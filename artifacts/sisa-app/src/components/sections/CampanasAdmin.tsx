@@ -1,12 +1,22 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { es } from 'date-fns/locale';
-import { ArrowLeft, Calendar as CalendarIcon, ChevronDown, Plus } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar as CalendarIcon,
+  ChevronDown,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import {
   getListCampanasQueryKey,
   useCreateCampana,
+  useDeleteCampana,
   useListCampanas,
   useListProgramas,
+  useUpdateCampana,
+  type Campana,
 } from '@workspace/api-client-react';
 import { Calendar } from '@/components/ui/calendar';
 
@@ -35,6 +45,12 @@ function formatDateToDisplay(date: Date): string {
   return `${day}-${month}-${year}`;
 }
 
+function parseIsoToLocalDate(iso: string): Date | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return undefined;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
@@ -47,8 +63,12 @@ export default function CampanasAdmin({
   const campanasQuery = useListCampanas();
   const programasQuery = useListProgramas();
   const createCampana = useCreateCampana();
+  const updateCampana = useUpdateCampana();
+  const deleteCampana = useDeleteCampana();
 
-  const [mode, setMode] = useState<'list' | 'create'>(initialMode);
+  const [mode, setMode] = useState<'list' | 'create' | 'edit'>(initialMode);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [deletingItem, setDeletingItem] = useState<Campana | null>(null);
   const [idPrograma, setIdPrograma] = useState('');
   const [campanaNombre, setCampanaNombre] = useState('');
   const [fechaInicio, setFechaInicio] = useState<Date | undefined>(undefined);
@@ -67,6 +87,7 @@ export default function CampanasAdmin({
   const programas = programasQuery.data ?? [];
 
   function openCreateView() {
+    setEditingId(null);
     setIdPrograma('');
     setCampanaNombre('');
     setFechaInicio(undefined);
@@ -76,7 +97,19 @@ export default function CampanasAdmin({
     setMode('create');
   }
 
+  function openEditView(item: Campana) {
+    setEditingId(item.id);
+    setIdPrograma(String(item.idPrograma));
+    setCampanaNombre(item.campana);
+    setFechaInicio(parseIsoToLocalDate(item.fechaInicio));
+    setFechaFinal(parseIsoToLocalDate(item.fechaFinal));
+    setFormError('');
+    setStatusMessage('');
+    setMode('edit');
+  }
+
   function backToList() {
+    if (createCampana.isPending || updateCampana.isPending) return;
     setFormError('');
     setMode('list');
   }
@@ -113,31 +146,61 @@ export default function CampanasAdmin({
 
     setFormError('');
     try {
-      await createCampana.mutateAsync({
-        data: {
-          idPrograma: parsedPrograma,
-          campana: nombreLimpio,
-          fechaInicio: inicioIso,
-          fechaFinal: finalIso,
-        },
-      });
+      const data = {
+        idPrograma: parsedPrograma,
+        campana: nombreLimpio,
+        fechaInicio: inicioIso,
+        fechaFinal: finalIso,
+      };
+      if (mode === 'edit' && editingId !== null) {
+        await updateCampana.mutateAsync({ id: editingId, data });
+      } else {
+        await createCampana.mutateAsync({ data });
+      }
       await queryClient.invalidateQueries({
         queryKey: getListCampanasQueryKey(),
       });
-      setStatusMessage('Campaña creada.');
+      setStatusMessage(
+        mode === 'edit' ? 'Campaña actualizada.' : 'Campaña creada.',
+      );
+      setEditingId(null);
       setMode('list');
     } catch (error) {
-      setFormError(getErrorMessage(error, 'No se pudo crear la campaña.'));
+      setFormError(
+        getErrorMessage(
+          error,
+          mode === 'edit'
+            ? 'No se pudo actualizar la campaña.'
+            : 'No se pudo crear la campaña.',
+        ),
+      );
     }
   }
 
-  if (mode === 'create') {
+  async function confirmDelete() {
+    if (!deletingItem) return;
+    setFormError('');
+    try {
+      await deleteCampana.mutateAsync({ id: deletingItem.id });
+      await queryClient.invalidateQueries({
+        queryKey: getListCampanasQueryKey(),
+      });
+      setDeletingItem(null);
+      setStatusMessage('Campaña eliminada.');
+    } catch (error) {
+      setFormError(
+        getErrorMessage(error, 'No se pudo eliminar la campaña.'),
+      );
+    }
+  }
+
+  if (mode === 'create' || mode === 'edit') {
     return (
       <div className="mt-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-[Montserrat] text-lg font-bold text-[#000077]">
-              Crear campaña
+              {mode === 'edit' ? 'Editar campaña' : 'Crear campaña'}
             </h2>
             <p className="mt-1 text-sm text-[#4D4D51]">
               Seleccione el programa, ingrese el nombre y elija las fechas en los calendarios.
@@ -147,7 +210,7 @@ export default function CampanasAdmin({
             type="button"
             data-testid="button-back-to-campanas"
             onClick={backToList}
-            disabled={createCampana.isPending}
+            disabled={createCampana.isPending || updateCampana.isPending}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077] transition-colors hover:bg-[#000077]/5 disabled:opacity-50"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -279,7 +342,7 @@ export default function CampanasAdmin({
             <button
               type="button"
               onClick={backToList}
-              disabled={createCampana.isPending}
+              disabled={createCampana.isPending || updateCampana.isPending}
               className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077] transition-colors hover:bg-[#000077]/5 disabled:opacity-50"
             >
               Cancelar
@@ -287,10 +350,14 @@ export default function CampanasAdmin({
             <button
               type="submit"
               data-testid="button-save-campana"
-              disabled={createCampana.isPending}
+              disabled={createCampana.isPending || updateCampana.isPending}
               className="h-10 rounded-lg bg-[#000077] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-wait disabled:opacity-60"
             >
-              {createCampana.isPending ? 'Guardando...' : 'Guardar campaña'}
+              {createCampana.isPending || updateCampana.isPending
+                ? 'Guardando...'
+                : mode === 'edit'
+                  ? 'Guardar cambios'
+                  : 'Guardar campaña'}
             </button>
           </div>
         </form>
@@ -349,7 +416,7 @@ export default function CampanasAdmin({
       )}
       {campanasQuery.isSuccess && campanas.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
@@ -366,6 +433,9 @@ export default function CampanasAdmin({
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold">
                   Fecha Final
+                </th>
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
+                  Acciones
                 </th>
               </tr>
             </thead>
@@ -385,10 +455,88 @@ export default function CampanasAdmin({
                   <td className="px-4 py-3 font-mono">
                     {formatIsoToDisplay(item.fechaFinal)}
                   </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        title="Editar"
+                        aria-label={`Editar campaña ${item.campana}`}
+                        data-testid={`button-edit-campana-${item.id}`}
+                        onClick={() => openEditView(item)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#000077]/15 bg-white text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF] hover:text-white"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Eliminar"
+                        aria-label={`Eliminar campaña ${item.campana}`}
+                        data-testid={`button-delete-campana-${item.id}`}
+                        onClick={() => {
+                          setFormError('');
+                          setDeletingItem(item);
+                        }}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#000077]/15 bg-white text-[#4D4D51] transition-colors hover:border-[#FC7000] hover:bg-[#FC7000] hover:text-white"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {deletingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000077]/35 p-4">
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="campana-delete-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <h2
+              id="campana-delete-title"
+              className="font-[Montserrat] text-lg font-bold text-[#000077]"
+            >
+              Eliminar campaña
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-[#4D4D51]">
+              ¿Desea eliminar la campaña{' '}
+              <span className="font-semibold text-[#000077]">
+                {deletingItem.campana}
+              </span>
+              ? Esta acción no se puede deshacer.
+            </p>
+            {formError && (
+              <p className="mt-3 text-sm text-[#FC7000]" role="alert">
+                {formError}
+              </p>
+            )}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletingItem(null);
+                  setFormError('');
+                }}
+                disabled={deleteCampana.isPending}
+                className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077] disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                data-testid="button-confirm-delete-campana"
+                onClick={() => void confirmDelete()}
+                disabled={deleteCampana.isPending}
+                className="h-10 rounded-lg bg-[#FC7000] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#d95e00] disabled:cursor-wait disabled:opacity-60"
+              >
+                {deleteCampana.isPending ? 'Eliminando...' : 'Eliminar'}
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>
