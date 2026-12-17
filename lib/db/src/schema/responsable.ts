@@ -1,11 +1,12 @@
 import { createInsertSchema } from "drizzle-zod";
-import { pgTable, serial, text } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 
 export const responsableTable = pgTable("Responsable", {
   id: serial("id").primaryKey(),
   nombre: text("nombre").notNull(),
   apellido: text("apellido").notNull(),
   cargo: text("cargo").notNull(),
+  idCliente: integer("cliente_id").notNull().default(0),
 });
 
 export const insertResponsableSchema = createInsertSchema(

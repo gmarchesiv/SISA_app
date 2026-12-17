@@ -8,6 +8,7 @@
 
 export interface Responsable {
   id: number;
+  idCliente: number;
   nombre: string;
   apellido: string;
   cargo: string;

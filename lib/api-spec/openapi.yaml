@@ -863,6 +863,8 @@ components:
       properties:
         id:
           type: integer
+        idCliente:
+          type: integer
         nombre:
           type: string
         apellido:
@@ -871,6 +873,7 @@ components:
           type: string
       required:
         - id
+        - idCliente
         - nombre
         - apellido
         - cargo
