@@ -40,6 +40,7 @@ import type {
   ErrorResponse,
   Establecimiento,
   EstablecimientoInput,
+  EstablecimientoUpdate,
   Establecimientos,
   HealthStatus,
   Programas,
@@ -285,6 +286,159 @@ export const useCreateEstablecimiento = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateEstablecimientoMutationOptions(options), queryClient);
+    }
+
+export const getUpdateEstablecimientoUrl = (id: number,) => {
+
+
+
+
+  return `/api/establecimientos/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a health facility and its location.
+ * @summary Update a health facility
+ */
+export const updateEstablecimiento = async (id: number,
+    establecimientoUpdate: EstablecimientoUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Establecimiento> => {
+
+  return customFetch<Establecimiento>(getUpdateEstablecimientoUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(establecimientoUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateEstablecimientoMutationKey = () => ['updateEstablecimiento'] as const;
+
+export const getUpdateEstablecimientoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEstablecimiento>>, TError,UpdateEstablecimientoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateEstablecimiento>>, TError,UpdateEstablecimientoMutationVariables, TContext> => {
+
+const mutationKey = getUpdateEstablecimientoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateEstablecimiento>>, UpdateEstablecimientoMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateEstablecimiento(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateEstablecimientoMutationResult = NonNullable<Awaited<ReturnType<typeof updateEstablecimiento>>>
+    export type UpdateEstablecimientoMutationBody = BodyType<EstablecimientoUpdate>
+    export type UpdateEstablecimientoMutationError = ErrorType<ErrorResponse>
+    export type UpdateEstablecimientoMutationVariables = {id: number;data: BodyType<EstablecimientoUpdate>}
+
+    /**
+ * Development-only endpoint; updates a health facility and its location.
+ * @summary Update a health facility
+ */
+export const useUpdateEstablecimiento = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEstablecimiento>>, TError,UpdateEstablecimientoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateEstablecimiento>>,
+        TError,
+        UpdateEstablecimientoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateEstablecimientoMutationOptions(options), queryClient);
+    }
+
+export const getDeleteEstablecimientoUrl = (id: number,) => {
+
+
+
+
+  return `/api/establecimientos/${id}`
+}
+
+/**
+ * Development-only endpoint; permanently deletes a health facility record.
+ * @summary Delete a health facility
+ */
+export const deleteEstablecimiento = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteEstablecimientoUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteEstablecimientoMutationKey = () => ['deleteEstablecimiento'] as const;
+
+export const getDeleteEstablecimientoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEstablecimiento>>, TError,DeleteEstablecimientoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteEstablecimiento>>, TError,DeleteEstablecimientoMutationVariables, TContext> => {
+
+const mutationKey = getDeleteEstablecimientoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteEstablecimiento>>, DeleteEstablecimientoMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteEstablecimiento(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteEstablecimientoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteEstablecimiento>>>
+
+    export type DeleteEstablecimientoMutationError = ErrorType<ErrorResponse>
+    export type DeleteEstablecimientoMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; permanently deletes a health facility record.
+ * @summary Delete a health facility
+ */
+export const useDeleteEstablecimiento = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEstablecimiento>>, TError,DeleteEstablecimientoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteEstablecimiento>>,
+        TError,
+        DeleteEstablecimientoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteEstablecimientoMutationOptions(options), queryClient);
     }
 
 export const getListCampanasUrl = () => {

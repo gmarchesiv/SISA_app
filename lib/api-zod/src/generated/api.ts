@@ -59,6 +59,62 @@ export const CreateEstablecimientoResponse = zod.object({
 
 
 /**
+ * Development-only endpoint; updates a health facility and its location.
+ * @summary Update a health facility
+ */
+export const updateEstablecimientoPathIdMin = 1;
+
+
+
+export const UpdateEstablecimientoParams = zod.object({
+  "id": zod.coerce.number().int().min(updateEstablecimientoPathIdMin)
+})
+
+export const updateEstablecimientoBodyEstablecimientoMin = 1;
+
+export const updateEstablecimientoBodyIdDepartamentoMin = 1;
+
+export const updateEstablecimientoBodyIdProvinciaMin = 1;
+
+export const updateEstablecimientoBodyIdDistritoMin = 1;
+
+
+
+export const UpdateEstablecimientoBody = zod.object({
+  "establecimiento": zod.string().min(updateEstablecimientoBodyEstablecimientoMin).optional(),
+  "idDepartamento": zod.int().min(updateEstablecimientoBodyIdDepartamentoMin).optional(),
+  "idProvincia": zod.int().min(updateEstablecimientoBodyIdProvinciaMin).optional(),
+  "idDistrito": zod.int().min(updateEstablecimientoBodyIdDistritoMin).optional()
+})
+
+export const UpdateEstablecimientoResponse = zod.object({
+  "id": zod.int(),
+  "establecimiento": zod.string(),
+  "idDepartamento": zod.int(),
+  "departamento": zod.string(),
+  "idProvincia": zod.int(),
+  "provincia": zod.string(),
+  "idDistrito": zod.int(),
+  "distrito": zod.string()
+})
+
+
+/**
+ * Development-only endpoint; permanently deletes a health facility record.
+ * @summary Delete a health facility
+ */
+export const deleteEstablecimientoPathIdMin = 1;
+
+
+
+export const DeleteEstablecimientoParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteEstablecimientoPathIdMin)
+})
+
+export const DeleteEstablecimientoResponse = zod.void()
+
+
+/**
  * Development-only endpoint; lists registered campaigns with their program name.
  * @summary List campaigns
  */

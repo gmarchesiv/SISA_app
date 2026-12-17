@@ -28,6 +28,7 @@ export * from './errorResponse';
 export * from './establecimiento';
 export * from './establecimientoInput';
 export * from './establecimientos';
+export * from './establecimientoUpdate';
 export * from './healthStatus';
 export * from './programa';
 export * from './programas';

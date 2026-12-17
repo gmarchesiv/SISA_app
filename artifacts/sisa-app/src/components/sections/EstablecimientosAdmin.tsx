@@ -1,11 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
   getListEstablecimientosQueryKey,
+  useDeleteEstablecimiento,
   useCreateEstablecimiento,
   useListEstablecimientos,
   useListUbigeoCatalogos,
+  useUpdateEstablecimiento,
+  type Establecimiento,
 } from '@workspace/api-client-react';
 
 export default function EstablecimientosAdmin() {
@@ -13,11 +16,15 @@ export default function EstablecimientosAdmin() {
   const establecimientosQuery = useListEstablecimientos();
   const ubigeoQuery = useListUbigeoCatalogos();
   const createEstablecimiento = useCreateEstablecimiento();
+  const updateEstablecimiento = useUpdateEstablecimiento();
+  const deleteEstablecimiento = useDeleteEstablecimiento();
   const establecimientos = establecimientosQuery.data ?? [];
   const departamentos = ubigeoQuery.data?.departamentos ?? [];
   const provincias = ubigeoQuery.data?.provincias ?? [];
   const distritos = ubigeoQuery.data?.distritos ?? [];
-  const [createOpen, setCreateOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [deletingItem, setDeletingItem] = useState<Establecimiento | null>(null);
   const [nombre, setNombre] = useState('');
   const [idDepartamento, setIdDepartamento] = useState('');
   const [idProvincia, setIdProvincia] = useState('');
@@ -43,13 +50,33 @@ export default function EstablecimientosAdmin() {
   );
 
   function openCreateForm() {
+    setEditingId(null);
     setNombre('');
     setIdDepartamento('');
     setIdProvincia('');
     setIdDistrito('');
     setFormError('');
     setStatusMessage('');
-    setCreateOpen(true);
+    setDialogMode('create');
+  }
+
+  function openEditForm(item: Establecimiento) {
+    setEditingId(item.id);
+    setNombre(item.establecimiento);
+    setIdDepartamento(String(item.idDepartamento));
+    setIdProvincia(String(item.idProvincia));
+    setIdDistrito(String(item.idDistrito));
+    setFormError('');
+    setStatusMessage('');
+    setDialogMode('edit');
+  }
+
+  function closeForm() {
+    if (createEstablecimiento.isPending || updateEstablecimiento.isPending) {
+      return;
+    }
+    setDialogMode(null);
+    setFormError('');
   }
 
   async function saveEstablecimiento(event: FormEvent<HTMLFormElement>) {
@@ -65,24 +92,54 @@ export default function EstablecimientosAdmin() {
 
     setFormError('');
     try {
-      await createEstablecimiento.mutateAsync({
-        data: {
+      const data = {
           establecimiento: name,
           idDepartamento: departmentId,
           idProvincia: provinceId,
           idDistrito: districtId,
-        },
-      });
+      };
+      if (dialogMode === 'edit' && editingId !== null) {
+        await updateEstablecimiento.mutateAsync({
+          id: editingId,
+          data,
+        });
+      } else {
+        await createEstablecimiento.mutateAsync({ data });
+      }
       await queryClient.invalidateQueries({
         queryKey: getListEstablecimientosQueryKey(),
       });
-      setCreateOpen(false);
-      setStatusMessage('Establecimiento creado.');
+      setDialogMode(null);
+      setEditingId(null);
+      setStatusMessage(
+        dialogMode === 'edit'
+          ? 'Establecimiento actualizado.'
+          : 'Establecimiento creado.',
+      );
     } catch (error) {
       setFormError(
         error instanceof Error
           ? error.message
           : 'No se pudo crear el establecimiento.',
+      );
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deletingItem) return;
+    setFormError('');
+    try {
+      await deleteEstablecimiento.mutateAsync({ id: deletingItem.id });
+      await queryClient.invalidateQueries({
+        queryKey: getListEstablecimientosQueryKey(),
+      });
+      setDeletingItem(null);
+      setStatusMessage('Establecimiento eliminado.');
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo eliminar el establecimiento.',
       );
     }
   }
@@ -144,7 +201,7 @@ export default function EstablecimientosAdmin() {
       )}
       {establecimientosQuery.isSuccess && establecimientos.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
-          <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[820px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
@@ -162,6 +219,9 @@ export default function EstablecimientosAdmin() {
                 <th scope="col" className="px-4 py-3 font-semibold">
                   Distrito
                 </th>
+                <th scope="col" className="px-4 py-3 text-center font-semibold">
+                  Acciones
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#000077]/10">
@@ -176,6 +236,33 @@ export default function EstablecimientosAdmin() {
                   <td className="px-4 py-3">{item.departamento}</td>
                   <td className="px-4 py-3">{item.provincia}</td>
                   <td className="px-4 py-3">{item.distrito}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        title="Editar"
+                        aria-label={`Editar ${item.establecimiento}`}
+                        data-testid={`button-edit-establecimiento-${item.id}`}
+                        onClick={() => openEditForm(item)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#000077]/15 bg-white text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF] hover:text-white"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Eliminar"
+                        aria-label={`Eliminar ${item.establecimiento}`}
+                        data-testid={`button-delete-establecimiento-${item.id}`}
+                        onClick={() => {
+                          setFormError('');
+                          setDeletingItem(item);
+                        }}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#000077]/15 bg-white text-[#4D4D51] transition-colors hover:border-[#FC7000] hover:bg-[#FC7000] hover:text-white"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -183,15 +270,16 @@ export default function EstablecimientosAdmin() {
         </div>
       )}
 
-      {createOpen && (
+      {dialogMode && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#000077]/35 p-4"
           onMouseDown={(event) => {
             if (
               event.target === event.currentTarget &&
-              !createEstablecimiento.isPending
+              !createEstablecimiento.isPending &&
+              !updateEstablecimiento.isPending
             ) {
-              setCreateOpen(false);
+              closeForm();
             }
           }}
         >
@@ -205,7 +293,9 @@ export default function EstablecimientosAdmin() {
               id="establecimiento-create-title"
               className="font-[Montserrat] text-lg font-bold text-[#000077]"
             >
-              Crear establecimiento
+              {dialogMode === 'edit'
+                ? 'Editar establecimiento'
+                : 'Crear establecimiento'}
             </h2>
             <form
               onSubmit={(event) => void saveEstablecimiento(event)}
@@ -340,8 +430,11 @@ export default function EstablecimientosAdmin() {
               <div className="flex justify-end gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => setCreateOpen(false)}
-                  disabled={createEstablecimiento.isPending}
+                  onClick={closeForm}
+                  disabled={
+                    createEstablecimiento.isPending ||
+                    updateEstablecimiento.isPending
+                  }
                   className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077] disabled:opacity-50"
                 >
                   Cancelar
@@ -349,15 +442,75 @@ export default function EstablecimientosAdmin() {
                 <button
                   type="submit"
                   data-testid="button-save-establecimiento"
-                  disabled={createEstablecimiento.isPending}
+                  disabled={
+                    createEstablecimiento.isPending ||
+                    updateEstablecimiento.isPending
+                  }
                   className="h-10 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-wait disabled:opacity-60"
                 >
-                  {createEstablecimiento.isPending
+                  {createEstablecimiento.isPending ||
+                  updateEstablecimiento.isPending
                     ? 'Guardando...'
-                    : 'Guardar establecimiento'}
+                    : dialogMode === 'edit'
+                      ? 'Guardar cambios'
+                      : 'Guardar establecimiento'}
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {deletingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000077]/35 p-4">
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="establecimiento-delete-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <h2
+              id="establecimiento-delete-title"
+              className="font-[Montserrat] text-lg font-bold text-[#000077]"
+            >
+              Eliminar establecimiento
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-[#4D4D51]">
+              ¿Desea eliminar{' '}
+              <span className="font-semibold text-[#000077]">
+                {deletingItem.establecimiento}
+              </span>
+              ? Esta acción no se puede deshacer.
+            </p>
+            {formError && (
+              <p className="mt-3 text-sm text-[#FC7000]" role="alert">
+                {formError}
+              </p>
+            )}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletingItem(null);
+                  setFormError('');
+                }}
+                disabled={deleteEstablecimiento.isPending}
+                className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077] disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                data-testid="button-confirm-delete-establecimiento"
+                onClick={() => void confirmDelete()}
+                disabled={deleteEstablecimiento.isPending}
+                className="h-10 rounded-lg bg-[#FC7000] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#d95e00] disabled:cursor-wait disabled:opacity-60"
+              >
+                {deleteEstablecimiento.isPending
+                  ? 'Eliminando...'
+                  : 'Eliminar'}
+              </button>
+            </div>
           </section>
         </div>
       )}

@@ -80,6 +80,77 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /establecimientos/{id}:
+    patch:
+      operationId: updateEstablecimiento
+      tags: [establecimientos]
+      summary: Update a health facility
+      description: Development-only endpoint; updates a health facility and its location.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstablecimientoUpdate"
+      responses:
+        "200":
+          description: Health facility updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Establecimiento"
+        "400":
+          description: Invalid health facility data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Health facility not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Another health facility already uses this name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteEstablecimiento
+      tags: [establecimientos]
+      summary: Delete a health facility
+      description: Development-only endpoint; permanently deletes a health facility record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Health facility deleted
+        "400":
+          description: Invalid health facility ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Health facility not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /campanas:
     get:
       operationId: listCampanas
@@ -714,6 +785,21 @@ components:
         - idDepartamento
         - idProvincia
         - idDistrito
+    EstablecimientoUpdate:
+      type: object
+      properties:
+        establecimiento:
+          type: string
+          minLength: 1
+        idDepartamento:
+          type: integer
+          minimum: 1
+        idProvincia:
+          type: integer
+          minimum: 1
+        idDistrito:
+          type: integer
+          minimum: 1
     Establecimientos:
       type: array
       items:
