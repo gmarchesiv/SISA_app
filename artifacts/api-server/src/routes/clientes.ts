@@ -167,7 +167,7 @@ router.delete("/clientes/:id", async (req, res): Promise<void> => {
     if (isForeignKeyViolation(error)) {
       res.status(409).json({
         error:
-          "No se puede eliminar el cliente porque tiene unidades de negocio asociadas.",
+          "No se puede eliminar el cliente porque tiene unidades de negocio o responsables asociados.",
       });
       return;
     }

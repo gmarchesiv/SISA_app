@@ -259,7 +259,7 @@ export default function ResponsablesAdmin() {
           <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['ID', 'Nombre', 'Apellido', 'Cargo', 'Correo', 'Cliente', 'ID rol', 'Acciones'].map((heading) => (
+                {['ID', 'Nombre', 'Apellido', 'Cargo', 'Correo', 'Cliente', 'Rol', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -291,7 +291,7 @@ export default function ResponsablesAdmin() {
                       (responsable.idCliente === 0 ? 'SISA' : 'Cliente')}
                   </td>
                   <td className="px-4 py-3">
-                    {responsable.idRol} · {roleNames.get(responsable.idRol) ?? 'Rol'}
+                    {roleNames.get(responsable.idRol) ?? 'Rol'}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
@@ -429,7 +429,7 @@ export default function ResponsablesAdmin() {
                       <option value={0}>Seleccione un rol</option>
                       {roles.map((role) => (
                         <option key={role.id} value={role.id}>
-                          {role.id} · {role.rol}
+                          {role.rol}
                         </option>
                       ))}
                     </select>
