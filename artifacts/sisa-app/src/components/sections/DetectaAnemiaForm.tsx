@@ -202,7 +202,9 @@ export default function DetectaAnemiaForm({
 
   const responsables = responsablesQuery.data ?? [];
   const filteredResponsables = responsables.filter((item) =>
-    item.nombre.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+    `${item.nombre} ${item.apellido}`
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase()),
   );
 
   const filteredApoderados = APODERADOS_DEMO.filter((item) => {
@@ -245,7 +247,7 @@ export default function DetectaAnemiaForm({
 
   function handleSelectResponsable(item: Responsable) {
     setSelectedResponsable(item);
-    setSearchQuery(item.nombre);
+    setSearchQuery(`${item.nombre} ${item.apellido}`);
     setMenuOpen(false);
   }
 
@@ -585,7 +587,8 @@ export default function DetectaAnemiaForm({
                       setMenuOpen(true);
                       if (
                         selectedResponsable &&
-                        nextValue !== selectedResponsable.nombre
+                        nextValue !==
+                          `${selectedResponsable.nombre} ${selectedResponsable.apellido}`
                       ) {
                         setSelectedResponsable(null);
                       }
@@ -648,7 +651,9 @@ export default function DetectaAnemiaForm({
                                     : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
                                 }`}
                               >
-                                <span>{item.nombre}</span>
+                                <span>
+                                  {item.nombre} {item.apellido}
+                                </span>
                                 <span className="text-xs text-[#4D4D51]/75">
                                   {item.cargo}
                                 </span>

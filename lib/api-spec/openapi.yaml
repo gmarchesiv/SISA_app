@@ -865,11 +865,14 @@ components:
           type: integer
         nombre:
           type: string
+        apellido:
+          type: string
         cargo:
           type: string
       required:
         - id
         - nombre
+        - apellido
         - cargo
     Responsables:
       type: array

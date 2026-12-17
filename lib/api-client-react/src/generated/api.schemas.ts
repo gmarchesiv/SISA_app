@@ -24,6 +24,7 @@ export interface ProgramaUpdate {
 export interface Responsable {
   id: number;
   nombre: string;
+  apellido: string;
   cargo: string;
 }
 

@@ -4,6 +4,7 @@ import { pgTable, serial, text } from "drizzle-orm/pg-core";
 export const responsableTable = pgTable("Responsable", {
   id: serial("id").primaryKey(),
   nombre: text("nombre").notNull(),
+  apellido: text("apellido").notNull(),
   cargo: text("cargo").notNull(),
 });
 

@@ -240,6 +240,7 @@ export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
 export const ListResponsablesResponseItem = zod.object({
   "id": zod.int(),
   "nombre": zod.string(),
+  "apellido": zod.string(),
   "cargo": zod.string()
 })
 export const ListResponsablesResponse = zod.array(ListResponsablesResponseItem)

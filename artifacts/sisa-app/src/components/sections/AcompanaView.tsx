@@ -141,14 +141,14 @@ export default function AcompanaView({
 
   const responsables = responsablesQuery.data ?? [];
   const filteredResponsables = responsables.filter((responsable) =>
-    responsable.nombre
+    `${responsable.nombre} ${responsable.apellido}`
       .toLowerCase()
       .includes(responsableQuery.trim().toLowerCase()),
   );
 
   function selectResponsable(responsable: Responsable) {
     setSelectedResponsable(responsable);
-    setResponsableQuery(responsable.nombre);
+    setResponsableQuery(`${responsable.nombre} ${responsable.apellido}`);
     setResponsableMenuOpen(false);
   }
 
@@ -351,7 +351,8 @@ export default function AcompanaView({
                         setResponsableMenuOpen(true);
                         if (
                           selectedResponsable &&
-                          nextValue !== selectedResponsable.nombre
+                          nextValue !==
+                            `${selectedResponsable.nombre} ${selectedResponsable.apellido}`
                         ) {
                           setSelectedResponsable(null);
                         }
@@ -424,7 +425,9 @@ export default function AcompanaView({
                                       : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
                                   }`}
                                 >
-                                  <span>{responsable.nombre}</span>
+                                  <span>
+                                    {responsable.nombre} {responsable.apellido}
+                                  </span>
                                   <span className="text-xs text-[#4D4D51]/75">
                                     {responsable.cargo}
                                   </span>

@@ -101,7 +101,7 @@ export default function GestionaView({
 
   const responsables = responsablesQuery.data ?? [];
   const filteredResponsables = responsables.filter((responsable) =>
-    responsable.nombre
+    `${responsable.nombre} ${responsable.apellido}`
       .toLowerCase()
       .includes(responsableQuery.trim().toLowerCase()),
   );
@@ -247,7 +247,8 @@ export default function GestionaView({
                     setResponsableMenuOpen(true);
                     if (
                       selectedResponsable &&
-                      nextValue !== selectedResponsable.nombre
+                      nextValue !==
+                        `${selectedResponsable.nombre} ${selectedResponsable.apellido}`
                     ) {
                       setSelectedResponsable(null);
                     }
@@ -319,7 +320,9 @@ export default function GestionaView({
                               data-testid={`option-responsable-sisa-${responsable.id}`}
                               onClick={() => {
                                 setSelectedResponsable(responsable);
-                                setResponsableQuery(responsable.nombre);
+                                setResponsableQuery(
+                                  `${responsable.nombre} ${responsable.apellido}`,
+                                );
                                 setResponsableMenuOpen(false);
                               }}
                               className={`flex w-full cursor-pointer flex-col px-3.5 py-2.5 text-left text-sm transition-colors ${
@@ -328,7 +331,9 @@ export default function GestionaView({
                                   : 'text-[#4D4D51] hover:bg-[#1367FF]/8 hover:text-[#000077]'
                               }`}
                             >
-                              <span>{responsable.nombre}</span>
+                              <span>
+                                {responsable.nombre} {responsable.apellido}
+                              </span>
                               <span className="text-xs text-[#4D4D51]/75">
                                 {responsable.cargo}
                               </span>
