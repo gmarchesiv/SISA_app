@@ -180,7 +180,14 @@ export default function AcompanaView({
       !casoEnAcompana.esGestante &&
       casoEnAcompana.edad >= 1 &&
       casoEnAcompana.edad <= 2;
-    const esFichaNinosPequenos = esMenorUnAno || esNinoUnoDos;
+    const esNinoTresCuatro =
+      !casoEnAcompana.esGestante &&
+      casoEnAcompana.edad >= 3 &&
+      casoEnAcompana.edad <= 4;
+    const esFichaNinosPequenos =
+      esMenorUnAno || esNinoUnoDos || esNinoTresCuatro;
+    const usaFormularioNinosUnoADos =
+      esNinoUnoDos || esNinoTresCuatro;
     const omitirAsteriscosPreguntas =
       esAdolescente || esFichaNinosPequenos || casoEnAcompana.esGestante;
     const usaEstructuraAdolescentes = esAdolescente || esFichaNinosPequenos;
@@ -212,6 +219,8 @@ export default function AcompanaView({
         ? 'Ficha Acompaña Anemia - Menores de 1 año'
         : esNinoUnoDos
           ? 'Ficha Acompaña Anemia - Niños de 1 y 2 años'
+          : esNinoTresCuatro
+            ? 'Ficha Acompaña Anemia - Niños de 3 y 4 años'
           : esAdolescente
             ? 'Ficha Acompaña Anemia - Adolescentes'
             : 'Ficha Acompaña Anemia - Menores de Edad';
@@ -684,7 +693,7 @@ export default function AcompanaView({
                     esGestante={casoEnAcompana.esGestante}
                     esFichaNinosPequenos={esFichaNinosPequenos}
                     omitirAsteriscos={omitirAsteriscosPreguntas}
-                    esNinoUnoDos={esNinoUnoDos}
+                    esNinoUnoDos={usaFormularioNinosUnoADos}
                     sexoParticipante={sexoParticipante}
                   />
                   <AcompanaSuplementacionAdherencia
@@ -711,7 +720,7 @@ export default function AcompanaView({
                     esMenor={esMenor}
                     esFichaNinosPequenos={esFichaNinosPequenos}
                     omitirAsteriscos={omitirAsteriscosPreguntas}
-                    esNinoUnoDos={esNinoUnoDos}
+                    esNinoUnoDos={usaFormularioNinosUnoADos}
                     numeroAdicional={numeroAdicional}
                   />
                   <AcompanaSituacionHogar
