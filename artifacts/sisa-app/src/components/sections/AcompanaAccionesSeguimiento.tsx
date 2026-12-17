@@ -5,6 +5,7 @@ interface AcompanaAccionesSeguimientoProps {
   visita: number;
   esUltimaVisita: boolean;
   esMenor?: boolean;
+  esNinoTresCuatro?: boolean;
   esAdolescente?: boolean;
   esGestante?: boolean;
   numeroAdicional?: number;
@@ -86,6 +87,7 @@ export default function AcompanaAccionesSeguimiento({
   visita,
   esUltimaVisita,
   esMenor = false,
+  esNinoTresCuatro = false,
   esAdolescente = false,
   esGestante = false,
   numeroAdicional: numeroAdicionalProp,
@@ -97,8 +99,12 @@ export default function AcompanaAccionesSeguimiento({
   const actionOptions = ACCIONES_SISA.map((accion) => ({
     value: accion.value,
     label:
-      esMenor && accion.value === 'coordino_control'
-        ? 'Se coordinó el control de salud del menor o una consulta médica'
+      accion.value === 'coordino_control'
+        ? esNinoTresCuatro
+          ? 'Se coordinó el control de crecimiento y desarrollo (CRED) o una consulta médica'
+          : esMenor
+            ? 'Se coordinó el control de salud del menor o una consulta médica'
+            : accion.label
         : accion.label,
   }));
   const followupOptions = SEGUIMIENTO_FAMILIA.map((opcion) => ({
