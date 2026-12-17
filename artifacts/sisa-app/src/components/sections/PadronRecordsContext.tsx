@@ -27,7 +27,7 @@ export interface ParticipanteRecord {
 
 export const DEMO_APODERADOS: ApoderadoRecord[] = [
   {
-    id: '1',
+    id: '201',
     dni: '42851934',
     apellidos: 'Chávez Medina',
     nombres: 'Rosaura',
@@ -35,7 +35,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     correo: 'rosaura.chavez@apoderado.pe',
   },
   {
-    id: '2',
+    id: '202',
     dni: '45120876',
     apellidos: 'Condori Flores',
     nombres: 'Miguel Ángel',
@@ -43,7 +43,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     correo: 'miguel.condori@apoderado.pe',
   },
   {
-    id: '3',
+    id: '203',
     dni: '40983412',
     apellidos: 'Vargas Luna',
     nombres: 'Elena Patricia',
@@ -51,7 +51,7 @@ export const DEMO_APODERADOS: ApoderadoRecord[] = [
     correo: 'elena.vargas@apoderado.pe',
   },
   {
-    id: '4',
+    id: '204',
     dni: '46719205',
     apellidos: 'Rojas Ccahuana',
     nombres: 'Luis Fernando',
@@ -64,7 +64,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: 'p1',
     dni: '78412503',
-    apoderadoId: '1',
+    apoderadoId: '201',
     apellidos: 'Chávez Quispe',
     nombres: 'Mateo Sebastián',
     sexo: 'Masculino',
@@ -73,7 +73,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: 'p2',
     dni: '78412504',
-    apoderadoId: '1',
+    apoderadoId: '201',
     apellidos: 'Chávez Quispe',
     nombres: 'Valeria Sofía',
     sexo: 'Femenino',
@@ -82,7 +82,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: 'p3',
     dni: '79120438',
-    apoderadoId: '2',
+    apoderadoId: '202',
     apellidos: 'Condori Mamani',
     nombres: 'Diego Alejandro',
     sexo: 'Masculino',
@@ -91,7 +91,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: 'p4',
     dni: '77540921',
-    apoderadoId: '3',
+    apoderadoId: '203',
     apellidos: 'Vargas Salazar',
     nombres: 'Camila Andrea',
     sexo: 'Femenino',
@@ -100,7 +100,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: 'p5',
     dni: '77540922',
-    apoderadoId: '3',
+    apoderadoId: '203',
     apellidos: 'Vargas Salazar',
     nombres: 'Lucas Gabriel',
     sexo: 'Masculino',
@@ -109,7 +109,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
     id: 'p6',
     dni: '80194326',
-    apoderadoId: '4',
+    apoderadoId: '204',
     apellidos: 'Rojas Huamán',
     nombres: 'Thiago Nicolás',
     sexo: 'Masculino',
@@ -162,8 +162,15 @@ interface PadronRecordsValue {
 
 const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
 const GUARDIAN_PHONE_STORAGE_KEY = 'sisa_demo_apoderado_phones';
+const GUARDIAN_PHONE_ID_MIGRATION_KEY = 'sisa_demo_apoderado_phone_id_migration';
 const GUARDIAN_PHONE_SEED_VERSION_KEY = 'sisa_demo_apoderado_phone_seed_version';
 const PARTICIPANT_PHONE_STORAGE_KEY = 'sisa_demo_participante_phones';
+const LEGACY_GUARDIAN_ID_BY_ID: Record<string, string> = {
+  '201': '1',
+  '202': '2',
+  '203': '3',
+  '204': '4',
+};
 
 function loadPhones(key: string): Record<string, string> {
   if (typeof window === 'undefined') return {};
@@ -187,6 +194,20 @@ function loadGuardianPhones(): Record<string, string> {
   if (typeof window === 'undefined') return phones;
 
   try {
+    if (window.localStorage.getItem(GUARDIAN_PHONE_ID_MIGRATION_KEY) !== '1') {
+      for (const record of DEMO_APODERADOS) {
+        const legacyId = LEGACY_GUARDIAN_ID_BY_ID[record.id];
+        if (!legacyId) continue;
+
+        const legacyPhone = phones[legacyId];
+        if (!phones[record.id]?.trim()) {
+          phones[record.id] = legacyPhone?.trim() ? legacyPhone : record.telefono;
+        }
+        delete phones[legacyId];
+      }
+      window.localStorage.setItem(GUARDIAN_PHONE_ID_MIGRATION_KEY, '1');
+    }
+
     if (window.localStorage.getItem(GUARDIAN_PHONE_SEED_VERSION_KEY) !== '1') {
       for (const record of DEMO_APODERADOS) {
         if (!phones[record.id]?.trim()) {

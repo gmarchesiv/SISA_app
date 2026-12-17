@@ -66,10 +66,12 @@ function PhoneRecordsEditor({
   title,
   records,
   onSave,
+  showId = false,
 }: {
   title: string;
   records: PhoneEditableRecord[];
   onSave: (id: string, telefono: string) => void;
+  showId?: boolean;
 }) {
   const [draftPhones, setDraftPhones] = useState<Record<string, string>>(() =>
     Object.fromEntries(records.map((record) => [record.id, record.telefono])),
@@ -102,8 +104,20 @@ function PhoneRecordsEditor({
             setErrorRecordId(null);
             setSavedRecordId(record.id);
           }}
-          className="grid grid-cols-1 items-end gap-3 rounded-xl border border-[#000077]/12 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)_auto]"
+          className={`grid grid-cols-1 items-end gap-3 rounded-xl border border-[#000077]/12 bg-white p-4 ${
+            showId
+              ? 'sm:grid-cols-[4rem_minmax(0,1fr)_minmax(12rem,18rem)_auto]'
+              : 'sm:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)_auto]'
+          }`}
         >
+          {showId && (
+            <div>
+              <p className="text-xs font-semibold text-[#4D4D51]">ID</p>
+              <p className="mt-0.5 font-mono text-sm font-semibold text-[#000077]">
+                {record.id}
+              </p>
+            </div>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[#000077]">
               {record.nombre}
@@ -238,6 +252,7 @@ export default function PadronView({ selection, onSelect }: PadronViewProps) {
           selection.itemId === 'apoderado' && (
             <PhoneRecordsEditor
               title="apoderado"
+              showId
               records={apoderados.map((record: ApoderadoRecord) => ({
                 id: record.id,
                 nombre: `${record.apellidos}, ${record.nombres}`,
