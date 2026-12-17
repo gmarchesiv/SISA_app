@@ -34,7 +34,7 @@ export interface ParticipanteRecord {
 
 export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
   {
-    id: 'p1',
+    id: '101',
     dni: '78412503',
     apoderadoId: '201',
     apellidos: 'Chávez Quispe',
@@ -43,7 +43,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p2',
+    id: '102',
     dni: '78412504',
     apoderadoId: '201',
     apellidos: 'Chávez Quispe',
@@ -52,7 +52,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p3',
+    id: '103',
     dni: '79120438',
     apoderadoId: '202',
     apellidos: 'Condori Mamani',
@@ -61,7 +61,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p4',
+    id: '104',
     dni: '77540921',
     apoderadoId: '203',
     apellidos: 'Vargas Salazar',
@@ -70,7 +70,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p5',
+    id: '105',
     dni: '77540922',
     apoderadoId: '203',
     apellidos: 'Vargas Salazar',
@@ -79,7 +79,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p6',
+    id: '106',
     dni: '80194326',
     apoderadoId: '204',
     apellidos: 'Rojas Huamán',
@@ -88,7 +88,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p7',
+    id: '107',
     dni: '41289563',
     apoderadoId: null,
     apellidos: 'Quispe Mamani',
@@ -97,7 +97,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p8',
+    id: '108',
     dni: '44718290',
     apoderadoId: null,
     apellidos: 'Flores Huamán',
@@ -106,7 +106,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p9',
+    id: '109',
     dni: '47832104',
     apoderadoId: null,
     apellidos: 'Salazar Ramos',
@@ -115,7 +115,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     telefono: '',
   },
   {
-    id: 'p10',
+    id: '110',
     dni: '43605817',
     apoderadoId: null,
     apellidos: 'Mendoza Ccahuana',
@@ -136,6 +136,19 @@ interface PadronRecordsValue {
 
 const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
 const PARTICIPANT_PHONE_STORAGE_KEY = 'sisa_demo_participante_phones';
+const PARTICIPANT_PHONE_ID_MIGRATION_KEY = 'sisa_demo_participante_phone_id_migration';
+const LEGACY_PARTICIPANT_ID_BY_ID: Record<string, string> = {
+  '101': 'p1',
+  '102': 'p2',
+  '103': 'p3',
+  '104': 'p4',
+  '105': 'p5',
+  '106': 'p6',
+  '107': 'p7',
+  '108': 'p8',
+  '109': 'p9',
+  '110': 'p10',
+};
 
 function loadPhones(key: string): Record<string, string> {
   if (typeof window === 'undefined') return {};
@@ -154,6 +167,29 @@ function loadPhones(key: string): Record<string, string> {
   }
 }
 
+function loadParticipantPhones(): Record<string, string> {
+  const phones = loadPhones(PARTICIPANT_PHONE_STORAGE_KEY);
+  if (typeof window === 'undefined') return phones;
+
+  try {
+    if (window.localStorage.getItem(PARTICIPANT_PHONE_ID_MIGRATION_KEY) !== '1') {
+      for (const participant of DEMO_PARTICIPANTES) {
+        const legacyId = LEGACY_PARTICIPANT_ID_BY_ID[participant.id];
+        const legacyPhone = phones[legacyId];
+        if (!(participant.id in phones) && legacyPhone !== undefined) {
+          phones[participant.id] = legacyPhone;
+        }
+        delete phones[legacyId];
+      }
+      window.localStorage.setItem(PARTICIPANT_PHONE_ID_MIGRATION_KEY, '1');
+    }
+  } catch {
+    return phones;
+  }
+
+  return phones;
+}
+
 function savePhones(key: string, phones: Record<string, string>) {
   try {
     window.localStorage.setItem(key, JSON.stringify(phones));
@@ -168,7 +204,7 @@ export function PadronRecordsProvider({ children }: { children: ReactNode }) {
   const updateApoderadoMutation = useUpdateApoderado();
 
   const [participantPhones, setParticipantPhones] = useState(() =>
-    loadPhones(PARTICIPANT_PHONE_STORAGE_KEY),
+    loadParticipantPhones(),
   );
 
   useEffect(() => {
