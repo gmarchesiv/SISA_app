@@ -9,4 +9,10 @@
 export interface Establecimiento {
   id: number;
   establecimiento: string;
+  idDepartamento: number;
+  departamento: string;
+  idProvincia: number;
+  provincia: string;
+  idDistrito: number;
+  distrito: string;
 }

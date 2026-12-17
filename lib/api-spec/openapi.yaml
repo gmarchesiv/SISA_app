@@ -637,7 +637,27 @@ components:
           type: integer
         establecimiento:
           type: string
-      required: [id, establecimiento]
+        idDepartamento:
+          type: integer
+        departamento:
+          type: string
+        idProvincia:
+          type: integer
+        provincia:
+          type: string
+        idDistrito:
+          type: integer
+        distrito:
+          type: string
+      required:
+        - id
+        - establecimiento
+        - idDepartamento
+        - departamento
+        - idProvincia
+        - provincia
+        - idDistrito
+        - distrito
     Establecimientos:
       type: array
       items:

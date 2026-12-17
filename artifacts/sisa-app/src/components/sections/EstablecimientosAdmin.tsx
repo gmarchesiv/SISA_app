@@ -41,7 +41,7 @@ export default function EstablecimientosAdmin() {
       )}
       {establecimientosQuery.isSuccess && establecimientos.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
-          <table className="w-full min-w-[420px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
@@ -49,6 +49,15 @@ export default function EstablecimientosAdmin() {
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold">
                   Establecimiento
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Departamento
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Provincia
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Distrito
                 </th>
               </tr>
             </thead>
@@ -61,6 +70,9 @@ export default function EstablecimientosAdmin() {
                   <td className="px-4 py-3 font-medium text-[#000077]">
                     {item.establecimiento}
                   </td>
+                  <td className="px-4 py-3">{item.departamento}</td>
+                  <td className="px-4 py-3">{item.provincia}</td>
+                  <td className="px-4 py-3">{item.distrito}</td>
                 </tr>
               ))}
             </tbody>

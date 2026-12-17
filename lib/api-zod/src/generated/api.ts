@@ -14,7 +14,13 @@ import * as zod from 'zod';
  */
 export const ListEstablecimientosResponseItem = zod.object({
   "id": zod.int(),
-  "establecimiento": zod.string()
+  "establecimiento": zod.string(),
+  "idDepartamento": zod.int(),
+  "departamento": zod.string(),
+  "idProvincia": zod.int(),
+  "provincia": zod.string(),
+  "idDistrito": zod.int(),
+  "distrito": zod.string()
 })
 export const ListEstablecimientosResponse = zod.array(ListEstablecimientosResponseItem)
 
