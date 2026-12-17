@@ -123,7 +123,7 @@ function PhoneRecordsEditor({
               {record.nombre}
             </p>
             <p className="mt-0.5 text-xs text-[#4D4D51]">
-              DNI: {record.dni}
+              Nª Documento: {record.dni}
             </p>
             {record.correo && (
               <p className="mt-0.5 truncate text-xs text-[#4D4D51]">
