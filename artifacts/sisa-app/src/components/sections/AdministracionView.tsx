@@ -9,6 +9,7 @@ import {
   Settings,
   UserCog,
 } from 'lucide-react';
+import ClientesAdmin from '@/components/sections/ClientesAdmin';
 
 export type AdminSubSectionId =
   | 'clientes'
@@ -68,7 +69,11 @@ export default function AdministracionView({
             <span>Volver a Administración</span>
           </button>
         </div>
-        <div className="flex-1" />
+        {activeSubSection === 'clientes' ? (
+          <ClientesAdmin />
+        ) : (
+          <div className="flex-1" />
+        )}
       </section>
     );
   }

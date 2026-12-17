@@ -19,3 +19,4 @@
 
 export * from "./casos";
 export * from "./acompanaAnemia";
+export * from "./cliente";

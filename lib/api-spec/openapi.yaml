@@ -12,7 +12,135 @@ tags:
     description: Health operations
   - name: casos
     description: Case creation and lookup for development testing
+  - name: clientes
+    description: Client records for Administración
 paths:
+  /clientes:
+    get:
+      operationId: listClientes
+      tags: [clientes]
+      summary: List clients
+      description: Development-only endpoint; lists registered clients.
+      responses:
+        "200":
+          description: Client list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Clientes"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createCliente
+      tags: [clientes]
+      summary: Create a client
+      description: Development-only endpoint; creates a client record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteInput"
+      responses:
+        "201":
+          description: Client created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "400":
+          description: Invalid client data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: RUC already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /clientes/{id}:
+    patch:
+      operationId: updateCliente
+      tags: [clientes]
+      summary: Update a client
+      description: Development-only endpoint; updates a client record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteUpdate"
+      responses:
+        "200":
+          description: Client updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "400":
+          description: Invalid client ID or update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Client not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: RUC already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCliente
+      tags: [clientes]
+      summary: Delete a client
+      description: Development-only endpoint; permanently deletes a client record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Client deleted
+        "400":
+          description: Invalid client ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Client not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /healthz:
     get:
       operationId: healthCheck
@@ -218,6 +346,40 @@ components:
           type: string
       required:
         - status
+    Cliente:
+      type: object
+      properties:
+        id:
+          type: integer
+        razonSocial:
+          type: string
+        ruc:
+          type: string
+          pattern: "^\\d{11}$"
+      required: [id, razonSocial, ruc]
+    ClienteInput:
+      type: object
+      properties:
+        razonSocial:
+          type: string
+          minLength: 1
+        ruc:
+          type: string
+          pattern: "^\\d{11}$"
+      required: [razonSocial, ruc]
+    ClienteUpdate:
+      type: object
+      properties:
+        razonSocial:
+          type: string
+          minLength: 1
+        ruc:
+          type: string
+          pattern: "^\\d{11}$"
+    Clientes:
+      type: array
+      items:
+        $ref: "#/components/schemas/Cliente"
     CasoInput:
       type: object
       properties:

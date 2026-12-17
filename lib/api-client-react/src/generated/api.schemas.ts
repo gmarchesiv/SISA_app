@@ -9,6 +9,29 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface Cliente {
+  id: number;
+  razonSocial: string;
+  /** @pattern ^\d{11}$ */
+  ruc: string;
+}
+
+export interface ClienteInput {
+  /** @minLength 1 */
+  razonSocial: string;
+  /** @pattern ^\d{11}$ */
+  ruc: string;
+}
+
+export interface ClienteUpdate {
+  /** @minLength 1 */
+  razonSocial?: string;
+  /** @pattern ^\d{11}$ */
+  ruc?: string;
+}
+
+export type Clientes = Cliente[];
+
 export interface CasoInput {
   /** @minLength 1 */
   nombresParticipante: string;

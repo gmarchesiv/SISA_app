@@ -9,6 +9,92 @@ import * as zod from 'zod';
 
 
 /**
+ * Development-only endpoint; lists registered clients.
+ * @summary List clients
+ */
+export const listClientesResponseRucRegExp = new RegExp('^\\d{11}$');
+
+
+export const ListClientesResponseItem = zod.object({
+  "id": zod.int(),
+  "razonSocial": zod.string(),
+  "ruc": zod.string().regex(listClientesResponseRucRegExp)
+})
+export const ListClientesResponse = zod.array(ListClientesResponseItem)
+
+
+/**
+ * Development-only endpoint; creates a client record.
+ * @summary Create a client
+ */
+export const createClienteBodyRazonSocialMin = 1;
+
+export const createClienteBodyRucRegExp = new RegExp('^\\d{11}$');
+
+
+export const CreateClienteBody = zod.object({
+  "razonSocial": zod.string().min(createClienteBodyRazonSocialMin),
+  "ruc": zod.string().regex(createClienteBodyRucRegExp)
+})
+
+export const createClienteResponseRucRegExp = new RegExp('^\\d{11}$');
+
+
+export const CreateClienteResponse = zod.object({
+  "id": zod.int(),
+  "razonSocial": zod.string(),
+  "ruc": zod.string().regex(createClienteResponseRucRegExp)
+})
+
+
+/**
+ * Development-only endpoint; updates a client record.
+ * @summary Update a client
+ */
+export const updateClientePathIdMin = 1;
+
+
+
+export const UpdateClienteParams = zod.object({
+  "id": zod.coerce.number().int().min(updateClientePathIdMin)
+})
+
+export const updateClienteBodyRazonSocialMin = 1;
+
+export const updateClienteBodyRucRegExp = new RegExp('^\\d{11}$');
+
+
+export const UpdateClienteBody = zod.object({
+  "razonSocial": zod.string().min(updateClienteBodyRazonSocialMin).optional(),
+  "ruc": zod.string().regex(updateClienteBodyRucRegExp).optional()
+})
+
+export const updateClienteResponseRucRegExp = new RegExp('^\\d{11}$');
+
+
+export const UpdateClienteResponse = zod.object({
+  "id": zod.int(),
+  "razonSocial": zod.string(),
+  "ruc": zod.string().regex(updateClienteResponseRucRegExp)
+})
+
+
+/**
+ * Development-only endpoint; permanently deletes a client record.
+ * @summary Delete a client
+ */
+export const deleteClientePathIdMin = 1;
+
+
+
+export const DeleteClienteParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteClientePathIdMin)
+})
+
+export const DeleteClienteResponse = zod.void()
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

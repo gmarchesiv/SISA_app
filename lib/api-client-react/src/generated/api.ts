@@ -30,6 +30,10 @@ import type {
   Caso,
   CasoInput,
   CasoUpdate,
+  Cliente,
+  ClienteInput,
+  ClienteUpdate,
+  Clientes,
   ErrorResponse,
   HealthStatus
 } from './api.schemas';
@@ -80,6 +84,349 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListClientesUrl = () => {
+
+
+
+
+  return `/api/clientes`
+}
+
+/**
+ * Development-only endpoint; lists registered clients.
+ * @summary List clients
+ */
+export const listClientes = async ( options?: Parameters<typeof customFetch>[1]): Promise<Clientes> => {
+
+  return customFetch<Clientes>(getListClientesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListClientesQueryKey = () => {
+    return [
+    `/api/clientes`
+    ] as const;
+    }
+
+
+export const getListClientesQueryOptions = <TData = Awaited<ReturnType<typeof listClientes>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClientes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListClientesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listClientes>>> = ({ signal }) => listClientes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listClientes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListClientesQueryResult = NonNullable<Awaited<ReturnType<typeof listClientes>>>
+export type ListClientesQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists registered clients.
+ * @summary List clients
+ */
+export function useListClientes<TData = Awaited<ReturnType<typeof listClientes>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClientes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listClientes>>,
+          TError,
+          Awaited<ReturnType<typeof listClientes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered clients.
+ * @summary List clients
+ */
+export function useListClientes<TData = Awaited<ReturnType<typeof listClientes>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClientes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listClientes>>,
+          TError,
+          Awaited<ReturnType<typeof listClientes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered clients.
+ * @summary List clients
+ */
+export function useListClientes<TData = Awaited<ReturnType<typeof listClientes>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClientes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists registered clients.
+ * @summary List clients
+ */
+export function useListClientes<TData = Awaited<ReturnType<typeof listClientes>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listClientes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListClientesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateClienteUrl = () => {
+
+
+
+
+  return `/api/clientes`
+}
+
+/**
+ * Development-only endpoint; creates a client record.
+ * @summary Create a client
+ */
+export const createCliente = async (clienteInput: ClienteInput, options?: Parameters<typeof customFetch>[1]): Promise<Cliente> => {
+
+  return customFetch<Cliente>(getCreateClienteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(clienteInput)
+  }
+);}
+
+
+
+
+
+export const getCreateClienteMutationKey = () => ['createCliente'] as const;
+
+export const getCreateClienteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCliente>>, TError,CreateClienteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCliente>>, TError,CreateClienteMutationVariables, TContext> => {
+
+const mutationKey = getCreateClienteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCliente>>, CreateClienteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCliente(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateClienteMutationResult = NonNullable<Awaited<ReturnType<typeof createCliente>>>
+    export type CreateClienteMutationBody = BodyType<ClienteInput>
+    export type CreateClienteMutationError = ErrorType<ErrorResponse>
+    export type CreateClienteMutationVariables = {data: BodyType<ClienteInput>}
+
+    /**
+ * Development-only endpoint; creates a client record.
+ * @summary Create a client
+ */
+export const useCreateCliente = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCliente>>, TError,CreateClienteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCliente>>,
+        TError,
+        CreateClienteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateClienteMutationOptions(options), queryClient);
+    }
+
+export const getUpdateClienteUrl = (id: number,) => {
+
+
+
+
+  return `/api/clientes/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a client record.
+ * @summary Update a client
+ */
+export const updateCliente = async (id: number,
+    clienteUpdate: ClienteUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Cliente> => {
+
+  return customFetch<Cliente>(getUpdateClienteUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(clienteUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateClienteMutationKey = () => ['updateCliente'] as const;
+
+export const getUpdateClienteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCliente>>, TError,UpdateClienteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCliente>>, TError,UpdateClienteMutationVariables, TContext> => {
+
+const mutationKey = getUpdateClienteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCliente>>, UpdateClienteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateCliente(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateClienteMutationResult = NonNullable<Awaited<ReturnType<typeof updateCliente>>>
+    export type UpdateClienteMutationBody = BodyType<ClienteUpdate>
+    export type UpdateClienteMutationError = ErrorType<ErrorResponse>
+    export type UpdateClienteMutationVariables = {id: number;data: BodyType<ClienteUpdate>}
+
+    /**
+ * Development-only endpoint; updates a client record.
+ * @summary Update a client
+ */
+export const useUpdateCliente = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCliente>>, TError,UpdateClienteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCliente>>,
+        TError,
+        UpdateClienteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateClienteMutationOptions(options), queryClient);
+    }
+
+export const getDeleteClienteUrl = (id: number,) => {
+
+
+
+
+  return `/api/clientes/${id}`
+}
+
+/**
+ * Development-only endpoint; permanently deletes a client record.
+ * @summary Delete a client
+ */
+export const deleteCliente = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteClienteUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteClienteMutationKey = () => ['deleteCliente'] as const;
+
+export const getDeleteClienteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCliente>>, TError,DeleteClienteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCliente>>, TError,DeleteClienteMutationVariables, TContext> => {
+
+const mutationKey = getDeleteClienteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCliente>>, DeleteClienteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteCliente(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteClienteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCliente>>>
+
+    export type DeleteClienteMutationError = ErrorType<ErrorResponse>
+    export type DeleteClienteMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; permanently deletes a client record.
+ * @summary Delete a client
+ */
+export const useDeleteCliente = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCliente>>, TError,DeleteClienteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCliente>>,
+        TError,
+        DeleteClienteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteClienteMutationOptions(options), queryClient);
+    }
 
 export const getHealthCheckUrl = () => {
 
