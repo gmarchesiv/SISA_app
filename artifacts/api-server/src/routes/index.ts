@@ -9,6 +9,7 @@ import campanasRouter from "./campanas";
 import establecimientosRouter from "./establecimientos";
 import ubigeoRouter from "./ubigeo";
 import responsablesRouter from "./responsables";
+import rolesRouter from "./roles";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(campanasRouter);
 router.use(establecimientosRouter);
 router.use(ubigeoRouter);
 router.use(responsablesRouter);
+router.use(rolesRouter);
 
 export default router;

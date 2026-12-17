@@ -13,6 +13,7 @@ import CampanasAdmin from '@/components/sections/CampanasAdmin';
 import ClientesAdmin from '@/components/sections/ClientesAdmin';
 import EstablecimientosAdmin from '@/components/sections/EstablecimientosAdmin';
 import ProgramasAdmin from '@/components/sections/ProgramasAdmin';
+import ResponsablesAdmin from '@/components/sections/ResponsablesAdmin';
 import UnidadesAdmin from '@/components/sections/UnidadesAdmin';
 
 export type AdminSubSectionId =
@@ -96,6 +97,8 @@ export default function AdministracionView({
           />
         ) : activeSubSection === 'establecimientos_salud' ? (
           <EstablecimientosAdmin />
+        ) : activeSubSection === 'usuarios' ? (
+          <ResponsablesAdmin />
         ) : (
           <div className="flex-1" />
         )}

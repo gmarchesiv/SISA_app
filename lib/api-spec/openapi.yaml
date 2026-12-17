@@ -20,6 +20,8 @@ tags:
     description: Program records for Administración
   - name: responsables
     description: SISA responsible staff records for questionnaires
+  - name: roles
+    description: Roles available for responsable administration
   - name: campanas
     description: Campaign records for Administración
   - name: establecimientos
@@ -299,6 +301,138 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Responsables"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createResponsable
+      tags: [responsables]
+      summary: Create a responsable
+      description: Development-only endpoint; creates a responsible staff record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponsableInput"
+      responses:
+        "201":
+          description: Responsable created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Responsable"
+        "400":
+          description: Invalid responsable data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Referenced role does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /responsables/{id}:
+    patch:
+      operationId: updateResponsable
+      tags: [responsables]
+      summary: Update a responsable
+      description: Development-only endpoint; updates a responsible staff record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponsableUpdate"
+      responses:
+        "200":
+          description: Responsable updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Responsable"
+        "400":
+          description: Invalid responsable ID or update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Responsable not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Referenced role does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteResponsable
+      tags: [responsables]
+      summary: Delete a responsable
+      description: Development-only endpoint; permanently deletes a responsible staff record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Responsable deleted
+        "400":
+          description: Invalid responsable ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Responsable not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Responsable is referenced by another record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /roles:
+    get:
+      operationId: listRoles
+      tags: [roles]
+      summary: List roles
+      description: Development-only endpoint; lists roles for responsable administration.
+      responses:
+        "200":
+          description: Role list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Roles"
         "404":
           description: Endpoint unavailable outside development
           content:
@@ -884,10 +1018,71 @@ components:
         - nombre
         - apellido
         - cargo
+    ResponsableInput:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        apellido:
+          type: string
+          minLength: 1
+          maxLength: 120
+        cargo:
+          type: string
+          minLength: 1
+          maxLength: 160
+        idCliente:
+          type: integer
+          minimum: 0
+        idRol:
+          type: integer
+          minimum: 1
+        correo:
+          type: ["string", "null"]
+          format: email
+      required: [nombre, apellido, cargo, idCliente, idRol, correo]
+    ResponsableUpdate:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        apellido:
+          type: string
+          minLength: 1
+          maxLength: 120
+        cargo:
+          type: string
+          minLength: 1
+          maxLength: 160
+        idCliente:
+          type: integer
+          minimum: 0
+        idRol:
+          type: integer
+          minimum: 1
+        correo:
+          type: ["string", "null"]
+          format: email
     Responsables:
       type: array
       items:
         $ref: "#/components/schemas/Responsable"
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        rol:
+          type: string
+      required: [id, rol]
+    Roles:
+      type: array
+      items:
+        $ref: "#/components/schemas/Role"
     Campana:
       type: object
       properties:

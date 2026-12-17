@@ -32,7 +32,62 @@ export interface Responsable {
   cargo: string;
 }
 
+export interface ResponsableInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nombre: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  apellido: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  cargo: string;
+  /** @minimum 0 */
+  idCliente: number;
+  /** @minimum 1 */
+  idRol: number;
+  /** @nullable */
+  correo: string | null;
+}
+
+export interface ResponsableUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nombre?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  apellido?: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  cargo?: string;
+  /** @minimum 0 */
+  idCliente?: number;
+  /** @minimum 1 */
+  idRol?: number;
+  /** @nullable */
+  correo?: string | null;
+}
+
 export type Responsables = Responsable[];
+
+export interface Role {
+  id: number;
+  rol: string;
+}
+
+export type Roles = Role[];
 
 export interface Campana {
   id: number;

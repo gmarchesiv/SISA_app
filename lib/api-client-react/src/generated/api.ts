@@ -47,7 +47,11 @@ import type {
   Programa,
   ProgramaUpdate,
   Programas,
+  Responsable,
+  ResponsableInput,
+  ResponsableUpdate,
   Responsables,
+  Roles,
   UbigeoCatalogos,
   Unidad,
   UnidadInput,
@@ -1004,6 +1008,349 @@ export function useListResponsables<TData = Awaited<ReturnType<typeof listRespon
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListResponsablesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateResponsableUrl = () => {
+
+
+
+
+  return `/api/responsables`
+}
+
+/**
+ * Development-only endpoint; creates a responsible staff record.
+ * @summary Create a responsable
+ */
+export const createResponsable = async (responsableInput: ResponsableInput, options?: Parameters<typeof customFetch>[1]): Promise<Responsable> => {
+
+  return customFetch<Responsable>(getCreateResponsableUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(responsableInput)
+  }
+);}
+
+
+
+
+
+export const getCreateResponsableMutationKey = () => ['createResponsable'] as const;
+
+export const getCreateResponsableMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createResponsable>>, TError,CreateResponsableMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createResponsable>>, TError,CreateResponsableMutationVariables, TContext> => {
+
+const mutationKey = getCreateResponsableMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createResponsable>>, CreateResponsableMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createResponsable(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateResponsableMutationResult = NonNullable<Awaited<ReturnType<typeof createResponsable>>>
+    export type CreateResponsableMutationBody = BodyType<ResponsableInput>
+    export type CreateResponsableMutationError = ErrorType<ErrorResponse>
+    export type CreateResponsableMutationVariables = {data: BodyType<ResponsableInput>}
+
+    /**
+ * Development-only endpoint; creates a responsible staff record.
+ * @summary Create a responsable
+ */
+export const useCreateResponsable = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createResponsable>>, TError,CreateResponsableMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createResponsable>>,
+        TError,
+        CreateResponsableMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateResponsableMutationOptions(options), queryClient);
+    }
+
+export const getUpdateResponsableUrl = (id: number,) => {
+
+
+
+
+  return `/api/responsables/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a responsible staff record.
+ * @summary Update a responsable
+ */
+export const updateResponsable = async (id: number,
+    responsableUpdate: ResponsableUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Responsable> => {
+
+  return customFetch<Responsable>(getUpdateResponsableUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(responsableUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateResponsableMutationKey = () => ['updateResponsable'] as const;
+
+export const getUpdateResponsableMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateResponsable>>, TError,UpdateResponsableMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateResponsable>>, TError,UpdateResponsableMutationVariables, TContext> => {
+
+const mutationKey = getUpdateResponsableMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateResponsable>>, UpdateResponsableMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateResponsable(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateResponsableMutationResult = NonNullable<Awaited<ReturnType<typeof updateResponsable>>>
+    export type UpdateResponsableMutationBody = BodyType<ResponsableUpdate>
+    export type UpdateResponsableMutationError = ErrorType<ErrorResponse>
+    export type UpdateResponsableMutationVariables = {id: number;data: BodyType<ResponsableUpdate>}
+
+    /**
+ * Development-only endpoint; updates a responsible staff record.
+ * @summary Update a responsable
+ */
+export const useUpdateResponsable = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateResponsable>>, TError,UpdateResponsableMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateResponsable>>,
+        TError,
+        UpdateResponsableMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateResponsableMutationOptions(options), queryClient);
+    }
+
+export const getDeleteResponsableUrl = (id: number,) => {
+
+
+
+
+  return `/api/responsables/${id}`
+}
+
+/**
+ * Development-only endpoint; permanently deletes a responsible staff record.
+ * @summary Delete a responsable
+ */
+export const deleteResponsable = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteResponsableUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteResponsableMutationKey = () => ['deleteResponsable'] as const;
+
+export const getDeleteResponsableMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteResponsable>>, TError,DeleteResponsableMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteResponsable>>, TError,DeleteResponsableMutationVariables, TContext> => {
+
+const mutationKey = getDeleteResponsableMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteResponsable>>, DeleteResponsableMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteResponsable(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteResponsableMutationResult = NonNullable<Awaited<ReturnType<typeof deleteResponsable>>>
+
+    export type DeleteResponsableMutationError = ErrorType<ErrorResponse>
+    export type DeleteResponsableMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; permanently deletes a responsible staff record.
+ * @summary Delete a responsable
+ */
+export const useDeleteResponsable = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteResponsable>>, TError,DeleteResponsableMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteResponsable>>,
+        TError,
+        DeleteResponsableMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteResponsableMutationOptions(options), queryClient);
+    }
+
+export const getListRolesUrl = () => {
+
+
+
+
+  return `/api/roles`
+}
+
+/**
+ * Development-only endpoint; lists roles for responsable administration.
+ * @summary List roles
+ */
+export const listRoles = async ( options?: Parameters<typeof customFetch>[1]): Promise<Roles> => {
+
+  return customFetch<Roles>(getListRolesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRolesQueryKey = () => {
+    return [
+    `/api/roles`
+    ] as const;
+    }
+
+
+export const getListRolesQueryOptions = <TData = Awaited<ReturnType<typeof listRoles>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRolesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoles>>> = ({ signal }) => listRoles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListRolesQueryResult = NonNullable<Awaited<ReturnType<typeof listRoles>>>
+export type ListRolesQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists roles for responsable administration.
+ * @summary List roles
+ */
+export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRoles>>,
+          TError,
+          Awaited<ReturnType<typeof listRoles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists roles for responsable administration.
+ * @summary List roles
+ */
+export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRoles>>,
+          TError,
+          Awaited<ReturnType<typeof listRoles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists roles for responsable administration.
+ * @summary List roles
+ */
+export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists roles for responsable administration.
+ * @summary List roles
+ */
+export function useListRoles<TData = Awaited<ReturnType<typeof listRoles>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListRolesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -250,6 +250,118 @@ export const ListResponsablesResponse = zod.array(ListResponsablesResponseItem)
 
 
 /**
+ * Development-only endpoint; creates a responsible staff record.
+ * @summary Create a responsable
+ */
+export const createResponsableBodyNombreMin = 1;
+export const createResponsableBodyNombreMax = 120;
+
+export const createResponsableBodyApellidoMin = 1;
+export const createResponsableBodyApellidoMax = 120;
+
+export const createResponsableBodyCargoMin = 1;
+export const createResponsableBodyCargoMax = 160;
+
+export const createResponsableBodyIdClienteMin = 0;
+
+export const createResponsableBodyIdRolMin = 1;
+
+
+
+export const CreateResponsableBody = zod.object({
+  "nombre": zod.string().min(createResponsableBodyNombreMin).max(createResponsableBodyNombreMax),
+  "apellido": zod.string().min(createResponsableBodyApellidoMin).max(createResponsableBodyApellidoMax),
+  "cargo": zod.string().min(createResponsableBodyCargoMin).max(createResponsableBodyCargoMax),
+  "idCliente": zod.int().min(createResponsableBodyIdClienteMin),
+  "idRol": zod.int().min(createResponsableBodyIdRolMin),
+  "correo": zod.email().nullable()
+})
+
+export const CreateResponsableResponse = zod.object({
+  "id": zod.int(),
+  "idCliente": zod.int(),
+  "idRol": zod.int(),
+  "correo": zod.email().nullable(),
+  "nombre": zod.string(),
+  "apellido": zod.string(),
+  "cargo": zod.string()
+})
+
+
+/**
+ * Development-only endpoint; updates a responsible staff record.
+ * @summary Update a responsable
+ */
+export const updateResponsablePathIdMin = 1;
+
+
+
+export const UpdateResponsableParams = zod.object({
+  "id": zod.coerce.number().int().min(updateResponsablePathIdMin)
+})
+
+export const updateResponsableBodyNombreMin = 1;
+export const updateResponsableBodyNombreMax = 120;
+
+export const updateResponsableBodyApellidoMin = 1;
+export const updateResponsableBodyApellidoMax = 120;
+
+export const updateResponsableBodyCargoMin = 1;
+export const updateResponsableBodyCargoMax = 160;
+
+export const updateResponsableBodyIdClienteMin = 0;
+
+export const updateResponsableBodyIdRolMin = 1;
+
+
+
+export const UpdateResponsableBody = zod.object({
+  "nombre": zod.string().min(updateResponsableBodyNombreMin).max(updateResponsableBodyNombreMax).optional(),
+  "apellido": zod.string().min(updateResponsableBodyApellidoMin).max(updateResponsableBodyApellidoMax).optional(),
+  "cargo": zod.string().min(updateResponsableBodyCargoMin).max(updateResponsableBodyCargoMax).optional(),
+  "idCliente": zod.int().min(updateResponsableBodyIdClienteMin).optional(),
+  "idRol": zod.int().min(updateResponsableBodyIdRolMin).optional(),
+  "correo": zod.email().nullish()
+})
+
+export const UpdateResponsableResponse = zod.object({
+  "id": zod.int(),
+  "idCliente": zod.int(),
+  "idRol": zod.int(),
+  "correo": zod.email().nullable(),
+  "nombre": zod.string(),
+  "apellido": zod.string(),
+  "cargo": zod.string()
+})
+
+
+/**
+ * Development-only endpoint; permanently deletes a responsible staff record.
+ * @summary Delete a responsable
+ */
+export const deleteResponsablePathIdMin = 1;
+
+
+
+export const DeleteResponsableParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteResponsablePathIdMin)
+})
+
+export const DeleteResponsableResponse = zod.void()
+
+
+/**
+ * Development-only endpoint; lists roles for responsable administration.
+ * @summary List roles
+ */
+export const ListRolesResponseItem = zod.object({
+  "id": zod.int(),
+  "rol": zod.string()
+})
+export const ListRolesResponse = zod.array(ListRolesResponseItem)
+
+
+/**
  * Development-only endpoint; updates a program name.
  * @summary Update a program
  */
