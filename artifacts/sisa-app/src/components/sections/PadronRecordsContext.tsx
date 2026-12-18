@@ -31,6 +31,7 @@ export interface ParticipanteRecord {
   nombres: string;
   sexo: 'Masculino' | 'Femenino';
   telefono: string;
+  correo: string | null;
 }
 
 export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
@@ -43,6 +44,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Mateo Sebastián',
     sexo: 'Masculino',
     telefono: '',
+    correo: null,
   },
   {
     id: '102',
@@ -53,6 +55,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Valeria Sofía',
     sexo: 'Femenino',
     telefono: '',
+    correo: null,
   },
   {
     id: '103',
@@ -63,6 +66,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Diego Alejandro',
     sexo: 'Masculino',
     telefono: '',
+    correo: null,
   },
   {
     id: '104',
@@ -73,6 +77,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Camila Andrea',
     sexo: 'Femenino',
     telefono: '',
+    correo: null,
   },
   {
     id: '105',
@@ -83,6 +88,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Lucas Gabriel',
     sexo: 'Masculino',
     telefono: '',
+    correo: null,
   },
   {
     id: '106',
@@ -93,6 +99,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Thiago Nicolás',
     sexo: 'Masculino',
     telefono: '',
+    correo: null,
   },
   {
     id: '107',
@@ -103,6 +110,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Juan Carlos',
     sexo: 'Masculino',
     telefono: '910284673',
+    correo: 'juan.quispe@participante.pe',
   },
   {
     id: '108',
@@ -113,6 +121,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Ana Lucía',
     sexo: 'Femenino',
     telefono: '936715842',
+    correo: 'ana.flores@participante.pe',
   },
   {
     id: '109',
@@ -123,6 +132,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Pedro Antonio',
     sexo: 'Masculino',
     telefono: '958204371',
+    correo: 'pedro.salazar@participante.pe',
   },
   {
     id: '110',
@@ -133,6 +143,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     nombres: 'Carmen Rosa',
     sexo: 'Femenino',
     telefono: '982641507',
+    correo: 'carmen.mendoza@participante.pe',
   },
 ];
 
