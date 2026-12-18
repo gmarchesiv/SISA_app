@@ -1,9 +1,28 @@
+import { useState, type FormEvent } from 'react';
 import { useLocation } from 'wouter';
-import { LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, Lock, User } from 'lucide-react';
 
 export default function Login() {
   const [, setLocation] = useLocation();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedUser = username.trim();
+
+    if (!trimmedUser || !password) {
+      setError('Por favor, ingrese su usuario y contraseña.');
+      return;
+    }
+
+    setError(null);
+    setLocation('/inicio');
+  }
 
   return (
     <div className="min-h-screen w-full bg-white flex flex-col relative overflow-hidden">
@@ -37,53 +56,101 @@ export default function Login() {
         </div>
       </header>
 
-      {/* Main centered access card */}
+      {/* Main centered login form */}
       <main className="flex-1 flex items-center justify-center px-6 py-10">
         <section
-          aria-label="Acceso al aplicativo SISA Salud"
+          aria-label="Inicio de sesión"
           className="w-full max-w-md bg-white rounded-2xl border border-[#000077]/12 shadow-[0_12px_40px_-16px_rgba(0,0,119,0.14)] overflow-hidden"
         >
+          {/* Subtle top accent stripe on the login card */}
           <div className="h-1 w-full flex" aria-hidden="true">
             <div className="bg-[#000077] flex-[82]" />
             <div className="bg-[#FC7000] flex-[18]" />
           </div>
 
-          <div className="p-8 sm:p-10 space-y-6">
+          <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-6" noValidate>
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#000077]/6 px-3 py-1 text-xs font-semibold text-[#000077]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#1367FF]" aria-hidden="true" />
-                Acceso seguro para personal autorizado
+              <label
+                htmlFor="usuario"
+                className="block text-sm font-semibold tracking-wide text-[#000077]"
+              >
+                Usuario
+              </label>
+              <div className="relative">
+                <User
+                  className="w-4 h-4 text-[#4D4D51]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="usuario"
+                  name="usuario"
+                  type="text"
+                  autoComplete="off"
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  className="w-full h-12 pl-10 pr-4 rounded-lg border border-[#4D4D51]/25 bg-white text-[#000077] text-base font-normal transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                />
               </div>
-              <h2 className="text-xl font-bold text-[#000077]">
-                Plataforma de gestión clínica y seguimiento
-              </h2>
-              <p className="text-sm text-[#4D4D51] leading-relaxed">
-                Inicie sesión con su correo autorizado en SISA Salud para consultar el padrón de participantes, registrar casos y gestionar seguimientos.
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="contrasena"
+                className="block text-sm font-semibold tracking-wide text-[#000077]"
+              >
+                Contraseña
+              </label>
+              <div className="relative">
+                <Lock
+                  className="w-4 h-4 text-[#4D4D51]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="contrasena"
+                  name="contrasena"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="off"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  className="w-full h-12 pl-10 pr-11 rounded-lg border border-[#4D4D51]/25 bg-white text-[#000077] text-base font-normal transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#4D4D51]/70 hover:text-[#000077] transition-colors cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p
+                role="alert"
+                className="text-sm text-[#FC7000] bg-[#FC7000]/8 border border-[#FC7000]/25 rounded-lg px-3.5 py-2.5 font-medium"
+              >
+                {error}
               </p>
-            </div>
+            )}
 
-            <div className="space-y-3">
-              <button
-                type="button"
-                data-testid="button-go-sign-in"
-                onClick={() => setLocation('/sign-in')}
-                className="w-full h-12 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-base tracking-wide transition-colors cursor-pointer shadow-sm inline-flex items-center justify-center gap-2"
-              >
-                <LogIn className="w-4 h-4" aria-hidden="true" />
-                Iniciar sesión
-              </button>
-
-              <button
-                type="button"
-                data-testid="button-go-sign-up"
-                onClick={() => setLocation('/sign-up')}
-                className="w-full h-11 rounded-lg border border-[#000077]/20 hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05] text-[#000077] font-semibold text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
-              >
-                <UserPlus className="w-4 h-4" aria-hidden="true" />
-                Activar mi cuenta autorizada
-              </button>
-            </div>
-          </div>
+            <button
+              type="submit"
+              className="w-full h-12 rounded-lg bg-[#000077] hover:bg-[#1367FF] active:bg-[#00005c] text-white font-semibold text-base tracking-wide transition-colors cursor-pointer shadow-sm"
+            >
+              Iniciar sesión
+            </button>
+          </form>
         </section>
       </main>
 
