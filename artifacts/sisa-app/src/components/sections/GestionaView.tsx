@@ -18,7 +18,7 @@ import {
   ClipboardList,
   Droplet,
   HeartPulse,
-  Save,
+  Pencil,
   Search,
   Stethoscope,
   Thermometer,
@@ -91,8 +91,6 @@ export default function GestionaView({
   const [observacionesGestiona, setObservacionesGestiona] = useState('');
   const [faseGestionaCerrada, setFaseGestionaCerrada] = useState(false);
   const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
-  const [estadoPlaceholderGuardado, setEstadoPlaceholderGuardado] =
-    useState('');
   const respuestasGestionaQuery = useGetGestionaAnemia(
     casoEnGestion?.numeroCaso ?? '',
     { query: { enabled: Boolean(casoEnGestion) } },
@@ -200,7 +198,6 @@ export default function GestionaView({
   function seleccionarCaso(caso: Caso) {
     setCasoEnGestion(caso);
     casoHidratadoRef.current = null;
-    setEstadoPlaceholderGuardado('');
     setContactoLlamada(null);
     setSegundoContacto(null);
     setAsistioEstablecimiento(null);
@@ -305,7 +302,6 @@ export default function GestionaView({
               onClick={() => {
                 setCasoEnGestion(null);
                 casoHidratadoRef.current = null;
-                setEstadoPlaceholderGuardado('');
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#000077] transition-colors hover:bg-[#000077]/[0.06] disabled:cursor-wait disabled:opacity-50"
             >
@@ -314,16 +310,11 @@ export default function GestionaView({
             </button>
             <button
               type="button"
-              data-testid="button-save-respuestas-gestiona-header"
-              onClick={() =>
-                setEstadoPlaceholderGuardado(
-                  'El guardado se habilitará al conectar el backend. Los cambios actuales todavía no se guardan.',
-                )
-              }
+              data-testid="button-editar-respuestas-gestiona-header"
               className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
             >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              Guardar
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              Editar
             </button>
           </div>
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#000077]/10 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
@@ -1179,14 +1170,6 @@ export default function GestionaView({
               </p>
             )}
           </fieldset>
-          {estadoPlaceholderGuardado && (
-            <p
-              role="status"
-              className="px-6 pb-6 text-sm font-medium text-[#000077] sm:px-8"
-            >
-              {estadoPlaceholderGuardado}
-            </p>
-          )}
         </form>
       </section>
     );
