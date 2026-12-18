@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Save } from 'lucide-react';
 import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
@@ -348,21 +349,33 @@ export default function AcompanaCierrePlan({
         </>
       )}
 
-      <div className="space-y-3 pt-2">
-        <button
-          type="button"
-          data-testid={`button-close-acompana-final-${visita}`}
-          disabled={faseCerrada}
-          onClick={onCerrarFase}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
-        >
-          Cierre Acompaña
-        </button>
+      <div className="pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            data-testid={`button-close-acompana-final-${visita}`}
+            disabled={faseCerrada}
+            onClick={onCerrarFase}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
+          >
+            Cierre Acompaña
+          </button>
+          <button
+            type="button"
+            data-testid={`button-save-acompana-final-${visita}`}
+            aria-label="Guardar"
+            title="Guardar"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#000077]/20 px-5 py-2.5 text-sm font-semibold text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05]"
+          >
+            <Save className="h-4 w-4" aria-hidden="true" />
+            Guardar
+          </button>
+        </div>
         {faseCerrada && (
           <p
             data-testid={`status-acompana-final-closed-${visita}`}
             role="status"
-            className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+            className="mt-3 rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
           >
             Fase Acompaña cerrada
           </p>
