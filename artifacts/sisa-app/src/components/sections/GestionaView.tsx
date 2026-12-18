@@ -3,27 +3,21 @@ import {
   useRef,
   useState,
   type ComponentType,
-  type FormEvent,
 } from 'react';
 import {
-  getGetGestionaAnemiaQueryKey,
   type GestionaAnemia,
-  type GestionaAnemiaInput,
   useListEstablecimientos,
   useListResponsables,
   useGetGestionaAnemia,
-  useUpsertGestionaAnemia,
   type Caso,
   type Responsable,
 } from '@workspace/api-client-react';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   ChevronDown,
   ClipboardList,
   Droplet,
   HeartPulse,
-  Pencil,
   Save,
   Search,
   Stethoscope,
@@ -70,7 +64,6 @@ export default function GestionaView({
   const { participantes, apoderados } = usePadronRecords();
   const { data: establecimientos = [] } = useListEstablecimientos();
   const responsablesQuery = useListResponsables();
-  const queryClient = useQueryClient();
   const [casoEnGestion, setCasoEnGestion] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
@@ -98,14 +91,12 @@ export default function GestionaView({
   const [observacionesGestiona, setObservacionesGestiona] = useState('');
   const [faseGestionaCerrada, setFaseGestionaCerrada] = useState(false);
   const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
-  const [editandoRespuestas, setEditandoRespuestas] = useState(false);
-  const [errorGuardadoGestiona, setErrorGuardadoGestiona] = useState('');
-  const [estadoGuardadoGestiona, setEstadoGuardadoGestiona] = useState('');
+  const [estadoPlaceholderGuardado, setEstadoPlaceholderGuardado] =
+    useState('');
   const respuestasGestionaQuery = useGetGestionaAnemia(
     casoEnGestion?.numeroCaso ?? '',
     { query: { enabled: Boolean(casoEnGestion) } },
   );
-  const guardarRespuestasGestiona = useUpsertGestionaAnemia();
   const casoHidratadoRef = useRef<string | null>(null);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
@@ -167,9 +158,6 @@ export default function GestionaView({
     }
 
     aplicarRespuestasGestiona(respuestas);
-    setEditandoRespuestas(false);
-    setErrorGuardadoGestiona('');
-    setEstadoGuardadoGestiona('');
     casoHidratadoRef.current = respuestas.numeroCaso;
   }, [
     casoEnGestion?.numeroCaso,
@@ -180,7 +168,6 @@ export default function GestionaView({
   useEffect(() => {
     const respuestas = respuestasGestionaQuery.data;
     if (
-      editandoRespuestas ||
       !respuestas ||
       respuestas.numeroCaso !== casoEnGestion?.numeroCaso ||
       respuestas.responsableId === null
@@ -190,14 +177,17 @@ export default function GestionaView({
     const responsable = responsables.find(
       (item) => item.id === respuestas.responsableId,
     );
-    if (responsable) {
+    const nombreResponsableGuardado = responsable
+      ? `${responsable.nombre} ${responsable.apellido}`
+      : (respuestas.responsableNombre ?? '');
+    if (responsable && responsableQuery === nombreResponsableGuardado) {
       setSelectedResponsable(responsable);
-      setResponsableQuery(`${responsable.nombre} ${responsable.apellido}`);
+      setResponsableQuery(nombreResponsableGuardado);
     }
   }, [
     casoEnGestion?.numeroCaso,
-    editandoRespuestas,
     respuestasGestionaQuery.data,
+    responsableQuery,
     responsables,
   ]);
 
@@ -210,9 +200,7 @@ export default function GestionaView({
   function seleccionarCaso(caso: Caso) {
     setCasoEnGestion(caso);
     casoHidratadoRef.current = null;
-    setEditandoRespuestas(false);
-    setErrorGuardadoGestiona('');
-    setEstadoGuardadoGestiona('');
+    setEstadoPlaceholderGuardado('');
     setContactoLlamada(null);
     setSegundoContacto(null);
     setAsistioEstablecimiento(null);
@@ -232,61 +220,6 @@ export default function GestionaView({
     setResponsableQuery('');
     setFaseGestionaCerrada(false);
     setFaseAcompanaCerrada(false);
-  }
-
-  function cancelarEdicionGestiona() {
-    if (respuestasGestionaQuery.data) {
-      aplicarRespuestasGestiona(respuestasGestionaQuery.data);
-    }
-    setEditandoRespuestas(false);
-    setErrorGuardadoGestiona('');
-    setEstadoGuardadoGestiona('');
-  }
-
-  async function guardarGestiona(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!casoEnGestion || !editandoRespuestas) return;
-
-    const data: GestionaAnemiaInput = {
-      responsableId: selectedResponsable?.id ?? null,
-      responsableNombre: responsableQuery.trim() || null,
-      contactoLlamada,
-      segundoContacto,
-      asistioEstablecimiento,
-      establecimientoDestino: establecimientoDestino || null,
-      responsableReceptor: responsableReceptor || null,
-      fechaAtencionDestino: fechaAtencionDestino || null,
-      recibioSuplementacion,
-      tipoSuplementacion: tipoSuplementacion || null,
-      otroTipoSuplementacion: otroTipoSuplementacion || null,
-      quienEntrega: quienEntrega || null,
-      otroQuienEntrega: otroQuienEntrega || null,
-      fechaInicioSuplementacion: fechaInicioSuplementacion || null,
-      motivoNoAcudio: motivoNoAcudio || null,
-      motivoCierreGestiona: motivoCierreGestiona || null,
-      observacionesGestiona: observacionesGestiona || null,
-      faseGestionaCerrada,
-      faseAcompanaCerrada,
-    };
-
-    setErrorGuardadoGestiona('');
-    setEstadoGuardadoGestiona('');
-    try {
-      const saved = await guardarRespuestasGestiona.mutateAsync({
-        numeroCaso: casoEnGestion.numeroCaso,
-        data,
-      });
-      queryClient.setQueryData(
-        getGetGestionaAnemiaQueryKey(casoEnGestion.numeroCaso),
-        saved,
-      );
-      setEditandoRespuestas(false);
-      setEstadoGuardadoGestiona('Respuestas guardadas.');
-    } catch {
-      setErrorGuardadoGestiona(
-        'No se pudieron guardar las respuestas. Intente nuevamente.',
-      );
-    }
   }
 
   if (casoEnGestion) {
@@ -358,7 +291,7 @@ export default function GestionaView({
         className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
       >
         <form
-          onSubmit={(event) => void guardarGestiona(event)}
+          onSubmit={(event) => event.preventDefault()}
           className="overflow-hidden rounded-2xl border border-[#000077]/14 bg-white shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)]"
         >
           <div
@@ -369,19 +302,10 @@ export default function GestionaView({
             <button
               type="button"
               data-testid="button-back-to-gestiona-case-search"
-              disabled={guardarRespuestasGestiona.isPending}
               onClick={() => {
-                if (
-                  editandoRespuestas &&
-                  !window.confirm(
-                    'Si vuelve a buscar el caso, perderá los cambios sin guardar. ¿Desea continuar?',
-                  )
-                ) {
-                  return;
-                }
-                if (editandoRespuestas) cancelarEdicionGestiona();
                 setCasoEnGestion(null);
                 casoHidratadoRef.current = null;
+                setEstadoPlaceholderGuardado('');
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#000077] transition-colors hover:bg-[#000077]/[0.06] disabled:cursor-wait disabled:opacity-50"
             >
@@ -389,17 +313,17 @@ export default function GestionaView({
               Volver a buscar el caso
             </button>
             <button
-              type="submit"
+              type="button"
               data-testid="button-save-respuestas-gestiona-header"
-              disabled={
-                !editandoRespuestas ||
-                guardarRespuestasGestiona.isPending ||
-                !respuestasGestionaQuery.data
+              onClick={() =>
+                setEstadoPlaceholderGuardado(
+                  'El guardado se habilitará al conectar el backend. Los cambios actuales todavía no se guardan.',
+                )
               }
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
-              {guardarRespuestasGestiona.isPending ? 'Guardando…' : 'Guardar'}
+              Guardar
             </button>
           </div>
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#000077]/10 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
@@ -415,33 +339,6 @@ export default function GestionaView({
               </h1>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-3">
-              <button
-                type="button"
-                data-testid="button-editar-respuestas-gestiona"
-                disabled={
-                  !respuestasGestionaQuery.data ||
-                  respuestasGestionaQuery.isFetching ||
-                  guardarRespuestasGestiona.isPending
-                }
-                onClick={() => {
-                  if (editandoRespuestas) {
-                    cancelarEdicionGestiona();
-                  } else {
-                    setEditandoRespuestas(true);
-                    setEstadoGuardadoGestiona('');
-                  }
-                }}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#000077]/20 px-3.5 py-2 text-sm font-medium text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05] disabled:cursor-wait disabled:opacity-50"
-              >
-                {editandoRespuestas ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Pencil className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span>
-                  {editandoRespuestas ? 'Cancelar edición' : 'Editar respuestas'}
-                </span>
-              </button>
               <div className="rounded-lg border border-[#000077]/10 bg-[#000077]/[0.03] px-3.5 py-2 text-xs text-[#4D4D51] sm:text-sm">
                 <p
                   data-testid="text-participante-en-gestion"
@@ -485,7 +382,7 @@ export default function GestionaView({
             </div>
           )}
           <fieldset
-            disabled={!editandoRespuestas || !respuestasGestionaQuery.data}
+            disabled={respuestasGestionaQuery.isLoading}
             className="m-0 min-w-0 space-y-7 border-0 p-6 sm:p-8"
           >
             <fieldset className="space-y-3">
@@ -1282,27 +1179,13 @@ export default function GestionaView({
               </p>
             )}
           </fieldset>
-          {errorGuardadoGestiona && (
-            <p role="alert" className="px-6 pb-2 text-sm font-medium text-[#9B1C1C] sm:px-8">
-              {errorGuardadoGestiona}
+          {estadoPlaceholderGuardado && (
+            <p
+              role="status"
+              className="px-6 pb-6 text-sm font-medium text-[#000077] sm:px-8"
+            >
+              {estadoPlaceholderGuardado}
             </p>
-          )}
-          {estadoGuardadoGestiona && (
-            <p role="status" className="px-6 pb-2 text-sm font-medium text-[#000077] sm:px-8">
-              {estadoGuardadoGestiona}
-            </p>
-          )}
-          {editandoRespuestas && (
-            <div className="flex flex-wrap justify-end gap-2 px-6 pb-6 sm:px-8">
-              <button
-                type="button"
-                onClick={cancelarEdicionGestiona}
-                disabled={guardarRespuestasGestiona.isPending}
-                className="min-h-10 rounded-lg px-4 text-sm font-semibold text-[#4D4D51] transition-colors hover:bg-[#000077]/5 disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-            </div>
           )}
         </form>
       </section>
