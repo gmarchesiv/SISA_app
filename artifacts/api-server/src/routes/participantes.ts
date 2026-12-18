@@ -43,6 +43,10 @@ function participanteResponseShape() {
     gestante: participanteTable.gestante,
     telefono: participanteTable.telefono,
     correo: participanteTable.correo,
+    direccion: participanteTable.direccion,
+    idDepartamento: participanteTable.idDepartamento,
+    idProvincia: participanteTable.idProvincia,
+    idDistrito: participanteTable.idDistrito,
   };
 }
 
@@ -71,6 +75,7 @@ router.post("/participantes", async (req, res): Promise<void> => {
   const nombres = parsed.data.nombres.trim();
   const telefono = parsed.data.telefono?.trim() || null;
   const correo = parsed.data.correo?.trim() || null;
+  const direccion = parsed.data.direccion?.trim() || null;
 
   if (!nDocumento || !apellidos || !nombres) {
     res.status(400).json({
@@ -92,6 +97,10 @@ router.post("/participantes", async (req, res): Promise<void> => {
         gestante: parsed.data.gestante,
         telefono,
         correo,
+        direccion,
+        idDepartamento: parsed.data.idDepartamento ?? null,
+        idProvincia: parsed.data.idProvincia ?? null,
+        idDistrito: parsed.data.idDistrito ?? null,
       })
       .returning(participanteResponseShape());
 
@@ -106,7 +115,7 @@ router.post("/participantes", async (req, res): Promise<void> => {
     }
     if (code === "23503") {
       res.status(409).json({
-        error: "El apoderado seleccionado no existe.",
+        error: "La referencia seleccionada (apoderado o ubigeo) no existe.",
       });
       return;
     }
@@ -172,6 +181,18 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
   if (parsed.data.correo !== undefined) {
     updates.correo = parsed.data.correo?.trim() || null;
   }
+  if (parsed.data.direccion !== undefined) {
+    updates.direccion = parsed.data.direccion?.trim() || null;
+  }
+  if (parsed.data.idDepartamento !== undefined) {
+    updates.idDepartamento = parsed.data.idDepartamento;
+  }
+  if (parsed.data.idProvincia !== undefined) {
+    updates.idProvincia = parsed.data.idProvincia;
+  }
+  if (parsed.data.idDistrito !== undefined) {
+    updates.idDistrito = parsed.data.idDistrito;
+  }
 
   if (Object.keys(updates).length === 0) {
     res.status(400).json({ error: "No se proporcionaron cambios para guardar." });
@@ -201,7 +222,7 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
     }
     if (code === "23503") {
       res.status(409).json({
-        error: "El apoderado seleccionado no existe.",
+        error: "La referencia seleccionada (apoderado o ubigeo) no existe.",
       });
       return;
     }

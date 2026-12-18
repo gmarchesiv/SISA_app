@@ -52,6 +52,14 @@ export interface Participante {
   telefono: string | null;
   /** @nullable */
   correo: string | null;
+  /** @nullable */
+  direccion: string | null;
+  /** @nullable */
+  idDepartamento: number | null;
+  /** @nullable */
+  idProvincia: number | null;
+  /** @nullable */
+  idDistrito: number | null;
 }
 
 export type ParticipanteInputSexo = typeof ParticipanteInputSexo[keyof typeof ParticipanteInputSexo];
@@ -102,6 +110,26 @@ export interface ParticipanteInput {
   telefono: string | null;
   /** @nullable */
   correo: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  direccion?: string | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idDepartamento?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idProvincia?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idDistrito?: number | null;
 }
 
 export type ParticipanteUpdateSexo = typeof ParticipanteUpdateSexo[keyof typeof ParticipanteUpdateSexo];
@@ -152,6 +180,26 @@ export interface ParticipanteUpdate {
   telefono?: string | null;
   /** @nullable */
   correo?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  direccion?: string | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idDepartamento?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idProvincia?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idDistrito?: number | null;
 }
 
 export type Participantes = Participante[];

@@ -40,4 +40,24 @@ export interface ParticipanteUpdate {
   telefono?: string | null;
   /** @nullable */
   correo?: string | null;
+  /**
+     * @maxLength 240
+     * @nullable
+     */
+  direccion?: string | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idDepartamento?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idProvincia?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idDistrito?: number | null;
 }

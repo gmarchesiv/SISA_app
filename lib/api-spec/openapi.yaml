@@ -1271,6 +1271,14 @@ components:
         correo:
           type: ["string", "null"]
           format: email
+        direccion:
+          type: ["string", "null"]
+        idDepartamento:
+          type: ["integer", "null"]
+        idProvincia:
+          type: ["integer", "null"]
+        idDistrito:
+          type: ["integer", "null"]
       required:
         - id
         - nDocumento
@@ -1282,6 +1290,10 @@ components:
         - gestante
         - telefono
         - correo
+        - direccion
+        - idDepartamento
+        - idProvincia
+        - idDistrito
     ParticipanteInput:
       type: object
       properties:
@@ -1315,6 +1327,18 @@ components:
         correo:
           type: ["string", "null"]
           format: email
+        direccion:
+          type: ["string", "null"]
+          maxLength: 240
+        idDepartamento:
+          type: ["integer", "null"]
+          minimum: 1
+        idProvincia:
+          type: ["integer", "null"]
+          minimum: 1
+        idDistrito:
+          type: ["integer", "null"]
+          minimum: 1
       required:
         - nDocumento
         - fechaNacimiento
@@ -1358,6 +1382,18 @@ components:
         correo:
           type: ["string", "null"]
           format: email
+        direccion:
+          type: ["string", "null"]
+          maxLength: 240
+        idDepartamento:
+          type: ["integer", "null"]
+          minimum: 1
+        idProvincia:
+          type: ["integer", "null"]
+          minimum: 1
+        idDistrito:
+          type: ["integer", "null"]
+          minimum: 1
     Participantes:
       type: array
       items:

@@ -1,6 +1,9 @@
 import { createInsertSchema } from "drizzle-zod";
 import { date, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { apoderadoTable } from "./apoderado";
+import { departamentoTable } from "./departamento";
+import { distritoTable } from "./distrito";
+import { provinciaTable } from "./provincia";
 
 export const participanteTable = pgTable("Participante", {
   id: serial("id").primaryKey(),
@@ -15,6 +18,12 @@ export const participanteTable = pgTable("Participante", {
   gestante: text("gestante").notNull().default("No"),
   telefono: text("telefono"),
   correo: text("correo"),
+  direccion: text("direccion"),
+  idDepartamento: integer("id_departamento").references(
+    () => departamentoTable.id,
+  ),
+  idProvincia: integer("id_provincia").references(() => provinciaTable.id),
+  idDistrito: integer("id_distrito").references(() => distritoTable.id),
 });
 
 export const insertParticipanteSchema = createInsertSchema(

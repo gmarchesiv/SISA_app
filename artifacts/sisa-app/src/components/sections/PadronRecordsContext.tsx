@@ -34,6 +34,10 @@ export interface ParticipanteRecord {
   gestante: 'Sí' | 'No';
   telefono: string;
   correo: string | null;
+  direccion: string | null;
+  idDepartamento: number | null;
+  idProvincia: number | null;
+  idDistrito: number | null;
 }
 
 interface PadronRecordsValue {
@@ -82,6 +86,10 @@ export function PadronRecordsProvider({ children }: { children: ReactNode }) {
         gestante: record.gestante,
         telefono: record.telefono ?? '',
         correo: record.correo,
+        direccion: record.direccion,
+        idDepartamento: record.idDepartamento,
+        idProvincia: record.idProvincia,
+        idDistrito: record.idDistrito,
       })),
     [participantesQuery.data],
   );

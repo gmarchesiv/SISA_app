@@ -23,4 +23,12 @@ export interface Participante {
   telefono: string | null;
   /** @nullable */
   correo: string | null;
+  /** @nullable */
+  direccion: string | null;
+  /** @nullable */
+  idDepartamento: number | null;
+  /** @nullable */
+  idProvincia: number | null;
+  /** @nullable */
+  idDistrito: number | null;
 }

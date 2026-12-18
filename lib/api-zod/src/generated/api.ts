@@ -250,7 +250,11 @@ export const ListParticipantesResponseItem = zod.object({
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
   "telefono": zod.string().nullable(),
-  "correo": zod.email().nullable()
+  "correo": zod.email().nullable(),
+  "direccion": zod.string().nullable(),
+  "idDepartamento": zod.int().nullable(),
+  "idProvincia": zod.int().nullable(),
+  "idDistrito": zod.int().nullable()
 })
 export const ListParticipantesResponse = zod.array(ListParticipantesResponseItem)
 
@@ -273,6 +277,14 @@ export const createParticipanteBodyNombresMax = 120;
 
 export const createParticipanteBodyTelefonoMax = 20;
 
+export const createParticipanteBodyDireccionMax = 240;
+
+export const createParticipanteBodyIdDepartamentoMin = 1;
+
+export const createParticipanteBodyIdProvinciaMin = 1;
+
+export const createParticipanteBodyIdDistritoMin = 1;
+
 
 
 export const CreateParticipanteBody = zod.object({
@@ -284,7 +296,11 @@ export const CreateParticipanteBody = zod.object({
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
   "telefono": zod.string().max(createParticipanteBodyTelefonoMax).nullable(),
-  "correo": zod.email().nullable()
+  "correo": zod.email().nullable(),
+  "direccion": zod.string().max(createParticipanteBodyDireccionMax).nullish(),
+  "idDepartamento": zod.int().min(createParticipanteBodyIdDepartamentoMin).nullish(),
+  "idProvincia": zod.int().min(createParticipanteBodyIdProvinciaMin).nullish(),
+  "idDistrito": zod.int().min(createParticipanteBodyIdDistritoMin).nullish()
 })
 
 export const createParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -300,7 +316,11 @@ export const CreateParticipanteResponse = zod.object({
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
   "telefono": zod.string().nullable(),
-  "correo": zod.email().nullable()
+  "correo": zod.email().nullable(),
+  "direccion": zod.string().nullable(),
+  "idDepartamento": zod.int().nullable(),
+  "idProvincia": zod.int().nullable(),
+  "idDistrito": zod.int().nullable()
 })
 
 
@@ -330,6 +350,14 @@ export const updateParticipanteBodyNombresMax = 120;
 
 export const updateParticipanteBodyTelefonoMax = 20;
 
+export const updateParticipanteBodyDireccionMax = 240;
+
+export const updateParticipanteBodyIdDepartamentoMin = 1;
+
+export const updateParticipanteBodyIdProvinciaMin = 1;
+
+export const updateParticipanteBodyIdDistritoMin = 1;
+
 
 
 export const UpdateParticipanteBody = zod.object({
@@ -341,7 +369,11 @@ export const UpdateParticipanteBody = zod.object({
   "sexo": zod.enum(['Masculino', 'Femenino']).optional(),
   "gestante": zod.enum(['Sí', 'No']).optional(),
   "telefono": zod.string().max(updateParticipanteBodyTelefonoMax).nullish(),
-  "correo": zod.email().nullish()
+  "correo": zod.email().nullish(),
+  "direccion": zod.string().max(updateParticipanteBodyDireccionMax).nullish(),
+  "idDepartamento": zod.int().min(updateParticipanteBodyIdDepartamentoMin).nullish(),
+  "idProvincia": zod.int().min(updateParticipanteBodyIdProvinciaMin).nullish(),
+  "idDistrito": zod.int().min(updateParticipanteBodyIdDistritoMin).nullish()
 })
 
 export const updateParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -357,7 +389,11 @@ export const UpdateParticipanteResponse = zod.object({
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
   "telefono": zod.string().nullable(),
-  "correo": zod.email().nullable()
+  "correo": zod.email().nullable(),
+  "direccion": zod.string().nullable(),
+  "idDepartamento": zod.int().nullable(),
+  "idProvincia": zod.int().nullable(),
+  "idDistrito": zod.int().nullable()
 })
 
 
