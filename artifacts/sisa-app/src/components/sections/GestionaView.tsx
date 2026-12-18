@@ -24,6 +24,7 @@ import {
   Droplet,
   HeartPulse,
   Pencil,
+  Save,
   Search,
   Stethoscope,
   Thermometer,
@@ -364,6 +365,43 @@ export default function GestionaView({
             className="h-1.5 w-full bg-gradient-to-r from-white via-[#1367FF] to-[#000077]"
             aria-hidden="true"
           />
+          <div className="flex items-center justify-between gap-3 px-6 pt-5 sm:px-8">
+            <button
+              type="button"
+              data-testid="button-back-to-gestiona-case-search"
+              disabled={guardarRespuestasGestiona.isPending}
+              onClick={() => {
+                if (
+                  editandoRespuestas &&
+                  !window.confirm(
+                    'Si vuelve a buscar el caso, perderá los cambios sin guardar. ¿Desea continuar?',
+                  )
+                ) {
+                  return;
+                }
+                if (editandoRespuestas) cancelarEdicionGestiona();
+                setCasoEnGestion(null);
+                casoHidratadoRef.current = null;
+              }}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#000077] transition-colors hover:bg-[#000077]/[0.06] disabled:cursor-wait disabled:opacity-50"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Volver a buscar el caso
+            </button>
+            <button
+              type="submit"
+              data-testid="button-save-respuestas-gestiona-header"
+              disabled={
+                !editandoRespuestas ||
+                guardarRespuestasGestiona.isPending ||
+                !respuestasGestionaQuery.data
+              }
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              {guardarRespuestasGestiona.isPending ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#000077]/10 px-6 pb-5 pt-6 sm:px-8 sm:pt-8">
             <div className="space-y-1.5">
               <span className="inline-flex items-center rounded-full border border-[#1367FF]/25 bg-[#1367FF]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#1367FF]">
@@ -1263,18 +1301,6 @@ export default function GestionaView({
                 className="min-h-10 rounded-lg px-4 text-sm font-semibold text-[#4D4D51] transition-colors hover:bg-[#000077]/5 disabled:opacity-50"
               >
                 Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={
-                  guardarRespuestasGestiona.isPending ||
-                  !respuestasGestionaQuery.data
-                }
-                className="min-h-10 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-wait disabled:opacity-60"
-              >
-                {guardarRespuestasGestiona.isPending
-                  ? 'Guardando…'
-                  : 'Guardar respuestas'}
               </button>
             </div>
           )}
