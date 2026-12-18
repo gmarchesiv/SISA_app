@@ -19,7 +19,6 @@ import {
   Droplet,
   HeartPulse,
   Pencil,
-  Save,
   Search,
   Stethoscope,
   Thermometer,
@@ -1171,18 +1170,6 @@ export default function GestionaView({
               </p>
             )}
           </fieldset>
-          <div className="flex justify-end border-t border-[#000077]/10 px-6 py-5 sm:px-8">
-            <button
-              type="button"
-              data-testid="button-save-gestiona-footer"
-              aria-label="Guardar"
-              title="Guardar"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#000077]/20 px-5 py-2.5 text-sm font-semibold text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05]"
-            >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              Guardar
-            </button>
-          </div>
         </form>
       </section>
     );
