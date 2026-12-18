@@ -94,8 +94,10 @@ const clerkAppearance = {
     alertText: 'text-[#000077]',
     logoBox: 'justify-center',
     logoImage: 'h-10 w-auto',
-    socialButtonsBlockButton:
-      'border border-[#000077]/15 bg-white hover:bg-[#000077]/[0.03]',
+    socialButtonsRoot: 'hidden',
+    socialButtons: 'hidden',
+    socialButtonsBlockButton: 'hidden',
+    dividerRow: 'hidden',
     formButtonPrimary:
       'bg-[#000077] hover:bg-[#1367FF] text-white font-semibold shadow-sm',
     formFieldInput:
