@@ -27,6 +27,7 @@ import type {
 import type {
   AcompanaAnemia,
   AcompanaAnemiaInput,
+  AcompanaAnemiaList,
   Apoderado,
   ApoderadoInput,
   ApoderadoUpdate,
@@ -3390,6 +3391,120 @@ export const useUpdateCaso = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getUpdateCasoMutationOptions(options), queryClient);
     }
+
+export const getListAcompanaAnemiaUrl = (numeroCaso: string,) => {
+
+
+
+
+  return `/api/casos/${numeroCaso}/acompanamiento-anemia`
+}
+
+/**
+ * Development-only endpoint for listing saved visit answers for a case.
+ * @summary List saved antiparasitic treatment answers
+ */
+export const listAcompanaAnemia = async (numeroCaso: string, options?: Parameters<typeof customFetch>[1]): Promise<AcompanaAnemiaList> => {
+
+  return customFetch<AcompanaAnemiaList>(getListAcompanaAnemiaUrl(numeroCaso),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAcompanaAnemiaQueryKey = (numeroCaso: string,) => {
+    return [
+    `/api/casos/${numeroCaso}/acompanamiento-anemia`
+    ] as const;
+    }
+
+
+export const getListAcompanaAnemiaQueryOptions = <TData = Awaited<ReturnType<typeof listAcompanaAnemia>>, TError = ErrorType<ErrorResponse>>(numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAcompanaAnemia>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAcompanaAnemiaQueryKey(numeroCaso);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAcompanaAnemia>>> = ({ signal }) => listAcompanaAnemia(numeroCaso, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: numeroCaso !== null && numeroCaso !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAcompanaAnemia>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAcompanaAnemiaQueryResult = NonNullable<Awaited<ReturnType<typeof listAcompanaAnemia>>>
+export type ListAcompanaAnemiaQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint for listing saved visit answers for a case.
+ * @summary List saved antiparasitic treatment answers
+ */
+export function useListAcompanaAnemia<TData = Awaited<ReturnType<typeof listAcompanaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAcompanaAnemia>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAcompanaAnemia>>,
+          TError,
+          Awaited<ReturnType<typeof listAcompanaAnemia>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint for listing saved visit answers for a case.
+ * @summary List saved antiparasitic treatment answers
+ */
+export function useListAcompanaAnemia<TData = Awaited<ReturnType<typeof listAcompanaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAcompanaAnemia>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAcompanaAnemia>>,
+          TError,
+          Awaited<ReturnType<typeof listAcompanaAnemia>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint for listing saved visit answers for a case.
+ * @summary List saved antiparasitic treatment answers
+ */
+export function useListAcompanaAnemia<TData = Awaited<ReturnType<typeof listAcompanaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAcompanaAnemia>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint for listing saved visit answers for a case.
+ * @summary List saved antiparasitic treatment answers
+ */
+export function useListAcompanaAnemia<TData = Awaited<ReturnType<typeof listAcompanaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAcompanaAnemia>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAcompanaAnemiaQueryOptions(numeroCaso,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetAcompanaAnemiaUrl = (numeroCaso: string,
     visita: number,) => {

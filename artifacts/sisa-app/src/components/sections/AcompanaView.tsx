@@ -10,6 +10,7 @@ import {
   Droplet,
   HeartHandshake,
   HeartPulse,
+  Pencil,
   Search,
   Stethoscope,
   Thermometer,
@@ -24,6 +25,7 @@ import AcompanaAlimentacionHigiene from '@/components/sections/AcompanaAlimentac
 import AcompanaSituacionHogar from '@/components/sections/AcompanaSituacionHogar';
 import AcompanaAccionesSeguimiento from '@/components/sections/AcompanaAccionesSeguimiento';
 import AcompanaCierrePlan from '@/components/sections/AcompanaCierrePlan';
+import AcompanaSavedAnswersEditor from '@/components/sections/AcompanaSavedAnswersEditor';
 import { usePadronRecords } from '@/components/sections/usePadronRecords';
 
 export type AcompanaSubSectionId =
@@ -121,6 +123,7 @@ export default function AcompanaView({
   const [numeroVisita, setNumeroVisita] = useState<number | null>(null);
   const [fechasVisita, setFechasVisita] = useState<Record<number, string>>({});
   const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
+  const [editarRespuestasAbierto, setEditarRespuestasAbierto] = useState(false);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     ACOMPANA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -160,6 +163,7 @@ export default function AcompanaView({
 
   function volverACasos() {
     setCasoEnAcompana(null);
+    setEditarRespuestasAbierto(false);
     clearResponsable();
     setContactoAcompana(null);
     setSegundoIntentoAcompana(null);
@@ -281,14 +285,25 @@ export default function AcompanaView({
               {fichaTitle}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={volverACasos}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Volver a casos</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="button-editar-respuestas-acompana"
+              onClick={() => setEditarRespuestasAbierto(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#000077]/20 px-3.5 py-2 text-sm font-medium text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05]"
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              <span>Editar respuestas</span>
+            </button>
+            <button
+              type="button"
+              onClick={volverACasos}
+              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-[#000077] transition-colors hover:bg-[#000077]/6"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Volver a casos</span>
+            </button>
+          </div>
         </div>
 
         <div className="mt-6 overflow-hidden rounded-2xl border border-[#000077]/14 bg-white shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)]">
@@ -798,6 +813,12 @@ export default function AcompanaView({
             </section>
           </div>
         </div>
+        {editarRespuestasAbierto && (
+          <AcompanaSavedAnswersEditor
+            numeroCaso={casoEnAcompana.numeroCaso}
+            onClose={() => setEditarRespuestasAbierto(false)}
+          />
+        )}
       </section>
     );
   }

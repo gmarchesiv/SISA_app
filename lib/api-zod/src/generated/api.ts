@@ -1079,6 +1079,33 @@ export const UpdateCasoResponse = zod.object({
 
 
 /**
+ * Development-only endpoint for listing saved visit answers for a case.
+ * @summary List saved antiparasitic treatment answers
+ */
+export const listAcompanaAnemiaPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+
+
+export const ListAcompanaAnemiaParams = zod.object({
+  "numeroCaso": zod.coerce.string().regex(listAcompanaAnemiaPathNumeroCasoRegExp)
+})
+
+export const listAcompanaAnemiaResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+export const listAcompanaAnemiaResponseVisitaMin = 1;
+export const listAcompanaAnemiaResponseVisitaMax = 12;
+
+
+
+export const ListAcompanaAnemiaResponseItem = zod.object({
+  "numeroCaso": zod.string().regex(listAcompanaAnemiaResponseNumeroCasoRegExp),
+  "visita": zod.int().min(listAcompanaAnemiaResponseVisitaMin).max(listAcompanaAnemiaResponseVisitaMax),
+  "recibeTratamiento": zod.boolean().nullable(),
+  "medicamento": zod.union([zod.literal('albendazol'),zod.literal('mebendazol'),zod.literal('otro'),zod.literal('no_sabe'),zod.literal(null)]).nullable(),
+  "otroMedicamento": zod.string().nullable()
+})
+export const ListAcompanaAnemiaResponse = zod.array(ListAcompanaAnemiaResponseItem)
+
+
+/**
  * Development-only endpoint for loading answers for a case and visit.
  * @summary Load antiparasitic treatment answers
  */

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
   acompanaAnemiaTable,
@@ -8,6 +8,8 @@ import {
 import {
   GetAcompanaAnemiaParams,
   GetAcompanaAnemiaResponse,
+  ListAcompanaAnemiaParams,
+  ListAcompanaAnemiaResponse,
   UpsertAcompanaAnemiaBody,
   UpsertAcompanaAnemiaParams,
   UpsertAcompanaAnemiaResponse,
@@ -57,6 +59,48 @@ function serializeAnswers(
     otroMedicamento: answers?.otroMedicamento ?? null,
   };
 }
+
+router.get(
+  "/casos/:numeroCaso/acompanamiento-anemia",
+  async (req, res): Promise<void> => {
+    if (!isDevelopmentRequest(req, res)) return;
+
+    const params = ListAcompanaAnemiaParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+
+    const numeroCasoId = parseNumeroCaso(params.data.numeroCaso);
+    if (!(await caseExists(numeroCasoId))) {
+      res.status(404).json({ error: "Case not found." });
+      return;
+    }
+
+    const savedAnswers = await db
+      .select({
+        visita: acompanaAnemiaTable.visita,
+        recibeTratamiento: acompanaAnemiaTable.recibeTratamiento,
+        medicamento: acompanaAnemiaTable.medicamento,
+        otroMedicamento: acompanaAnemiaTable.otroMedicamento,
+      })
+      .from(acompanaAnemiaTable)
+      .where(eq(acompanaAnemiaTable.numeroCaso, numeroCasoId))
+      .orderBy(asc(acompanaAnemiaTable.visita));
+
+    res.json(
+      ListAcompanaAnemiaResponse.parse(
+        savedAnswers.map((answers) =>
+          serializeAnswers(
+            params.data.numeroCaso,
+            answers.visita,
+            answers,
+          ),
+        ),
+      ),
+    );
+  },
+);
 
 router.get(
   "/casos/:numeroCaso/acompanamiento-anemia/:visita",

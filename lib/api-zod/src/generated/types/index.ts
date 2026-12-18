@@ -9,6 +9,7 @@
 export * from './acompanaAnemia';
 export * from './acompanaAnemiaInput';
 export * from './acompanaAnemiaInputMedicamento';
+export * from './acompanaAnemiaList';
 export * from './acompanaAnemiaMedicamento';
 export * from './apoderado';
 export * from './apoderadoInput';

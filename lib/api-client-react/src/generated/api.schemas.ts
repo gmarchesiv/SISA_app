@@ -652,6 +652,8 @@ export interface AcompanaAnemia {
   otroMedicamento: string | null;
 }
 
+export type AcompanaAnemiaList = AcompanaAnemia[];
+
 /**
  * @nullable
  */

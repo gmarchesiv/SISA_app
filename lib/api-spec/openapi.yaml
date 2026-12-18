@@ -1134,6 +1134,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /casos/{numeroCaso}/acompanamiento-anemia:
+    get:
+      operationId: listAcompanaAnemia
+      tags: [casos]
+      summary: List saved antiparasitic treatment answers
+      description: Development-only endpoint for listing saved visit answers for a case.
+      parameters:
+        - name: numeroCaso
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CASO-\\d{6,}$"
+      responses:
+        "200":
+          description: Saved answers for the case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcompanaAnemiaList"
+        "400":
+          description: Invalid case number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Case not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /casos/{numeroCaso}/acompanamiento-anemia/{visita}:
     get:
       operationId: getAcompanaAnemia
@@ -2026,6 +2058,10 @@ components:
         - recibeTratamiento
         - medicamento
         - otroMedicamento
+    AcompanaAnemiaList:
+      type: array
+      items:
+        $ref: "#/components/schemas/AcompanaAnemia"
     AcompanaAnemiaInput:
       type: object
       properties:
