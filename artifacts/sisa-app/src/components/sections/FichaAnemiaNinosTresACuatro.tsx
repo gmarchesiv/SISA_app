@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useListEstablecimientos } from '@workspace/api-client-react';
-import { ArrowLeft } from 'lucide-react';
 import CierreFaseButton from './CierreFaseButton';
+import DetectaFichaHeaderActions from './DetectaFichaHeaderActions';
 import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
@@ -13,6 +13,7 @@ export default function FichaAnemiaNinosTresACuatro({
   altitudeMsnm,
   onContinueAcompanaAnemia,
   onBack,
+  showSaveButton = false,
   ageBand = '3-4',
 }: {
   participantName?: string;
@@ -20,6 +21,7 @@ export default function FichaAnemiaNinosTresACuatro({
   altitudeMsnm: number | null;
   onContinueAcompanaAnemia: () => void;
   onBack: () => void;
+  showSaveButton?: boolean;
   ageBand?: '3-4' | '5-11';
 }) {
   const { data: establecimientos = [] } = useListEstablecimientos();
@@ -97,16 +99,10 @@ export default function FichaAnemiaNinosTresACuatro({
 
   return (
     <div className="py-6 w-full max-w-3xl">
-      <div className="mb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Volver a datos del participante</span>
-        </button>
-      </div>
+      <DetectaFichaHeaderActions
+        onBack={onBack}
+        showSaveButton={showSaveButton}
+      />
 
       <section className="bg-white rounded-2xl border border-[#000077]/14 shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)] overflow-hidden">
         <div

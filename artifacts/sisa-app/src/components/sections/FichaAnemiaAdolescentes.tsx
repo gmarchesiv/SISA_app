@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import AccionSegunResultado, { type ClasificacionAnemia } from './AccionSegunResultado';
 import CierreDerivacion from './CierreDerivacion';
+import DetectaFichaHeaderActions from './DetectaFichaHeaderActions';
 import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
@@ -12,6 +12,7 @@ interface FichaAnemiaAdolescentesProps {
   participantAge?: number | null;
   altitudeMsnm: number | null;
   onBack: () => void;
+  showSaveButton?: boolean;
 }
 
 export default function FichaAnemiaAdolescentes({
@@ -19,6 +20,7 @@ export default function FichaAnemiaAdolescentes({
   participantAge,
   altitudeMsnm,
   onBack,
+  showSaveButton = false,
 }: FichaAnemiaAdolescentesProps) {
   const [tomaSuplementoHierro, setTomaSuplementoHierro] = useState<
     'si' | 'no' | null
@@ -66,16 +68,10 @@ export default function FichaAnemiaAdolescentes({
 
   return (
     <div className="py-6 w-full max-w-3xl">
-      <div className="mb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Volver a datos del participante</span>
-        </button>
-      </div>
+      <DetectaFichaHeaderActions
+        onBack={onBack}
+        showSaveButton={showSaveButton}
+      />
 
       <form
         onSubmit={(e) => e.preventDefault()}

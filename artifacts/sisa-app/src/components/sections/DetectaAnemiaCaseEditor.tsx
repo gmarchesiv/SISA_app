@@ -61,6 +61,7 @@ export default function DetectaAnemiaCaseEditor({
         semanasGestacionInitial={caso.semanasGestacionDetecta}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
+        showSaveButton
       />
     );
   } else if (caso.esMenorUnAno || age === 0) {
@@ -71,6 +72,7 @@ export default function DetectaAnemiaCaseEditor({
         altitudeMsnm={caso.altitudResidenciaMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
+        showSaveButton
       />
     );
   } else if (caso.esNinosUnoDos || age === 1 || age === 2) {
@@ -81,6 +83,7 @@ export default function DetectaAnemiaCaseEditor({
         altitudeMsnm={caso.altitudResidenciaMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
+        showSaveButton
       />
     );
   } else if (caso.esNinosTresCuatro || age === 3 || age === 4) {
@@ -91,6 +94,7 @@ export default function DetectaAnemiaCaseEditor({
         altitudeMsnm={caso.altitudResidenciaMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
+        showSaveButton
       />
     );
   } else if (
@@ -104,6 +108,7 @@ export default function DetectaAnemiaCaseEditor({
         altitudeMsnm={caso.altitudResidenciaMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
+        showSaveButton
       />
     );
   } else if (age >= 12 && age <= 17) {
@@ -113,6 +118,7 @@ export default function DetectaAnemiaCaseEditor({
         participantAge={age}
         altitudeMsnm={caso.altitudResidenciaMsnm}
         onBack={onBackToLookup}
+        showSaveButton
       />
     );
   } else {

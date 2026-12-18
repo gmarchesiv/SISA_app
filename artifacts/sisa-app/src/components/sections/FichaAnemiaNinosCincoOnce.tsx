@@ -6,12 +6,14 @@ export default function FichaAnemiaNinosCincoOnce({
   altitudeMsnm,
   onContinueAcompanaAnemia,
   onBack,
+  showSaveButton = false,
 }: {
   participantName?: string;
   participantAge?: number | null;
   altitudeMsnm: number | null;
   onContinueAcompanaAnemia: () => void;
   onBack: () => void;
+  showSaveButton?: boolean;
 }) {
   return (
     <FichaAnemiaNinosTresACuatro
@@ -20,6 +22,7 @@ export default function FichaAnemiaNinosCincoOnce({
       altitudeMsnm={altitudeMsnm}
       onContinueAcompanaAnemia={onContinueAcompanaAnemia}
       onBack={onBack}
+      showSaveButton={showSaveButton}
       ageBand="5-11"
     />
   );

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCasoByNumeroQueryKey,
   useUpdateCaso,
 } from '@workspace/api-client-react';
 import CierreDerivacionGestantes from './CierreDerivacionGestantes';
+import DetectaFichaHeaderActions from './DetectaFichaHeaderActions';
 import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
@@ -19,6 +19,7 @@ export default function FichaAnemiaGestantes({
   semanasGestacionInitial,
   onGestationalWeeksSaved,
   onBack,
+  showSaveButton = false,
   onContinueAcompanaAnemia,
 }: {
   participantName?: string;
@@ -28,6 +29,7 @@ export default function FichaAnemiaGestantes({
   semanasGestacionInitial?: number | null;
   onGestationalWeeksSaved?: (weeks: number | null) => void;
   onBack: () => void;
+  showSaveButton?: boolean;
   onContinueAcompanaAnemia: () => void;
 }) {
   const [semanasGestacion, setSemanasGestacion] = useState(
@@ -156,16 +158,10 @@ export default function FichaAnemiaGestantes({
 
   return (
     <div className="py-6 w-full max-w-3xl">
-      <div className="mb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Volver a datos del participante</span>
-        </button>
-      </div>
+      <DetectaFichaHeaderActions
+        onBack={onBack}
+        showSaveButton={showSaveButton}
+      />
 
       <section className="bg-white rounded-2xl border border-[#000077]/14 shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)] overflow-hidden">
         <div
