@@ -164,6 +164,14 @@ export const ParticipanteUpdateGestante = {
   No: 'No',
 } as const;
 
+export type ParticipanteUpdateConsentimiento = typeof ParticipanteUpdateConsentimiento[keyof typeof ParticipanteUpdateConsentimiento];
+
+
+export const ParticipanteUpdateConsentimiento = {
+  Sí: 'Sí',
+  No: 'No',
+} as const;
+
 export interface ParticipanteUpdate {
   /**
      * @minLength 1
@@ -189,6 +197,7 @@ export interface ParticipanteUpdate {
   nombres?: string;
   sexo?: ParticipanteUpdateSexo;
   gestante?: ParticipanteUpdateGestante;
+  consentimiento?: ParticipanteUpdateConsentimiento;
   /**
      * @maxLength 20
      * @nullable

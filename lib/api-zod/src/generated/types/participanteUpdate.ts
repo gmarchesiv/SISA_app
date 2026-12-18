@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ParticipanteUpdateConsentimiento } from './participanteUpdateConsentimiento';
 import type { ParticipanteUpdateGestante } from './participanteUpdateGestante';
 import type { ParticipanteUpdateSexo } from './participanteUpdateSexo';
 
@@ -33,6 +34,7 @@ export interface ParticipanteUpdate {
   nombres?: string;
   sexo?: ParticipanteUpdateSexo;
   gestante?: ParticipanteUpdateGestante;
+  consentimiento?: ParticipanteUpdateConsentimiento;
   /**
      * @maxLength 20
      * @nullable

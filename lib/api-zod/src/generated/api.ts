@@ -377,6 +377,7 @@ export const UpdateParticipanteBody = zod.object({
   "nombres": zod.string().min(updateParticipanteBodyNombresMin).max(updateParticipanteBodyNombresMax).optional(),
   "sexo": zod.enum(['Masculino', 'Femenino']).optional(),
   "gestante": zod.enum(['Sí', 'No']).optional(),
+  "consentimiento": zod.enum(['Sí', 'No']).optional(),
   "telefono": zod.string().max(updateParticipanteBodyTelefonoMax).nullish(),
   "correo": zod.email().nullish(),
   "direccion": zod.string().max(updateParticipanteBodyDireccionMax).nullish(),

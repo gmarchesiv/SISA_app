@@ -178,6 +178,9 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
   if (parsed.data.gestante !== undefined) {
     updates.gestante = parsed.data.gestante;
   }
+  if (parsed.data.consentimiento !== undefined) {
+    updates.consentimiento = parsed.data.consentimiento;
+  }
   if (parsed.data.telefono !== undefined) {
     updates.telefono = parsed.data.telefono?.trim() || null;
   }

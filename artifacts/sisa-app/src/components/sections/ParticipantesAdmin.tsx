@@ -2,7 +2,14 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  ChevronDown,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { z } from 'zod/v4';
 import {
   getListParticipantesQueryKey,
@@ -45,6 +52,7 @@ const participanteFormSchema = z.object({
     .refine((value) => value.trim().length > 0, 'Ingrese los nombres.'),
   sexo: z.string().min(1, 'Seleccione el sexo.'),
   gestante: z.enum(['Sí', 'No']),
+  consentimiento: z.enum(['Sí', 'No']),
   telefono: z
     .string()
     .max(20, 'El teléfono no puede superar 20 caracteres.')
@@ -122,6 +130,7 @@ const EMPTY_FORM: ParticipanteFormValues = {
   nombres: '',
   sexo: '',
   gestante: 'No',
+  consentimiento: 'No',
   telefono: '',
   correo: '',
   direccion: '',
@@ -180,6 +189,8 @@ export default function ParticipantesAdmin() {
   const [searchError, setSearchError] = useState('');
   const [dialogError, setDialogError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
+  const [selectedConsentFile, setSelectedConsentFile] = useState<File | null>(null);
+  const [consentFileError, setConsentFileError] = useState('');
   const form = useForm<ParticipanteFormValues>({
     resolver: zodResolver(participanteFormSchema),
     defaultValues: EMPTY_FORM,
@@ -303,6 +314,8 @@ export default function ParticipantesAdmin() {
 
   function openCreateDialog() {
     form.reset(EMPTY_FORM);
+    setSelectedConsentFile(null);
+    setConsentFileError('');
     setDialogError('');
     setStatusMessage('');
     setDialog({ type: 'create' });
@@ -338,12 +351,15 @@ export default function ParticipantesAdmin() {
       nombres: participante.nombres,
       sexo: participante.sexo,
       gestante: participante.gestante,
+      consentimiento: participante.consentimiento,
       telefono: participante.telefono ?? '',
       correo: participante.correo ?? '',
       direccion: participante.direccion ?? '',
       idUnidad:
         participante.idUnidad === null ? '' : String(participante.idUnidad),
     });
+    setSelectedConsentFile(null);
+    setConsentFileError('');
     setDialogError('');
     setStatusMessage('');
     setDialog({ type: 'edit', participante });
@@ -352,6 +368,8 @@ export default function ParticipantesAdmin() {
   function closeDialog() {
     setDialog(null);
     setDialogError('');
+    setSelectedConsentFile(null);
+    setConsentFileError('');
   }
 
   async function saveParticipante(values: ParticipanteFormValues) {
@@ -387,7 +405,10 @@ export default function ParticipantesAdmin() {
       if (dialog.type === 'edit') {
         await updateParticipante.mutateAsync({
           id: dialog.participante.id,
-          data,
+          data: {
+            ...data,
+            consentimiento: values.consentimiento,
+          },
         });
         setStatusMessage('Participante actualizado.');
       } else {
@@ -1041,6 +1062,77 @@ export default function ParticipantesAdmin() {
                       Departamento, provincia y distrito se asignan desde la unidad seleccionada.
                     </p>
                   </div>
+                  {dialog.type === 'edit' && (
+                    <>
+                      <label className="block text-sm font-semibold text-[#000077]">
+                        Consentimiento
+                        <span className="relative block">
+                          <select
+                            data-testid="select-participante-consentimiento"
+                            className={selectClassName}
+                            {...form.register('consentimiento')}
+                          >
+                            <option value="No">No</option>
+                            <option value="Sí">Sí</option>
+                          </select>
+                          <SelectChevron />
+                        </span>
+                      </label>
+                      <div className="block text-sm font-semibold text-[#000077]">
+                        Archivo de consentimiento
+                        <div className="mt-1">
+                          <label
+                            htmlFor="participante-consentimiento-file"
+                            data-testid="button-upload-consentimiento"
+                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#000077]/20 bg-white px-3 text-sm font-semibold text-[#000077] transition-colors hover:border-[#1367FF] hover:text-[#1367FF]"
+                          >
+                            <Upload className="h-4 w-4" aria-hidden="true" />
+                            Seleccionar archivo
+                          </label>
+                          <input
+                            id="participante-consentimiento-file"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                            data-testid="input-participante-consentimiento-file"
+                            aria-describedby="consentimiento-file-note"
+                            className="sr-only"
+                            onChange={(event) => {
+                              const file = event.currentTarget.files?.[0] ?? null;
+                              if (file && !/\.(jpe?g|png|pdf)$/i.test(file.name)) {
+                                setConsentFileError(
+                                  'Seleccione un archivo JPG, PNG o PDF.',
+                                );
+                                setSelectedConsentFile(null);
+                                event.currentTarget.value = '';
+                                return;
+                              }
+                              setConsentFileError('');
+                              setSelectedConsentFile(file);
+                            }}
+                          />
+                        </div>
+                        <p
+                          id="consentimiento-file-note"
+                          className="mt-1 text-xs font-normal text-[#4D4D51]"
+                        >
+                          JPG, PNG o PDF. El archivo se selecciona localmente y todavía no se guarda ni se envía.
+                        </p>
+                        {selectedConsentFile && (
+                          <p
+                            className="mt-1 truncate text-xs font-normal text-[#000077]"
+                            data-testid="text-participante-consentimiento-file"
+                          >
+                            {selectedConsentFile.name}
+                          </p>
+                        )}
+                        {consentFileError && (
+                          <p className="mt-1 text-xs font-normal text-[#FC7000]" role="alert">
+                            {consentFileError}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
                 {dialogError && (
                   <p className="text-sm text-[#FC7000]" role="alert">

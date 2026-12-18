@@ -44,6 +44,7 @@ export * from './participanteInputSexo';
 export * from './participantes';
 export * from './participanteSexo';
 export * from './participanteUpdate';
+export * from './participanteUpdateConsentimiento';
 export * from './participanteUpdateGestante';
 export * from './participanteUpdateSexo';
 export * from './programa';

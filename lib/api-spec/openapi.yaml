@@ -1386,6 +1386,9 @@ components:
         gestante:
           type: string
           enum: [Sí, No]
+        consentimiento:
+          type: string
+          enum: [Sí, No]
         telefono:
           type: ["string", "null"]
           maxLength: 20
