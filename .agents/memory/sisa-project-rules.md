@@ -11,6 +11,10 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** Provided directly by the user via the official Brand Book PDF and logo asset.
   **How to apply:** Apply these exact colors and typography hierarchy (Montserrat/Poppins/Open Sans) consistently on every new screen.
 
+- In Gestiona fichas, keep the return action on the left and the pencil-icon “Editar” action on the right.
+  **Why:** The user approved this placement and visual treatment as looking gorgeous.
+  **How to apply:** Preserve this action-row layout when refining the six Gestiona Anemia cohorts.
+
 - Follow-up phone numbers should come from the participant and apoderado records, not be re-entered in Detecta.
   **Why:** The user chose participant records as the phone source for case follow-up.
   **How to apply:** Keep Padrón phone values reusable in Detecta; store them on Casos and show the apoderado number for minors.
