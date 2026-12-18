@@ -11,6 +11,7 @@ import type { Caso } from '@workspace/api-client-react';
 import DetectaAnemiaForm from '@/components/sections/DetectaAnemiaForm';
 import DetectaAnemiaCaseEditor from '@/components/sections/DetectaAnemiaCaseEditor';
 import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
+import { usePadronRecords } from '@/components/sections/usePadronRecords';
 
 export type DetectaSubSectionId =
   | 'anemia'
@@ -46,6 +47,7 @@ export default function DetectaView({
   onSelectSubSection,
   onContinueAcompanaAnemia,
 }: DetectaViewProps) {
+  const { participantes, apoderados } = usePadronRecords();
   const [anemiaMode, setAnemiaMode] = useState<'intro' | 'create' | 'edit'>(
     'intro',
   );
@@ -162,6 +164,8 @@ export default function DetectaView({
                   <GestionaAnemiaLookup
                     onManageCase={setCasoParaEditar}
                     actionLabel="Editar ficha"
+                    participantes={participantes}
+                    apoderados={apoderados}
                   />
                 </div>
               )}
