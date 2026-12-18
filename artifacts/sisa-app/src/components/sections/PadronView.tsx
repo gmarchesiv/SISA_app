@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { ArrowLeft, UserCheck, UserRound, Users } from 'lucide-react';
 import ApoderadosAdmin from '@/components/sections/ApoderadosAdmin';
+import ParticipantesAdmin from '@/components/sections/ParticipantesAdmin';
 
 export type PadronItemId = 'participante' | 'apoderado';
 
@@ -57,11 +58,7 @@ export default function PadronView({ selection, onSelect }: PadronViewProps) {
         {currentItem.id === 'apoderado' ? (
           <ApoderadosAdmin />
         ) : (
-          <div
-            aria-label={`${currentItem.label} en preparación`}
-            className="min-h-[50vh] flex-1"
-            data-testid={`padron-blank-${currentItem.id}`}
-          />
+          <ParticipantesAdmin />
         )}
       </section>
     );
