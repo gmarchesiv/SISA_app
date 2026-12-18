@@ -104,7 +104,7 @@ export default function AcompanaView({
   activeSubSection,
   onSelectSubSection,
 }: AcompanaViewProps) {
-  const { participantes } = usePadronRecords();
+  const { participantes, apoderados } = usePadronRecords();
   const responsablesQuery = useListResponsables();
   const [casoEnAcompana, setCasoEnAcompana] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
@@ -827,6 +827,8 @@ export default function AcompanaView({
         </div>
         {currentSubItem.id === 'anemia' ? (
           <GestionaAnemiaLookup
+            participantes={participantes}
+            apoderados={apoderados}
             onManageCase={setCasoEnAcompana}
             actionLabel="Acompañar caso"
           />

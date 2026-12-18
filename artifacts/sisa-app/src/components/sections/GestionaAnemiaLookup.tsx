@@ -4,6 +4,10 @@ import {
   useGetCasoByNumero,
   type Caso,
 } from '@workspace/api-client-react';
+import type {
+  ApoderadoRecord,
+  ParticipanteRecord,
+} from '@/components/sections/usePadronRecords';
 
 function normalizeNumeroCaso(value: string): string | null {
   const match = /^(?:CASO-)?(\d{1,10})$/i.exec(value.trim());
@@ -16,12 +20,63 @@ function formatFecha(fecha: string): string {
   return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : fecha;
 }
 
+function getEdadEnFechaNacimiento(
+  fechaNacimiento: string,
+  fechaReferencia: string | null,
+): number | null {
+  const nacimiento = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fechaNacimiento);
+  const referencia = fechaReferencia ? new Date(fechaReferencia) : new Date();
+  if (!nacimiento || Number.isNaN(referencia.getTime())) return null;
+
+  const [yearNacimiento, monthNacimiento, dayNacimiento] = nacimiento
+    .slice(1)
+    .map(Number);
+  const fechaValidacion = new Date(
+    Date.UTC(yearNacimiento, monthNacimiento - 1, dayNacimiento),
+  );
+  if (
+    fechaValidacion.getUTCFullYear() !== yearNacimiento ||
+    fechaValidacion.getUTCMonth() !== monthNacimiento - 1 ||
+    fechaValidacion.getUTCDate() !== dayNacimiento
+  ) {
+    return null;
+  }
+
+  const fechaLocal = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Lima',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+      .formatToParts(referencia)
+      .map(({ type, value }) => [type, value]),
+  );
+  const yearReferencia = Number(fechaLocal.year);
+  const monthReferencia = Number(fechaLocal.month);
+  const dayReferencia = Number(fechaLocal.day);
+  if (!yearReferencia || !monthReferencia || !dayReferencia) return null;
+
+  const edad =
+    yearReferencia -
+    yearNacimiento -
+    (monthReferencia < monthNacimiento ||
+    (monthReferencia === monthNacimiento && dayReferencia < dayNacimiento)
+      ? 1
+      : 0);
+  return edad >= 0 ? edad : null;
+}
+
 export default function GestionaAnemiaLookup({
   onManageCase,
   actionLabel = 'Gestionar caso',
+  participantes,
+  apoderados,
 }: {
   onManageCase: (caso: Caso) => void;
   actionLabel?: string;
+  participantes?: ParticipanteRecord[];
+  apoderados?: ApoderadoRecord[];
 }) {
   const [numeroCaso, setNumeroCaso] = useState('');
   const [numeroCasoBuscado, setNumeroCasoBuscado] = useState('');
@@ -49,13 +104,57 @@ export default function GestionaAnemiaLookup({
     }
   }
 
-  const caso = casoQuery.data;
+  const casoOriginal = casoQuery.data;
+  const participante = casoOriginal
+    ? participantes?.find(
+        (record) =>
+          record.dni.trim().toLocaleLowerCase() ===
+          casoOriginal.dniParticipante.trim().toLocaleLowerCase(),
+      )
+    : undefined;
+  const apoderado =
+    participante?.apoderadoId && apoderados
+      ? apoderados.find((record) => record.id === participante.apoderadoId)
+      : undefined;
+  const caso =
+    casoOriginal && participante
+      ? (() => {
+          const edad =
+            getEdadEnFechaNacimiento(
+              participante.fechaNacimiento,
+              casoOriginal.createdAt,
+            ) ?? casoOriginal.edad;
+          const esGestante = participante.gestante === 'Sí';
+          return {
+            ...casoOriginal,
+          nombresParticipante: participante.nombres,
+          apellidosParticipante: participante.apellidos,
+          fechaNacimiento: participante.fechaNacimiento,
+            edad,
+          dniParticipante: participante.dni,
+          telefonoParticipante: participante.telefono.trim() || null,
+          nombresApoderado: apoderado?.nombres ?? null,
+          apellidosApoderado: apoderado?.apellidos ?? null,
+          dniApoderado: apoderado?.dni ?? null,
+          telefonoApoderado: apoderado?.telefono.trim() || null,
+            esGestante,
+            esMenorUnAno: !esGestante && edad < 1,
+            esNinosUnoDos: !esGestante && edad >= 1 && edad <= 2,
+            esNinosTresCuatro: !esGestante && edad >= 3 && edad <= 4,
+            esNinosCincoOnce: !esGestante && edad >= 5 && edad <= 11,
+          };
+        })()
+      : casoOriginal;
   const telefonoSeguimiento =
-    caso && caso.edad < 18
-      ? caso.telefonoApoderado
-      : caso?.telefonoParticipante;
+    caso && participante
+      ? caso.edad < 18 && caso.telefonoApoderado
+        ? caso.telefonoApoderado
+        : caso.telefonoParticipante
+      : caso && caso.edad < 18
+        ? caso.telefonoApoderado
+        : caso?.telefonoParticipante;
   const etiquetaTelefono =
-    caso && caso.edad < 18
+    caso && caso.edad < 18 && (!participante || caso.telefonoApoderado)
       ? 'Teléfono del apoderado'
       : 'Teléfono del participante';
 
