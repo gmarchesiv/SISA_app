@@ -5,17 +5,14 @@ import {
   SignIn,
   SignUp,
   useClerk,
-  useUser,
 } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import {
   QueryClient,
   QueryClientProvider,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { LogOut, ShieldAlert } from 'lucide-react';
 import {
   Redirect,
   Route,
@@ -111,17 +108,6 @@ const clerkAppearance = {
   },
 };
 
-interface SisaPrincipalResponse {
-  id: number;
-  nombre: string;
-  apellido: string;
-  cargo: string;
-  idCliente: number;
-  idRol: number;
-  rol: string;
-  permissionIds: number[];
-}
-
 function AuthPageShell({ children }: { children: ReactNode }) {
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
   return (
@@ -186,82 +172,11 @@ function HomeRedirect() {
   );
 }
 
-function SisaAuthorizedShell({ children }: { children: ReactNode }) {
-  const { signOut } = useClerk();
-  const { user } = useUser();
-
-  const meQuery = useQuery<SisaPrincipalResponse>({
-    queryKey: ['sisa-me', user?.id ?? null],
-    retry: false,
-    queryFn: async () => {
-      const response = await fetch(`${import.meta.env.BASE_URL}api/me`, {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        let message = 'No se pudo verificar su acceso a SISA Salud.';
-        try {
-          const payload = (await response.json()) as { error?: string };
-          if (payload?.error) message = payload.error;
-        } catch {
-          // ignore non-JSON body
-        }
-        throw new Error(message);
-      }
-      return (await response.json()) as SisaPrincipalResponse;
-    },
-  });
-
-  if (meQuery.isLoading) {
-    return (
-      <div className="min-h-screen w-full bg-white flex items-center justify-center px-6">
-        <div className="text-center space-y-2">
-          <p className="text-base font-semibold text-[#000077]">
-            Verificando permisos de SISA Salud...
-          </p>
-          <p className="text-sm text-[#4D4D51]">
-            Conectando con su perfil de responsable.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (meQuery.isError) {
-    return (
-      <AuthPageShell>
-        <section className="w-full max-w-md rounded-2xl border border-[#000077]/15 bg-white p-8 shadow-sm space-y-5 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FC7000]/12 text-[#FC7000]">
-            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-lg font-bold text-[#000077]">
-              Acceso no autorizado
-            </h1>
-            <p className="text-sm text-[#4D4D51] leading-relaxed">
-              {meQuery.error.message}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void signOut({ redirectUrl: basePath || '/' })}
-            className="w-full h-11 rounded-lg bg-[#000077] hover:bg-[#1367FF] text-white text-sm font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-            Cerrar sesión
-          </button>
-        </section>
-      </AuthPageShell>
-    );
-  }
-
-  return <PadronRecordsProvider>{children}</PadronRecordsProvider>;
-}
-
 function ProtectedPortal({ children }: { children: ReactNode }) {
   return (
     <>
       <Show when="signed-in">
-        <SisaAuthorizedShell>{children}</SisaAuthorizedShell>
+        <PadronRecordsProvider>{children}</PadronRecordsProvider>
       </Show>
       <Show when="signed-out">
         <Redirect to="/" />

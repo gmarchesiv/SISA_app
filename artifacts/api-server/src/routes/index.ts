@@ -1,8 +1,5 @@
 import { Router, type IRouter } from "express";
-import {
-  authorizeSisaRequest,
-  requireSisaUser,
-} from "../middlewares/authorization";
+import { requireAuth } from "../middlewares/authorization";
 import casosRouter from "./casos";
 import acompanaAnemiaRouter from "./acompanaAnemia";
 import gestionaAnemiaRouter from "./gestionaAnemia";
@@ -22,7 +19,7 @@ import participantesRouter from "./participantes";
 const router: IRouter = Router();
 
 router.use(healthRouter);
-router.use(requireSisaUser, authorizeSisaRequest);
+router.use(requireAuth);
 
 router.use(meRouter);
 router.use(casosRouter);

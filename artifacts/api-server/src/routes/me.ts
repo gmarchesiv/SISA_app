@@ -1,16 +1,15 @@
 import { Router, type IRouter } from "express";
-import { getSisaPrincipal } from "../middlewares/authorization";
 
 const router: IRouter = Router();
 
 router.get("/me", (_req, res): void => {
-  const principal = getSisaPrincipal(res);
-  if (!principal) {
+  const userId = res.locals.clerkUserId as string | undefined;
+  if (!userId) {
     res.status(401).json({ error: "Debe iniciar sesión para continuar." });
     return;
   }
 
-  res.json(principal);
+  res.json({ userId });
 });
 
 export default router;
