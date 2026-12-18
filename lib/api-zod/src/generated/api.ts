@@ -255,7 +255,8 @@ export const ListParticipantesResponseItem = zod.object({
   "idDepartamento": zod.int().nullable(),
   "idProvincia": zod.int().nullable(),
   "idDistrito": zod.int().nullable(),
-  "idUnidad": zod.int().nullable()
+  "idUnidad": zod.int().nullable(),
+  "consentimiento": zod.enum(['Sí', 'No'])
 })
 export const ListParticipantesResponse = zod.array(ListParticipantesResponseItem)
 
@@ -325,7 +326,8 @@ export const CreateParticipanteResponse = zod.object({
   "idDepartamento": zod.int().nullable(),
   "idProvincia": zod.int().nullable(),
   "idDistrito": zod.int().nullable(),
-  "idUnidad": zod.int().nullable()
+  "idUnidad": zod.int().nullable(),
+  "consentimiento": zod.enum(['Sí', 'No'])
 })
 
 
@@ -402,7 +404,8 @@ export const UpdateParticipanteResponse = zod.object({
   "idDepartamento": zod.int().nullable(),
   "idProvincia": zod.int().nullable(),
   "idDistrito": zod.int().nullable(),
-  "idUnidad": zod.int().nullable()
+  "idUnidad": zod.int().nullable(),
+  "consentimiento": zod.enum(['Sí', 'No'])
 })
 
 

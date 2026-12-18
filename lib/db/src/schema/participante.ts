@@ -26,6 +26,7 @@ export const participanteTable = pgTable("Participante", {
   idProvincia: integer("id_provincia").references(() => provinciaTable.id),
   idDistrito: integer("id_distrito").references(() => distritoTable.id),
   idUnidad: integer("id_unidad").references(() => unidadTable.id),
+  consentimiento: text("consentimiento").notNull().default("No"),
 });
 
 export const insertParticipanteSchema = createInsertSchema(

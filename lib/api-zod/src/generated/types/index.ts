@@ -36,6 +36,7 @@ export * from './establecimientos';
 export * from './establecimientoUpdate';
 export * from './healthStatus';
 export * from './participante';
+export * from './participanteConsentimiento';
 export * from './participanteGestante';
 export * from './participanteInput';
 export * from './participanteInputGestante';

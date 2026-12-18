@@ -48,6 +48,7 @@ function participanteResponseShape() {
     idProvincia: participanteTable.idProvincia,
     idDistrito: participanteTable.idDistrito,
     idUnidad: participanteTable.idUnidad,
+    consentimiento: participanteTable.consentimiento,
   };
 }
 

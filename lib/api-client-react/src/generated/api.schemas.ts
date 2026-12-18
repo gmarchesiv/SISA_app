@@ -37,6 +37,14 @@ export const ParticipanteGestante = {
   No: 'No',
 } as const;
 
+export type ParticipanteConsentimiento = typeof ParticipanteConsentimiento[keyof typeof ParticipanteConsentimiento];
+
+
+export const ParticipanteConsentimiento = {
+  Sí: 'Sí',
+  No: 'No',
+} as const;
+
 export interface Participante {
   id: number;
   nDocumento: string;
@@ -62,6 +70,7 @@ export interface Participante {
   idDistrito: number | null;
   /** @nullable */
   idUnidad: number | null;
+  consentimiento: ParticipanteConsentimiento;
 }
 
 export type ParticipanteInputSexo = typeof ParticipanteInputSexo[keyof typeof ParticipanteInputSexo];

@@ -1281,6 +1281,9 @@ components:
           type: ["integer", "null"]
         idUnidad:
           type: ["integer", "null"]
+        consentimiento:
+          type: string
+          enum: [Sí, No]
       required:
         - id
         - nDocumento
@@ -1297,6 +1300,7 @@ components:
         - idProvincia
         - idDistrito
         - idUnidad
+        - consentimiento
     ParticipanteInput:
       type: object
       properties:

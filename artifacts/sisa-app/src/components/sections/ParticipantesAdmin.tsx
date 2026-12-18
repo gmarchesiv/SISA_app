@@ -529,7 +529,7 @@ export default function ParticipantesAdmin() {
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['ID', 'Nª Documento', 'Apellidos', 'Nombres', 'Fecha nacimiento', 'Unidad', 'Acciones'].map((heading) => (
+                {['ID', 'Nª Documento', 'Apellidos', 'Nombres', 'Fecha nacimiento', 'Unidad', 'Consentimiento', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -564,6 +564,9 @@ export default function ParticipantesAdmin() {
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {unidadById.get(participante.idUnidad ?? -1) ?? '—'}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {participante.consentimiento}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
