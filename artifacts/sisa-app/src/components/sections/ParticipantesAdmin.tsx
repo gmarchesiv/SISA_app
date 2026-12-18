@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { z } from 'zod/v4';
 import {
   getListParticipantesQueryKey,
@@ -67,6 +67,53 @@ const participanteFormSchema = z.object({
 
 type ParticipanteFormValues = z.infer<typeof participanteFormSchema>;
 
+interface ParticipanteSearchValues {
+  nDocumento: string;
+  fechaNacimiento: string;
+  idApoderado: string;
+  apellidos: string;
+  nombres: string;
+  sexo: string;
+  gestante: string;
+  telefono: string;
+  correo: string;
+  direccion: string;
+  idDepartamento: string;
+  idProvincia: string;
+  idDistrito: string;
+  idUnidad: string;
+}
+
+const EMPTY_SEARCH: ParticipanteSearchValues = {
+  nDocumento: '',
+  fechaNacimiento: '',
+  idApoderado: '',
+  apellidos: '',
+  nombres: '',
+  sexo: '',
+  gestante: '',
+  telefono: '',
+  correo: '',
+  direccion: '',
+  idDepartamento: '',
+  idProvincia: '',
+  idDistrito: '',
+  idUnidad: '',
+};
+
+const SEARCH_TEXT_FIELDS: Array<{
+  name: 'nDocumento' | 'apellidos' | 'nombres' | 'telefono' | 'correo' | 'direccion';
+  label: string;
+  type: 'text' | 'tel' | 'email';
+}> = [
+  { name: 'nDocumento', label: 'Nª Documento', type: 'text' },
+  { name: 'apellidos', label: 'Apellidos', type: 'text' },
+  { name: 'nombres', label: 'Nombres', type: 'text' },
+  { name: 'telefono', label: 'Teléfono', type: 'tel' },
+  { name: 'correo', label: 'Correo', type: 'email' },
+  { name: 'direccion', label: 'Dirección', type: 'text' },
+];
+
 const EMPTY_FORM: ParticipanteFormValues = {
   nDocumento: '',
   fechaNacimiento: '',
@@ -127,11 +174,18 @@ export default function ParticipantesAdmin() {
   const updateParticipante = useUpdateParticipante();
   const deleteParticipante = useDeleteParticipante();
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [showSearchDialog, setShowSearchDialog] = useState(false);
+  const [searchCriteria, setSearchCriteria] =
+    useState<ParticipanteSearchValues | null>(null);
+  const [searchError, setSearchError] = useState('');
   const [dialogError, setDialogError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const form = useForm<ParticipanteFormValues>({
     resolver: zodResolver(participanteFormSchema),
     defaultValues: EMPTY_FORM,
+  });
+  const searchForm = useForm<ParticipanteSearchValues>({
+    defaultValues: EMPTY_SEARCH,
   });
 
   const participantes = participantesQuery.data ?? [];
@@ -144,6 +198,15 @@ export default function ParticipantesAdmin() {
   const deleting = deleteParticipante.isPending;
   const selectedUnidadId = Number(form.watch('idUnidad')) || 0;
   const selectedUnidad = unidades.find((item) => item.id === selectedUnidadId);
+  const searchDepartmentId =
+    Number(searchForm.watch('idDepartamento')) || 0;
+  const searchProvinceId = Number(searchForm.watch('idProvincia')) || 0;
+  const searchProvincias = searchDepartmentId
+    ? provincias.filter((item) => item.departamentoId === searchDepartmentId)
+    : provincias;
+  const searchDistritos = searchProvinceId
+    ? distritos.filter((item) => item.provinciaId === searchProvinceId)
+    : distritos;
 
   const apoderadoById = useMemo(
     () =>
@@ -171,12 +234,96 @@ export default function ParticipantesAdmin() {
     () => new Map(unidades.map((item) => [item.id, item.unidad])),
     [unidades],
   );
+  const searchResults = useMemo(() => {
+    if (!searchCriteria) return [];
+    const matchesText = (value: string | null, query: string) =>
+      !query.trim() ||
+      (value ?? '').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+
+    return participantes.filter((participante) => {
+      if (!matchesText(participante.nDocumento, searchCriteria.nDocumento)) return false;
+      if (
+        searchCriteria.fechaNacimiento &&
+        participante.fechaNacimiento !== searchCriteria.fechaNacimiento
+      ) {
+        return false;
+      }
+      if (
+        searchCriteria.idApoderado === '__none__' &&
+        participante.idApoderado !== null
+      ) {
+        return false;
+      }
+      if (
+        searchCriteria.idApoderado &&
+        searchCriteria.idApoderado !== '__none__' &&
+        participante.idApoderado !== Number(searchCriteria.idApoderado)
+      ) {
+        return false;
+      }
+      if (!matchesText(participante.apellidos, searchCriteria.apellidos)) return false;
+      if (!matchesText(participante.nombres, searchCriteria.nombres)) return false;
+      if (searchCriteria.sexo && participante.sexo !== searchCriteria.sexo) return false;
+      if (
+        searchCriteria.gestante &&
+        participante.gestante !== searchCriteria.gestante
+      ) {
+        return false;
+      }
+      if (!matchesText(participante.telefono, searchCriteria.telefono)) return false;
+      if (!matchesText(participante.correo, searchCriteria.correo)) return false;
+      if (!matchesText(participante.direccion, searchCriteria.direccion)) return false;
+      if (
+        searchCriteria.idDepartamento &&
+        participante.idDepartamento !== Number(searchCriteria.idDepartamento)
+      ) {
+        return false;
+      }
+      if (
+        searchCriteria.idProvincia &&
+        participante.idProvincia !== Number(searchCriteria.idProvincia)
+      ) {
+        return false;
+      }
+      if (
+        searchCriteria.idDistrito &&
+        participante.idDistrito !== Number(searchCriteria.idDistrito)
+      ) {
+        return false;
+      }
+      if (
+        searchCriteria.idUnidad &&
+        participante.idUnidad !== Number(searchCriteria.idUnidad)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [participantes, searchCriteria]);
 
   function openCreateDialog() {
     form.reset(EMPTY_FORM);
     setDialogError('');
     setStatusMessage('');
     setDialog({ type: 'create' });
+  }
+
+  function openSearchDialog() {
+    searchForm.reset(EMPTY_SEARCH);
+    setSearchError('');
+    setStatusMessage('');
+    setShowSearchDialog(true);
+  }
+
+  function submitSearch(values: ParticipanteSearchValues) {
+    const hasCriteria = Object.values(values).some((value) => value.trim() !== '');
+    if (!hasCriteria) {
+      setSearchError('Ingrese al menos un criterio para buscar.');
+      return;
+    }
+    setSearchError('');
+    setSearchCriteria(values);
+    setShowSearchDialog(false);
   }
 
   function openEditDialog(participante: Participante) {
@@ -250,6 +397,7 @@ export default function ParticipantesAdmin() {
       await queryClient.invalidateQueries({
         queryKey: getListParticipantesQueryKey(),
       });
+      setSearchCriteria(null);
       closeDialog();
     } catch (error) {
       setDialogError(
@@ -270,6 +418,7 @@ export default function ParticipantesAdmin() {
         queryKey: getListParticipantesQueryKey(),
       });
       setStatusMessage('Participante eliminado.');
+      setSearchCriteria(null);
       closeDialog();
     } catch (error) {
       setDialogError(
@@ -286,24 +435,35 @@ export default function ParticipantesAdmin() {
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="space-y-4">
+        <div className="text-center">
           <h2 className="font-[Montserrat] text-base font-bold text-[#000077]">
             Participantes registrados
           </h2>
           <p className="mt-1 text-sm text-[#4D4D51]">
-            Administre los datos de las personas participantes.
+            Busque un participante o añada un nuevo registro.
           </p>
         </div>
-        <button
-          type="button"
-          data-testid="button-add-participante"
-          onClick={openCreateDialog}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Añadir participante
-        </button>
+        <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            data-testid="button-search-participante"
+            onClick={openSearchDialog}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#000077]/25 bg-white px-4 text-sm font-semibold text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05]"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            Buscar participante
+          </button>
+          <button
+            type="button"
+            data-testid="button-add-participante"
+            onClick={openCreateDialog}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Añadir participante
+          </button>
+        </div>
       </div>
 
       {statusMessage && (
@@ -350,38 +510,26 @@ export default function ParticipantesAdmin() {
         </p>
       )}
 
-      {participantesQuery.isSuccess && participantes.length === 0 && (
+      {searchCriteria && searchResults.length === 0 && (
         <p
           className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]"
-          data-testid="empty-participantes"
+          data-testid="empty-resultados-participantes"
         >
-          No hay participantes registrados.
+          No se encontraron participantes con esos criterios.
         </p>
       )}
 
-      {participantesQuery.isSuccess && participantes.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
-          <table className="w-full min-w-[2200px] border-collapse text-left text-sm">
+      {searchCriteria && searchResults.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm text-[#4D4D51]" role="status">
+            {searchResults.length}{' '}
+            {searchResults.length === 1 ? 'participante encontrado' : 'participantes encontrados'}.
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {[
-                  'ID',
-                  'Nª Documento',
-                  'Fecha nacimiento',
-                  'Apoderado',
-                  'Apellidos',
-                  'Nombres',
-                  'Sexo',
-                  'Gestante',
-                  'Teléfono',
-                  'Correo',
-                  'Dirección',
-                  'Departamento',
-                  'Provincia',
-                  'Distrito',
-                  'Unidad',
-                  'Acciones',
-                ].map((heading) => (
+                {['ID', 'Nª Documento', 'Apellidos', 'Nombres', 'Fecha nacimiento', 'Unidad', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -393,7 +541,7 @@ export default function ParticipantesAdmin() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#000077]/10">
-              {participantes.map((participante) => (
+              {searchResults.map((participante) => (
                 <tr
                   key={participante.id}
                   data-testid={`row-participante-${participante.id}`}
@@ -406,38 +554,13 @@ export default function ParticipantesAdmin() {
                     {participante.nDocumento}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
-                    {participante.fechaNacimiento}
-                  </td>
-                  <td className="px-4 py-3">
-                    {participante.idApoderado === null
-                      ? '—'
-                      : apoderadoById.get(participante.idApoderado) ?? '—'}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
                     {participante.apellidos}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 font-medium text-[#000077]">
                     {participante.nombres}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
-                    {participante.sexo}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {participante.gestante}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {participante.telefono ?? '—'}
-                  </td>
-                  <td className="px-4 py-3">{participante.correo ?? '—'}</td>
-                  <td className="px-4 py-3">{participante.direccion ?? '—'}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {departamentoById.get(participante.idDepartamento ?? -1) ?? '—'}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {provinciaById.get(participante.idProvincia ?? -1) ?? '—'}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {distritoById.get(participante.idDistrito ?? -1) ?? '—'}
+                    {participante.fechaNacimiento}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {unidadById.get(participante.idUnidad ?? -1) ?? '—'}
@@ -473,6 +596,226 @@ export default function ParticipantesAdmin() {
               ))}
             </tbody>
           </table>
+          </div>
+        </div>
+      )}
+
+      {showSearchDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#000077]/35 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowSearchDialog(false);
+              setSearchError('');
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="participante-search-title"
+            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <h2
+              id="participante-search-title"
+              className="font-[Montserrat] text-lg font-bold text-[#000077]"
+            >
+              Buscar participante
+            </h2>
+            <p className="mt-1 text-sm text-[#4D4D51]">
+              Complete uno o varios campos para filtrar los resultados.
+            </p>
+            <Form {...searchForm}>
+              <form
+                className="mt-5 space-y-5"
+                onSubmit={searchForm.handleSubmit(submitSearch)}
+              >
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {SEARCH_TEXT_FIELDS.map(({ name, label, type }) => (
+                    <label
+                      key={name}
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      {label}
+                      <input
+                        type={type}
+                        data-testid={`input-buscar-participante-${name}`}
+                        className={fieldClassName}
+                        {...searchForm.register(name)}
+                      />
+                    </label>
+                  ))}
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Fecha nacimiento
+                    <input
+                      type="date"
+                      data-testid="input-buscar-participante-fecha-nacimiento"
+                      className={fieldClassName}
+                      {...searchForm.register('fechaNacimiento')}
+                    />
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Apoderado
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-apoderado"
+                        className={selectClassName}
+                        {...searchForm.register('idApoderado')}
+                      >
+                        <option value="">Todos</option>
+                        <option value="__none__">Sin apoderado</option>
+                        {apoderados.map((apoderado) => (
+                          <option key={apoderado.id} value={apoderado.id}>
+                            {apoderado.apellidos}, {apoderado.nombres}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Sexo
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-sexo"
+                        className={selectClassName}
+                        {...searchForm.register('sexo')}
+                      >
+                        <option value="">Todos</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Femenino">Femenino</option>
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Gestante
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-gestante"
+                        className={selectClassName}
+                        {...searchForm.register('gestante')}
+                      >
+                        <option value="">Todos</option>
+                        <option value="Sí">Sí</option>
+                        <option value="No">No</option>
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Departamento
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-departamento"
+                        className={selectClassName}
+                        {...searchForm.register('idDepartamento', {
+                          onChange: () => {
+                            searchForm.setValue('idProvincia', '');
+                            searchForm.setValue('idDistrito', '');
+                          },
+                        })}
+                      >
+                        <option value="">Todos</option>
+                        {departamentos.map((departamento) => (
+                          <option key={departamento.id} value={departamento.id}>
+                            {departamento.nombre}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Provincia
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-provincia"
+                        className={selectClassName}
+                        disabled={!searchDepartmentId}
+                        {...searchForm.register('idProvincia', {
+                          onChange: () => {
+                            searchForm.setValue('idDistrito', '');
+                          },
+                        })}
+                      >
+                        <option value="">Todas</option>
+                        {searchProvincias.map((provincia) => (
+                          <option key={provincia.id} value={provincia.id}>
+                            {provincia.nombre}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Distrito
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-distrito"
+                        className={selectClassName}
+                        disabled={!searchProvinceId}
+                        {...searchForm.register('idDistrito')}
+                      >
+                        <option value="">Todos</option>
+                        {searchDistritos.map((distrito) => (
+                          <option key={distrito.id} value={distrito.id}>
+                            {distrito.nombre}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Unidad
+                    <span className="relative block">
+                      <select
+                        data-testid="select-buscar-participante-unidad"
+                        className={selectClassName}
+                        {...searchForm.register('idUnidad')}
+                      >
+                        <option value="">Todas</option>
+                        {unidades.map((unidad) => (
+                          <option key={unidad.id} value={unidad.id}>
+                            {unidad.unidad}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                </div>
+                {searchError && (
+                  <p className="text-sm text-[#FC7000]" role="alert">
+                    {searchError}
+                  </p>
+                )}
+                <div className="flex justify-end gap-3 pt-1">
+                  <button
+                    type="button"
+                    data-testid="button-cancel-search-participante"
+                    onClick={() => {
+                      setShowSearchDialog(false);
+                      setSearchError('');
+                    }}
+                    className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077]"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    data-testid="button-submit-search-participante"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                    Buscar
+                  </button>
+                </div>
+              </form>
+            </Form>
+          </section>
         </div>
       )}
 
