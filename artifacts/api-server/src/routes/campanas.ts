@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import { campanaTable, db, programaTable } from "@workspace/db";
 import {
   CreateCampanaBody,
@@ -13,15 +13,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only campaign API outside development");
-  res
-    .status(404)
-    .json({ error: "Campaign API is available only in development." });
-  return false;
-}
 
 function isValidIsoDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -38,7 +29,6 @@ function isValidIsoDate(value: string): boolean {
 }
 
 router.get("/campanas", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const campanas = await db
     .select({
@@ -57,7 +47,6 @@ router.get("/campanas", async (req, res): Promise<void> => {
 });
 
 router.post("/campanas", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateCampanaBody.safeParse(req.body);
   if (!parsed.success) {
@@ -120,7 +109,6 @@ router.post("/campanas", async (req, res): Promise<void> => {
 });
 
 router.patch("/campanas/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateCampanaParams.safeParse(req.params);
   if (!params.success) {
@@ -205,7 +193,6 @@ router.patch("/campanas/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/campanas/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteCampanaParams.safeParse(req.params);
   if (!params.success) {

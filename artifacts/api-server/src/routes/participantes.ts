@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import { db, participanteTable } from "@workspace/db";
 import {
   CreateParticipanteBody,
@@ -13,15 +13,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only SISA participante API outside development");
-  res.status(404).json({
-    error: "Participante API is available only in development.",
-  });
-  return false;
-}
 
 function getPgErrorCode(error: unknown): string | null {
   if (typeof error === "object" && error !== null && "code" in error) {
@@ -53,7 +44,6 @@ function participanteResponseShape() {
 }
 
 router.get("/participantes", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const participantes = await db
     .select(participanteResponseShape())
@@ -64,7 +54,6 @@ router.get("/participantes", async (req, res): Promise<void> => {
 });
 
 router.post("/participantes", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateParticipanteBody.safeParse(req.body);
   if (!parsed.success) {
@@ -127,7 +116,6 @@ router.post("/participantes", async (req, res): Promise<void> => {
 });
 
 router.patch("/participantes/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateParticipanteParams.safeParse(req.params);
   if (!params.success) {
@@ -240,7 +228,6 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/participantes/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteParticipanteParams.safeParse(req.params);
   if (!params.success) {

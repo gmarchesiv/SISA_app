@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import {
   acompanaAnemiaTable,
   casosTable,
@@ -17,15 +17,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only Acompaña anemia API outside development");
-  res
-    .status(404)
-    .json({ error: "Acompaña anemia API is available only in development." });
-  return false;
-}
 
 function parseNumeroCaso(numeroCaso: string): number {
   return Number(numeroCaso.slice("CASO-".length));
@@ -63,7 +54,6 @@ function serializeAnswers(
 router.get(
   "/casos/:numeroCaso/acompanamiento-anemia",
   async (req, res): Promise<void> => {
-    if (!isDevelopmentRequest(req, res)) return;
 
     const params = ListAcompanaAnemiaParams.safeParse(req.params);
     if (!params.success) {
@@ -105,7 +95,6 @@ router.get(
 router.get(
   "/casos/:numeroCaso/acompanamiento-anemia/:visita",
   async (req, res): Promise<void> => {
-    if (!isDevelopmentRequest(req, res)) return;
 
     const params = GetAcompanaAnemiaParams.safeParse(req.params);
     if (!params.success) {
@@ -149,7 +138,6 @@ router.get(
 router.put(
   "/casos/:numeroCaso/acompanamiento-anemia/:visita",
   async (req, res): Promise<void> => {
-    if (!isDevelopmentRequest(req, res)) return;
 
     const params = UpsertAcompanaAnemiaParams.safeParse(req.params);
     if (!params.success) {

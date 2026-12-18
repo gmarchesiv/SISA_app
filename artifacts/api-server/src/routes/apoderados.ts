@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import { apoderadoTable, db } from "@workspace/db";
 import {
   CreateApoderadoBody,
@@ -13,15 +13,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only SISA apoderado API outside development");
-  res.status(404).json({
-    error: "Apoderado API is available only in development.",
-  });
-  return false;
-}
 
 function isUniqueViolation(error: unknown): boolean {
   return (
@@ -44,7 +35,6 @@ function apoderadoResponseShape() {
 }
 
 router.get("/apoderados", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const apoderados = await db
     .select(apoderadoResponseShape())
@@ -55,7 +45,6 @@ router.get("/apoderados", async (req, res): Promise<void> => {
 });
 
 router.post("/apoderados", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateApoderadoBody.safeParse(req.body);
   if (!parsed.success) {
@@ -93,7 +82,6 @@ router.post("/apoderados", async (req, res): Promise<void> => {
 });
 
 router.patch("/apoderados/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateApoderadoParams.safeParse(req.params);
   if (!params.success) {
@@ -169,7 +157,6 @@ router.patch("/apoderados/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/apoderados/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteApoderadoParams.safeParse(req.params);
   if (!params.success) {

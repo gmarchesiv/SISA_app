@@ -13,13 +13,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only client API outside development");
-  res.status(404).json({ error: "Client API is available only in development." });
-  return false;
-}
 
 function isUniqueViolation(error: unknown): boolean {
   return (
@@ -36,7 +29,6 @@ function sendDuplicateRuc(req: Request, res: Response): void {
 }
 
 router.get("/clientes", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const clientes = await db
     .select()
@@ -47,7 +39,6 @@ router.get("/clientes", async (req, res): Promise<void> => {
 });
 
 router.post("/clientes", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateClienteBody.safeParse(req.body);
   if (!parsed.success) {
@@ -80,7 +71,6 @@ router.post("/clientes", async (req, res): Promise<void> => {
 });
 
 router.patch("/clientes/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateClienteParams.safeParse(req.params);
   if (!params.success) {
@@ -143,7 +133,6 @@ function isForeignKeyViolation(error: unknown): boolean {
 }
 
 router.delete("/clientes/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteClienteParams.safeParse(req.params);
   if (!params.success) {

@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react';
-import { useLocation } from 'wouter';
+import { useClerk } from '@clerk/react';
 import {
   Activity,
   BarChart3,
@@ -66,7 +66,8 @@ export default function Home({
   initialSection?: MenuSectionId;
   initialDetectaSubSection?: DetectaSubSectionId;
 }) {
-  const [, setLocation] = useLocation();
+  const { signOut } = useClerk();
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   const [activeSection, setActiveSection] = useState<MenuSectionId | null>(
     initialSection ?? null,
   );
@@ -112,7 +113,7 @@ export default function Home({
 
   function handleLogout() {
     sessionStorage.removeItem('sisa_user');
-    setLocation('/');
+    void signOut({ redirectUrl: basePath || '/' });
   }
 
   function handleContinueAcompanaAnemia() {

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import { db, casosTable, type CasoRecord } from "@workspace/db";
 import {
   CreateCasoBody,
@@ -13,16 +13,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(
-  req: Request,
-  res: Response,
-): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only case API outside development");
-  res.status(404).json({ error: "Case API is available only in development." });
-  return false;
-}
 
 function serializeCaso(caso: CasoRecord) {
   return {
@@ -50,7 +40,6 @@ function serializeCaso(caso: CasoRecord) {
 }
 
 router.post("/casos", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateCasoBody.safeParse(req.body);
   if (!parsed.success) {
@@ -70,7 +59,6 @@ router.post("/casos", async (req, res): Promise<void> => {
 });
 
 router.get("/casos/:numeroCaso", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = GetCasoByNumeroParams.safeParse(req.params);
   if (!params.success) {
@@ -104,7 +92,6 @@ router.get("/casos/:numeroCaso", async (req, res): Promise<void> => {
 });
 
 router.patch("/casos/:numeroCaso", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateCasoParams.safeParse(req.params);
   if (!params.success) {

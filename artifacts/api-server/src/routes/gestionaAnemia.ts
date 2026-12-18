@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import {
   casosTable,
   db,
@@ -38,15 +38,6 @@ const EMPTY_ANSWERS = {
   faseAcompanaCerrada: false,
 } as const;
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only Gestiona anemia API outside development");
-  res
-    .status(404)
-    .json({ error: "Gestiona anemia API is available only in development." });
-  return false;
-}
 
 function parseNumeroCaso(numeroCaso: string): number {
   return Number(numeroCaso.slice("CASO-".length));
@@ -64,7 +55,6 @@ async function caseExists(numeroCaso: number): Promise<boolean> {
 router.get(
   "/casos/:numeroCaso/gestiona-anemia",
   async (req, res): Promise<void> => {
-    if (!isDevelopmentRequest(req, res)) return;
 
     const params = GetGestionaAnemiaParams.safeParse(req.params);
     if (!params.success) {
@@ -97,7 +87,6 @@ router.get(
 router.put(
   "/casos/:numeroCaso/gestiona-anemia",
   async (req, res): Promise<void> => {
-    if (!isDevelopmentRequest(req, res)) return;
 
     const params = UpsertGestionaAnemiaParams.safeParse(req.params);
     if (!params.success) {

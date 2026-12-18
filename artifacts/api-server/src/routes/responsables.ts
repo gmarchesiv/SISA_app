@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import { clienteTable, db, responsableTable } from "@workspace/db";
 import {
   CreateResponsableBody,
@@ -13,18 +13,8 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only SISA responsable API outside development");
-  res.status(404).json({
-    error: "Responsable API is available only in development.",
-  });
-  return false;
-}
 
 router.get("/responsables", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const responsables = await db
     .select({
@@ -74,7 +64,6 @@ function responsableResponseShape() {
 }
 
 router.post("/responsables", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateResponsableBody.safeParse(req.body);
   if (!parsed.success) {
@@ -122,7 +111,6 @@ router.post("/responsables", async (req, res): Promise<void> => {
 });
 
 router.patch("/responsables/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateResponsableParams.safeParse(req.params);
   if (!params.success) {
@@ -203,7 +191,6 @@ router.patch("/responsables/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/responsables/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteResponsableParams.safeParse(req.params);
   if (!params.success) {

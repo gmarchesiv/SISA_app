@@ -14,6 +14,7 @@ export const responsableTable = pgTable("Responsable", {
     .references(() => clienteTable.id),
   correo: text("correo"),
   contrasena: text("contrasena"),
+  clerkUserId: text("clerk_user_id").unique(),
   idRol: integer("id_rol")
     .notNull()
     .references(() => rolTable.id),

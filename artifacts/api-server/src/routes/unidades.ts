@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import {
   clienteTable,
   db,
@@ -20,15 +20,6 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only business unit API outside development");
-  res
-    .status(404)
-    .json({ error: "Business unit API is available only in development." });
-  return false;
-}
 
 async function validateReferences(input: {
   idCliente: number;
@@ -82,7 +73,6 @@ async function validateReferences(input: {
 }
 
 router.get("/unidades", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const unidades = await db
     .select()
@@ -93,7 +83,6 @@ router.get("/unidades", async (req, res): Promise<void> => {
 });
 
 router.post("/unidades", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateUnidadBody.safeParse(req.body);
   if (!parsed.success) {
@@ -128,7 +117,6 @@ router.post("/unidades", async (req, res): Promise<void> => {
 });
 
 router.patch("/unidades/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateUnidadParams.safeParse(req.params);
   if (!params.success) {
@@ -189,7 +177,6 @@ router.patch("/unidades/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/unidades/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteUnidadParams.safeParse(req.params);
   if (!params.success) {

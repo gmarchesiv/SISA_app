@@ -1,5 +1,5 @@
 import { and, asc, eq, ne } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import { campanaTable, db, programaTable } from "@workspace/db";
 import {
   DeleteProgramaParams,
@@ -11,16 +11,8 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn("Blocked development-only program API outside development");
-  res.status(404).json({ error: "Program API is available only in development." });
-  return false;
-}
 
 router.get("/programas", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const programas = await db
     .select()
@@ -31,7 +23,6 @@ router.get("/programas", async (req, res): Promise<void> => {
 });
 
 router.patch("/programas/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateProgramaParams.safeParse(req.params);
   if (!params.success) {
@@ -85,7 +76,6 @@ router.patch("/programas/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/programas/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteProgramaParams.safeParse(req.params);
   if (!params.success) {

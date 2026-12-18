@@ -1,5 +1,5 @@
 import { and, asc, eq, ne } from "drizzle-orm";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter } from "express";
 import {
   db,
   departamentoTable,
@@ -19,20 +19,8 @@ import {
 
 const router: IRouter = Router();
 
-function isDevelopmentRequest(req: Request, res: Response): boolean {
-  if (process.env.NODE_ENV === "development") return true;
-
-  req.log.warn(
-    "Blocked development-only health facility API outside development",
-  );
-  res
-    .status(404)
-    .json({ error: "Health facility API is available only in development." });
-  return false;
-}
 
 router.get("/establecimientos", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const establecimientos = await db
     .select({
@@ -64,7 +52,6 @@ router.get("/establecimientos", async (req, res): Promise<void> => {
 });
 
 router.post("/establecimientos", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const parsed = CreateEstablecimientoBody.safeParse(req.body);
   if (!parsed.success) {
@@ -157,7 +144,6 @@ router.post("/establecimientos", async (req, res): Promise<void> => {
 });
 
 router.patch("/establecimientos/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = UpdateEstablecimientoParams.safeParse(req.params);
   if (!params.success) {
@@ -279,7 +265,6 @@ router.patch("/establecimientos/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/establecimientos/:id", async (req, res): Promise<void> => {
-  if (!isDevelopmentRequest(req, res)) return;
 
   const params = DeleteEstablecimientoParams.safeParse(req.params);
   if (!params.success) {
