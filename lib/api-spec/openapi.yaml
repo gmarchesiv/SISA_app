@@ -1279,6 +1279,8 @@ components:
           type: ["integer", "null"]
         idDistrito:
           type: ["integer", "null"]
+        idUnidad:
+          type: ["integer", "null"]
       required:
         - id
         - nDocumento
@@ -1294,6 +1296,7 @@ components:
         - idDepartamento
         - idProvincia
         - idDistrito
+        - idUnidad
     ParticipanteInput:
       type: object
       properties:
@@ -1337,6 +1340,9 @@ components:
           type: ["integer", "null"]
           minimum: 1
         idDistrito:
+          type: ["integer", "null"]
+          minimum: 1
+        idUnidad:
           type: ["integer", "null"]
           minimum: 1
       required:
@@ -1392,6 +1398,9 @@ components:
           type: ["integer", "null"]
           minimum: 1
         idDistrito:
+          type: ["integer", "null"]
+          minimum: 1
+        idUnidad:
           type: ["integer", "null"]
           minimum: 1
     Participantes:

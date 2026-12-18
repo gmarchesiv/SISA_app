@@ -254,7 +254,8 @@ export const ListParticipantesResponseItem = zod.object({
   "direccion": zod.string().nullable(),
   "idDepartamento": zod.int().nullable(),
   "idProvincia": zod.int().nullable(),
-  "idDistrito": zod.int().nullable()
+  "idDistrito": zod.int().nullable(),
+  "idUnidad": zod.int().nullable()
 })
 export const ListParticipantesResponse = zod.array(ListParticipantesResponseItem)
 
@@ -285,6 +286,8 @@ export const createParticipanteBodyIdProvinciaMin = 1;
 
 export const createParticipanteBodyIdDistritoMin = 1;
 
+export const createParticipanteBodyIdUnidadMin = 1;
+
 
 
 export const CreateParticipanteBody = zod.object({
@@ -300,7 +303,8 @@ export const CreateParticipanteBody = zod.object({
   "direccion": zod.string().max(createParticipanteBodyDireccionMax).nullish(),
   "idDepartamento": zod.int().min(createParticipanteBodyIdDepartamentoMin).nullish(),
   "idProvincia": zod.int().min(createParticipanteBodyIdProvinciaMin).nullish(),
-  "idDistrito": zod.int().min(createParticipanteBodyIdDistritoMin).nullish()
+  "idDistrito": zod.int().min(createParticipanteBodyIdDistritoMin).nullish(),
+  "idUnidad": zod.int().min(createParticipanteBodyIdUnidadMin).nullish()
 })
 
 export const createParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -320,7 +324,8 @@ export const CreateParticipanteResponse = zod.object({
   "direccion": zod.string().nullable(),
   "idDepartamento": zod.int().nullable(),
   "idProvincia": zod.int().nullable(),
-  "idDistrito": zod.int().nullable()
+  "idDistrito": zod.int().nullable(),
+  "idUnidad": zod.int().nullable()
 })
 
 
@@ -358,6 +363,8 @@ export const updateParticipanteBodyIdProvinciaMin = 1;
 
 export const updateParticipanteBodyIdDistritoMin = 1;
 
+export const updateParticipanteBodyIdUnidadMin = 1;
+
 
 
 export const UpdateParticipanteBody = zod.object({
@@ -373,7 +380,8 @@ export const UpdateParticipanteBody = zod.object({
   "direccion": zod.string().max(updateParticipanteBodyDireccionMax).nullish(),
   "idDepartamento": zod.int().min(updateParticipanteBodyIdDepartamentoMin).nullish(),
   "idProvincia": zod.int().min(updateParticipanteBodyIdProvinciaMin).nullish(),
-  "idDistrito": zod.int().min(updateParticipanteBodyIdDistritoMin).nullish()
+  "idDistrito": zod.int().min(updateParticipanteBodyIdDistritoMin).nullish(),
+  "idUnidad": zod.int().min(updateParticipanteBodyIdUnidadMin).nullish()
 })
 
 export const updateParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -393,7 +401,8 @@ export const UpdateParticipanteResponse = zod.object({
   "direccion": zod.string().nullable(),
   "idDepartamento": zod.int().nullable(),
   "idProvincia": zod.int().nullable(),
-  "idDistrito": zod.int().nullable()
+  "idDistrito": zod.int().nullable(),
+  "idUnidad": zod.int().nullable()
 })
 
 

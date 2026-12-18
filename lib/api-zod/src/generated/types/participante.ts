@@ -31,4 +31,6 @@ export interface Participante {
   idProvincia: number | null;
   /** @nullable */
   idDistrito: number | null;
+  /** @nullable */
+  idUnidad: number | null;
 }

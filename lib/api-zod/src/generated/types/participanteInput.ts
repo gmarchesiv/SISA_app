@@ -60,4 +60,9 @@ export interface ParticipanteInput {
      * @nullable
      */
   idDistrito?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idUnidad?: number | null;
 }

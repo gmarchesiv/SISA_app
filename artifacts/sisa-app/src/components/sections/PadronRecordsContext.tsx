@@ -38,6 +38,7 @@ export interface ParticipanteRecord {
   idDepartamento: number | null;
   idProvincia: number | null;
   idDistrito: number | null;
+  idUnidad: number | null;
 }
 
 interface PadronRecordsValue {
@@ -90,6 +91,7 @@ export function PadronRecordsProvider({ children }: { children: ReactNode }) {
         idDepartamento: record.idDepartamento,
         idProvincia: record.idProvincia,
         idDistrito: record.idDistrito,
+        idUnidad: record.idUnidad,
       })),
     [participantesQuery.data],
   );

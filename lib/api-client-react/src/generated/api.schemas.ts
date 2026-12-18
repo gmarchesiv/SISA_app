@@ -60,6 +60,8 @@ export interface Participante {
   idProvincia: number | null;
   /** @nullable */
   idDistrito: number | null;
+  /** @nullable */
+  idUnidad: number | null;
 }
 
 export type ParticipanteInputSexo = typeof ParticipanteInputSexo[keyof typeof ParticipanteInputSexo];
@@ -130,6 +132,11 @@ export interface ParticipanteInput {
      * @nullable
      */
   idDistrito?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idUnidad?: number | null;
 }
 
 export type ParticipanteUpdateSexo = typeof ParticipanteUpdateSexo[keyof typeof ParticipanteUpdateSexo];
@@ -200,6 +207,11 @@ export interface ParticipanteUpdate {
      * @nullable
      */
   idDistrito?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idUnidad?: number | null;
 }
 
 export type Participantes = Participante[];

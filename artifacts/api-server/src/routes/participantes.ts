@@ -47,6 +47,7 @@ function participanteResponseShape() {
     idDepartamento: participanteTable.idDepartamento,
     idProvincia: participanteTable.idProvincia,
     idDistrito: participanteTable.idDistrito,
+    idUnidad: participanteTable.idUnidad,
   };
 }
 
@@ -101,6 +102,7 @@ router.post("/participantes", async (req, res): Promise<void> => {
         idDepartamento: parsed.data.idDepartamento ?? null,
         idProvincia: parsed.data.idProvincia ?? null,
         idDistrito: parsed.data.idDistrito ?? null,
+        idUnidad: parsed.data.idUnidad ?? null,
       })
       .returning(participanteResponseShape());
 
@@ -115,7 +117,7 @@ router.post("/participantes", async (req, res): Promise<void> => {
     }
     if (code === "23503") {
       res.status(409).json({
-        error: "La referencia seleccionada (apoderado o ubigeo) no existe.",
+        error: "La referencia seleccionada (apoderado, ubigeo o unidad) no existe.",
       });
       return;
     }
@@ -193,6 +195,9 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
   if (parsed.data.idDistrito !== undefined) {
     updates.idDistrito = parsed.data.idDistrito;
   }
+  if (parsed.data.idUnidad !== undefined) {
+    updates.idUnidad = parsed.data.idUnidad;
+  }
 
   if (Object.keys(updates).length === 0) {
     res.status(400).json({ error: "No se proporcionaron cambios para guardar." });
@@ -222,7 +227,7 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
     }
     if (code === "23503") {
       res.status(409).json({
-        error: "La referencia seleccionada (apoderado o ubigeo) no existe.",
+        error: "La referencia seleccionada (apoderado, ubigeo o unidad) no existe.",
       });
       return;
     }

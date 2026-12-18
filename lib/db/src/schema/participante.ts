@@ -4,6 +4,7 @@ import { apoderadoTable } from "./apoderado";
 import { departamentoTable } from "./departamento";
 import { distritoTable } from "./distrito";
 import { provinciaTable } from "./provincia";
+import { unidadTable } from "./unidad";
 
 export const participanteTable = pgTable("Participante", {
   id: serial("id").primaryKey(),
@@ -24,6 +25,7 @@ export const participanteTable = pgTable("Participante", {
   ),
   idProvincia: integer("id_provincia").references(() => provinciaTable.id),
   idDistrito: integer("id_distrito").references(() => distritoTable.id),
+  idUnidad: integer("id_unidad").references(() => unidadTable.id),
 });
 
 export const insertParticipanteSchema = createInsertSchema(
