@@ -1134,6 +1134,75 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /casos/{numeroCaso}/gestiona-anemia:
+    get:
+      operationId: getGestionaAnemia
+      tags: [casos]
+      summary: Load saved Gestiona anemia answers
+      description: Development-only endpoint for loading saved answers for a case.
+      parameters:
+        - name: numeroCaso
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CASO-\\d{6,}$"
+      responses:
+        "200":
+          description: Saved answers loaded; unanswered cases return empty values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GestionaAnemia"
+        "400":
+          description: Invalid case number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Case not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: upsertGestionaAnemia
+      tags: [casos]
+      summary: Save Gestiona anemia answers
+      description: Development-only endpoint for saving answers for a case.
+      parameters:
+        - name: numeroCaso
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^CASO-\\d{6,}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GestionaAnemiaInput"
+      responses:
+        "200":
+          description: Answers saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GestionaAnemia"
+        "400":
+          description: Invalid answer data or responsible ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Case not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /casos/{numeroCaso}/acompanamiento-anemia:
     get:
       operationId: listAcompanaAnemia
@@ -2081,6 +2150,135 @@ components:
         - recibeTratamiento
         - medicamento
         - otroMedicamento
+    GestionaAnemia:
+      type: object
+      properties:
+        numeroCaso:
+          type: string
+          pattern: "^CASO-\\d{6,}$"
+        existe:
+          type: boolean
+        responsableId:
+          type: ["integer", "null"]
+        responsableNombre:
+          type: ["string", "null"]
+        contactoLlamada:
+          type: ["string", "null"]
+        segundoContacto:
+          type: ["string", "null"]
+        asistioEstablecimiento:
+          type: ["string", "null"]
+        establecimientoDestino:
+          type: ["string", "null"]
+        responsableReceptor:
+          type: ["string", "null"]
+        fechaAtencionDestino:
+          type: ["string", "null"]
+        recibioSuplementacion:
+          type: ["string", "null"]
+        tipoSuplementacion:
+          type: ["string", "null"]
+        otroTipoSuplementacion:
+          type: ["string", "null"]
+        quienEntrega:
+          type: ["string", "null"]
+        otroQuienEntrega:
+          type: ["string", "null"]
+        fechaInicioSuplementacion:
+          type: ["string", "null"]
+        motivoNoAcudio:
+          type: ["string", "null"]
+        motivoCierreGestiona:
+          type: ["string", "null"]
+        observacionesGestiona:
+          type: ["string", "null"]
+        faseGestionaCerrada:
+          type: boolean
+        faseAcompanaCerrada:
+          type: boolean
+      required:
+        - numeroCaso
+        - existe
+        - responsableId
+        - responsableNombre
+        - contactoLlamada
+        - segundoContacto
+        - asistioEstablecimiento
+        - establecimientoDestino
+        - responsableReceptor
+        - fechaAtencionDestino
+        - recibioSuplementacion
+        - tipoSuplementacion
+        - otroTipoSuplementacion
+        - quienEntrega
+        - otroQuienEntrega
+        - fechaInicioSuplementacion
+        - motivoNoAcudio
+        - motivoCierreGestiona
+        - observacionesGestiona
+        - faseGestionaCerrada
+        - faseAcompanaCerrada
+    GestionaAnemiaInput:
+      type: object
+      properties:
+        responsableId:
+          type: ["integer", "null"]
+        responsableNombre:
+          type: ["string", "null"]
+        contactoLlamada:
+          type: ["string", "null"]
+        segundoContacto:
+          type: ["string", "null"]
+        asistioEstablecimiento:
+          type: ["string", "null"]
+        establecimientoDestino:
+          type: ["string", "null"]
+        responsableReceptor:
+          type: ["string", "null"]
+        fechaAtencionDestino:
+          type: ["string", "null"]
+        recibioSuplementacion:
+          type: ["string", "null"]
+        tipoSuplementacion:
+          type: ["string", "null"]
+        otroTipoSuplementacion:
+          type: ["string", "null"]
+        quienEntrega:
+          type: ["string", "null"]
+        otroQuienEntrega:
+          type: ["string", "null"]
+        fechaInicioSuplementacion:
+          type: ["string", "null"]
+        motivoNoAcudio:
+          type: ["string", "null"]
+        motivoCierreGestiona:
+          type: ["string", "null"]
+        observacionesGestiona:
+          type: ["string", "null"]
+        faseGestionaCerrada:
+          type: boolean
+        faseAcompanaCerrada:
+          type: boolean
+      required:
+        - responsableId
+        - responsableNombre
+        - contactoLlamada
+        - segundoContacto
+        - asistioEstablecimiento
+        - establecimientoDestino
+        - responsableReceptor
+        - fechaAtencionDestino
+        - recibioSuplementacion
+        - tipoSuplementacion
+        - otroTipoSuplementacion
+        - quienEntrega
+        - otroQuienEntrega
+        - fechaInicioSuplementacion
+        - motivoNoAcudio
+        - motivoCierreGestiona
+        - observacionesGestiona
+        - faseGestionaCerrada
+        - faseAcompanaCerrada
     ErrorResponse:
       type: object
       properties:

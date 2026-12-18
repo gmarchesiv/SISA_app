@@ -48,6 +48,8 @@ import type {
   EstablecimientoInput,
   EstablecimientoUpdate,
   Establecimientos,
+  GestionaAnemia,
+  GestionaAnemiaInput,
   HealthStatus,
   Participante,
   ParticipanteInput,
@@ -3390,6 +3392,197 @@ export const useUpdateCaso = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getUpdateCasoMutationOptions(options), queryClient);
+    }
+
+export const getGetGestionaAnemiaUrl = (numeroCaso: string,) => {
+
+
+
+
+  return `/api/casos/${numeroCaso}/gestiona-anemia`
+}
+
+/**
+ * Development-only endpoint for loading saved answers for a case.
+ * @summary Load saved Gestiona anemia answers
+ */
+export const getGestionaAnemia = async (numeroCaso: string, options?: Parameters<typeof customFetch>[1]): Promise<GestionaAnemia> => {
+
+  return customFetch<GestionaAnemia>(getGetGestionaAnemiaUrl(numeroCaso),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGestionaAnemiaQueryKey = (numeroCaso: string,) => {
+    return [
+    `/api/casos/${numeroCaso}/gestiona-anemia`
+    ] as const;
+    }
+
+
+export const getGetGestionaAnemiaQueryOptions = <TData = Awaited<ReturnType<typeof getGestionaAnemia>>, TError = ErrorType<ErrorResponse>>(numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGestionaAnemia>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGestionaAnemiaQueryKey(numeroCaso);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGestionaAnemia>>> = ({ signal }) => getGestionaAnemia(numeroCaso, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: numeroCaso !== null && numeroCaso !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGestionaAnemia>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetGestionaAnemiaQueryResult = NonNullable<Awaited<ReturnType<typeof getGestionaAnemia>>>
+export type GetGestionaAnemiaQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint for loading saved answers for a case.
+ * @summary Load saved Gestiona anemia answers
+ */
+export function useGetGestionaAnemia<TData = Awaited<ReturnType<typeof getGestionaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGestionaAnemia>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGestionaAnemia>>,
+          TError,
+          Awaited<ReturnType<typeof getGestionaAnemia>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint for loading saved answers for a case.
+ * @summary Load saved Gestiona anemia answers
+ */
+export function useGetGestionaAnemia<TData = Awaited<ReturnType<typeof getGestionaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGestionaAnemia>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGestionaAnemia>>,
+          TError,
+          Awaited<ReturnType<typeof getGestionaAnemia>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint for loading saved answers for a case.
+ * @summary Load saved Gestiona anemia answers
+ */
+export function useGetGestionaAnemia<TData = Awaited<ReturnType<typeof getGestionaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGestionaAnemia>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint for loading saved answers for a case.
+ * @summary Load saved Gestiona anemia answers
+ */
+export function useGetGestionaAnemia<TData = Awaited<ReturnType<typeof getGestionaAnemia>>, TError = ErrorType<ErrorResponse>>(
+ numeroCaso: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGestionaAnemia>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetGestionaAnemiaQueryOptions(numeroCaso,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpsertGestionaAnemiaUrl = (numeroCaso: string,) => {
+
+
+
+
+  return `/api/casos/${numeroCaso}/gestiona-anemia`
+}
+
+/**
+ * Development-only endpoint for saving answers for a case.
+ * @summary Save Gestiona anemia answers
+ */
+export const upsertGestionaAnemia = async (numeroCaso: string,
+    gestionaAnemiaInput: GestionaAnemiaInput, options?: Parameters<typeof customFetch>[1]): Promise<GestionaAnemia> => {
+
+  return customFetch<GestionaAnemia>(getUpsertGestionaAnemiaUrl(numeroCaso),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(gestionaAnemiaInput)
+  }
+);}
+
+
+
+
+
+export const getUpsertGestionaAnemiaMutationKey = () => ['upsertGestionaAnemia'] as const;
+
+export const getUpsertGestionaAnemiaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertGestionaAnemia>>, TError,UpsertGestionaAnemiaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertGestionaAnemia>>, TError,UpsertGestionaAnemiaMutationVariables, TContext> => {
+
+const mutationKey = getUpsertGestionaAnemiaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertGestionaAnemia>>, UpsertGestionaAnemiaMutationVariables> = (props) => {
+          const {numeroCaso,data} = props ?? {};
+
+          return  upsertGestionaAnemia(numeroCaso,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertGestionaAnemiaMutationResult = NonNullable<Awaited<ReturnType<typeof upsertGestionaAnemia>>>
+    export type UpsertGestionaAnemiaMutationBody = BodyType<GestionaAnemiaInput>
+    export type UpsertGestionaAnemiaMutationError = ErrorType<ErrorResponse>
+    export type UpsertGestionaAnemiaMutationVariables = {numeroCaso: string;data: BodyType<GestionaAnemiaInput>}
+
+    /**
+ * Development-only endpoint for saving answers for a case.
+ * @summary Save Gestiona anemia answers
+ */
+export const useUpsertGestionaAnemia = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertGestionaAnemia>>, TError,UpsertGestionaAnemiaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof upsertGestionaAnemia>>,
+        TError,
+        UpsertGestionaAnemiaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpsertGestionaAnemiaMutationOptions(options), queryClient);
     }
 
 export const getListAcompanaAnemiaUrl = (numeroCaso: string,) => {

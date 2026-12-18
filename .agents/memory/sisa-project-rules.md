@@ -15,8 +15,8 @@ description: Standing build-pace rule and Sistemas Analíticos Brand Book palett
   **Why:** The user chose participant records as the phone source for case follow-up.
   **How to apply:** Keep Padrón phone values reusable in Detecta; store them on Casos and show the apoderado number for minors.
 
-- Keep participant case and Acompaña response persistence development-only until the user approves production data handling.
-  **Why:** The user chose a development-only prototype approach for participant case records, and Acompaña answers can contain health information.
+- Keep participant case and Gestiona/Acompaña response persistence development-only until the user approves production data handling.
+  **Why:** These case and follow-up answers can contain health information, and the user has not approved production data handling.
   **How to apply:** Guard these API routes to development and do not add a production data path without explicit approval.
 
 - Keep Administración Cliente CRUD endpoints development-only until the app has access control.

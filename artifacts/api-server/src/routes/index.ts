@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import casosRouter from "./casos";
 import acompanaAnemiaRouter from "./acompanaAnemia";
+import gestionaAnemiaRouter from "./gestionaAnemia";
 import healthRouter from "./health";
 import clientesRouter from "./clientes";
 import unidadesRouter from "./unidades";
@@ -18,6 +19,7 @@ const router: IRouter = Router();
 router.use(healthRouter);
 router.use(casosRouter);
 router.use(acompanaAnemiaRouter);
+router.use(gestionaAnemiaRouter);
 router.use(clientesRouter);
 router.use(unidadesRouter);
 router.use(programasRouter);

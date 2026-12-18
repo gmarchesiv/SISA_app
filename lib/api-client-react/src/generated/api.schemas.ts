@@ -675,6 +675,87 @@ export interface AcompanaAnemiaInput {
   otroMedicamento: string | null;
 }
 
+export interface GestionaAnemia {
+  /** @pattern ^CASO-\d{6,}$ */
+  numeroCaso: string;
+  existe: boolean;
+  /** @nullable */
+  responsableId: number | null;
+  /** @nullable */
+  responsableNombre: string | null;
+  /** @nullable */
+  contactoLlamada: string | null;
+  /** @nullable */
+  segundoContacto: string | null;
+  /** @nullable */
+  asistioEstablecimiento: string | null;
+  /** @nullable */
+  establecimientoDestino: string | null;
+  /** @nullable */
+  responsableReceptor: string | null;
+  /** @nullable */
+  fechaAtencionDestino: string | null;
+  /** @nullable */
+  recibioSuplementacion: string | null;
+  /** @nullable */
+  tipoSuplementacion: string | null;
+  /** @nullable */
+  otroTipoSuplementacion: string | null;
+  /** @nullable */
+  quienEntrega: string | null;
+  /** @nullable */
+  otroQuienEntrega: string | null;
+  /** @nullable */
+  fechaInicioSuplementacion: string | null;
+  /** @nullable */
+  motivoNoAcudio: string | null;
+  /** @nullable */
+  motivoCierreGestiona: string | null;
+  /** @nullable */
+  observacionesGestiona: string | null;
+  faseGestionaCerrada: boolean;
+  faseAcompanaCerrada: boolean;
+}
+
+export interface GestionaAnemiaInput {
+  /** @nullable */
+  responsableId: number | null;
+  /** @nullable */
+  responsableNombre: string | null;
+  /** @nullable */
+  contactoLlamada: string | null;
+  /** @nullable */
+  segundoContacto: string | null;
+  /** @nullable */
+  asistioEstablecimiento: string | null;
+  /** @nullable */
+  establecimientoDestino: string | null;
+  /** @nullable */
+  responsableReceptor: string | null;
+  /** @nullable */
+  fechaAtencionDestino: string | null;
+  /** @nullable */
+  recibioSuplementacion: string | null;
+  /** @nullable */
+  tipoSuplementacion: string | null;
+  /** @nullable */
+  otroTipoSuplementacion: string | null;
+  /** @nullable */
+  quienEntrega: string | null;
+  /** @nullable */
+  otroQuienEntrega: string | null;
+  /** @nullable */
+  fechaInicioSuplementacion: string | null;
+  /** @nullable */
+  motivoNoAcudio: string | null;
+  /** @nullable */
+  motivoCierreGestiona: string | null;
+  /** @nullable */
+  observacionesGestiona: string | null;
+  faseGestionaCerrada: boolean;
+  faseAcompanaCerrada: boolean;
+}
+
 export interface ErrorResponse {
   error: string;
 }

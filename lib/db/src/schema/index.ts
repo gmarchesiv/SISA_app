@@ -19,6 +19,7 @@
 
 export * from "./casos";
 export * from "./acompanaAnemia";
+export * from "./gestionaAnemia";
 export * from "./cliente";
 export * from "./departamento";
 export * from "./provincia";

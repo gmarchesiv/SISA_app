@@ -1,16 +1,29 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
 import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type FormEvent,
+} from 'react';
+import {
+  getGetGestionaAnemiaQueryKey,
+  type GestionaAnemia,
+  type GestionaAnemiaInput,
   useListEstablecimientos,
   useListResponsables,
+  useGetGestionaAnemia,
+  useUpsertGestionaAnemia,
   type Caso,
   type Responsable,
 } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   ChevronDown,
   ClipboardList,
   Droplet,
   HeartPulse,
+  Pencil,
   Search,
   Stethoscope,
   Thermometer,
@@ -54,6 +67,7 @@ export default function GestionaView({
 }: GestionaViewProps) {
   const { data: establecimientos = [] } = useListEstablecimientos();
   const responsablesQuery = useListResponsables();
+  const queryClient = useQueryClient();
   const [casoEnGestion, setCasoEnGestion] = useState<Caso | null>(null);
   const [responsableQuery, setResponsableQuery] = useState('');
   const [responsableMenuOpen, setResponsableMenuOpen] = useState(false);
@@ -81,6 +95,15 @@ export default function GestionaView({
   const [observacionesGestiona, setObservacionesGestiona] = useState('');
   const [faseGestionaCerrada, setFaseGestionaCerrada] = useState(false);
   const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
+  const [editandoRespuestas, setEditandoRespuestas] = useState(false);
+  const [errorGuardadoGestiona, setErrorGuardadoGestiona] = useState('');
+  const [estadoGuardadoGestiona, setEstadoGuardadoGestiona] = useState('');
+  const respuestasGestionaQuery = useGetGestionaAnemia(
+    casoEnGestion?.numeroCaso ?? '',
+    { query: { enabled: Boolean(casoEnGestion) } },
+  );
+  const guardarRespuestasGestiona = useUpsertGestionaAnemia();
+  const casoHidratadoRef = useRef<string | null>(null);
   const responsableDropdownRef = useRef<HTMLDivElement>(null);
   const currentSubItem =
     GESTIONA_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
@@ -100,11 +123,168 @@ export default function GestionaView({
   }, []);
 
   const responsables = responsablesQuery.data ?? [];
+  function aplicarRespuestasGestiona(respuestas: GestionaAnemia) {
+    const responsable = respuestas.responsableId
+      ? responsables.find((item) => item.id === respuestas.responsableId) ??
+        null
+      : null;
+    setSelectedResponsable(responsable);
+    setResponsableQuery(
+      responsable
+        ? `${responsable.nombre} ${responsable.apellido}`
+        : (respuestas.responsableNombre ?? ''),
+    );
+    setContactoLlamada(respuestas.contactoLlamada);
+    setSegundoContacto(respuestas.segundoContacto);
+    setAsistioEstablecimiento(respuestas.asistioEstablecimiento);
+    setEstablecimientoDestino(respuestas.establecimientoDestino ?? '');
+    setResponsableReceptor(respuestas.responsableReceptor ?? '');
+    setFechaAtencionDestino(respuestas.fechaAtencionDestino ?? '');
+    setRecibioSuplementacion(respuestas.recibioSuplementacion);
+    setTipoSuplementacion(respuestas.tipoSuplementacion ?? '');
+    setOtroTipoSuplementacion(respuestas.otroTipoSuplementacion ?? '');
+    setQuienEntrega(respuestas.quienEntrega ?? '');
+    setOtroQuienEntrega(respuestas.otroQuienEntrega ?? '');
+    setFechaInicioSuplementacion(respuestas.fechaInicioSuplementacion ?? '');
+    setMotivoNoAcudio(respuestas.motivoNoAcudio ?? '');
+    setMotivoCierreGestiona(respuestas.motivoCierreGestiona ?? '');
+    setObservacionesGestiona(respuestas.observacionesGestiona ?? '');
+    setFaseGestionaCerrada(respuestas.faseGestionaCerrada);
+    setFaseAcompanaCerrada(respuestas.faseAcompanaCerrada);
+  }
+
+  useEffect(() => {
+    const respuestas = respuestasGestionaQuery.data;
+    if (
+      !respuestas ||
+      respuestas.numeroCaso !== casoEnGestion?.numeroCaso ||
+      casoHidratadoRef.current === respuestas.numeroCaso
+    ) {
+      return;
+    }
+
+    aplicarRespuestasGestiona(respuestas);
+    setEditandoRespuestas(false);
+    setErrorGuardadoGestiona('');
+    setEstadoGuardadoGestiona('');
+    casoHidratadoRef.current = respuestas.numeroCaso;
+  }, [
+    casoEnGestion?.numeroCaso,
+    respuestasGestionaQuery.data,
+    responsables,
+  ]);
+
+  useEffect(() => {
+    const respuestas = respuestasGestionaQuery.data;
+    if (
+      editandoRespuestas ||
+      !respuestas ||
+      respuestas.numeroCaso !== casoEnGestion?.numeroCaso ||
+      respuestas.responsableId === null
+    ) {
+      return;
+    }
+    const responsable = responsables.find(
+      (item) => item.id === respuestas.responsableId,
+    );
+    if (responsable) {
+      setSelectedResponsable(responsable);
+      setResponsableQuery(`${responsable.nombre} ${responsable.apellido}`);
+    }
+  }, [
+    casoEnGestion?.numeroCaso,
+    editandoRespuestas,
+    respuestasGestionaQuery.data,
+    responsables,
+  ]);
+
   const filteredResponsables = responsables.filter((responsable) =>
     `${responsable.nombre} ${responsable.apellido}`
       .toLowerCase()
       .includes(responsableQuery.trim().toLowerCase()),
   );
+
+  function seleccionarCaso(caso: Caso) {
+    setCasoEnGestion(caso);
+    casoHidratadoRef.current = null;
+    setEditandoRespuestas(false);
+    setErrorGuardadoGestiona('');
+    setEstadoGuardadoGestiona('');
+    setContactoLlamada(null);
+    setSegundoContacto(null);
+    setAsistioEstablecimiento(null);
+    setEstablecimientoDestino('');
+    setResponsableReceptor('');
+    setFechaAtencionDestino('');
+    setRecibioSuplementacion(null);
+    setTipoSuplementacion('');
+    setOtroTipoSuplementacion('');
+    setQuienEntrega('');
+    setOtroQuienEntrega('');
+    setFechaInicioSuplementacion('');
+    setMotivoNoAcudio('');
+    setMotivoCierreGestiona('');
+    setObservacionesGestiona('');
+    setSelectedResponsable(null);
+    setResponsableQuery('');
+    setFaseGestionaCerrada(false);
+    setFaseAcompanaCerrada(false);
+  }
+
+  function cancelarEdicionGestiona() {
+    if (respuestasGestionaQuery.data) {
+      aplicarRespuestasGestiona(respuestasGestionaQuery.data);
+    }
+    setEditandoRespuestas(false);
+    setErrorGuardadoGestiona('');
+    setEstadoGuardadoGestiona('');
+  }
+
+  async function guardarGestiona(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!casoEnGestion || !editandoRespuestas) return;
+
+    const data: GestionaAnemiaInput = {
+      responsableId: selectedResponsable?.id ?? null,
+      responsableNombre: responsableQuery.trim() || null,
+      contactoLlamada,
+      segundoContacto,
+      asistioEstablecimiento,
+      establecimientoDestino: establecimientoDestino || null,
+      responsableReceptor: responsableReceptor || null,
+      fechaAtencionDestino: fechaAtencionDestino || null,
+      recibioSuplementacion,
+      tipoSuplementacion: tipoSuplementacion || null,
+      otroTipoSuplementacion: otroTipoSuplementacion || null,
+      quienEntrega: quienEntrega || null,
+      otroQuienEntrega: otroQuienEntrega || null,
+      fechaInicioSuplementacion: fechaInicioSuplementacion || null,
+      motivoNoAcudio: motivoNoAcudio || null,
+      motivoCierreGestiona: motivoCierreGestiona || null,
+      observacionesGestiona: observacionesGestiona || null,
+      faseGestionaCerrada,
+      faseAcompanaCerrada,
+    };
+
+    setErrorGuardadoGestiona('');
+    setEstadoGuardadoGestiona('');
+    try {
+      const saved = await guardarRespuestasGestiona.mutateAsync({
+        numeroCaso: casoEnGestion.numeroCaso,
+        data,
+      });
+      queryClient.setQueryData(
+        getGetGestionaAnemiaQueryKey(casoEnGestion.numeroCaso),
+        saved,
+      );
+      setEditandoRespuestas(false);
+      setEstadoGuardadoGestiona('Respuestas guardadas.');
+    } catch {
+      setErrorGuardadoGestiona(
+        'No se pudieron guardar las respuestas. Intente nuevamente.',
+      );
+    }
+  }
 
   if (casoEnGestion) {
     const nombreParticipante =
@@ -175,7 +355,7 @@ export default function GestionaView({
         className="w-full max-w-5xl mx-auto flex-1 flex flex-col"
       >
         <form
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => void guardarGestiona(event)}
           className="overflow-hidden rounded-2xl border border-[#000077]/14 bg-white shadow-[0_8px_30px_-14px_rgba(0,0,119,0.12)]"
         >
           <div
@@ -194,29 +374,80 @@ export default function GestionaView({
                 {fichaTitle}
               </h1>
             </div>
-            <div className="rounded-lg border border-[#000077]/10 bg-[#000077]/[0.03] px-3.5 py-2 text-xs text-[#4D4D51] sm:text-sm">
-              <p
-                data-testid="text-participante-en-gestion"
-                className="font-semibold text-[#000077]"
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                data-testid="button-editar-respuestas-gestiona"
+                disabled={
+                  !respuestasGestionaQuery.data ||
+                  respuestasGestionaQuery.isFetching ||
+                  guardarRespuestasGestiona.isPending
+                }
+                onClick={() => {
+                  if (editandoRespuestas) {
+                    cancelarEdicionGestiona();
+                  } else {
+                    setEditandoRespuestas(true);
+                    setEstadoGuardadoGestiona('');
+                  }
+                }}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#000077]/20 px-3.5 py-2 text-sm font-medium text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05] disabled:cursor-wait disabled:opacity-50"
               >
-                {nombreParticipante}
-              </p>
-              <p
-                data-testid="text-edad-participante-en-gestion"
-                className="text-xs text-[#4D4D51]/80"
-              >
-                {edad}
-              </p>
-              <p
-                data-testid="text-telefono-seguimiento"
-                className="mt-1 text-xs text-[#4D4D51]"
-              >
-                {etiquetaTelefono}: {telefonoSeguimiento || 'No registrado'}
-              </p>
+                {editandoRespuestas ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>
+                  {editandoRespuestas ? 'Cancelar edición' : 'Editar respuestas'}
+                </span>
+              </button>
+              <div className="rounded-lg border border-[#000077]/10 bg-[#000077]/[0.03] px-3.5 py-2 text-xs text-[#4D4D51] sm:text-sm">
+                <p
+                  data-testid="text-participante-en-gestion"
+                  className="font-semibold text-[#000077]"
+                >
+                  {nombreParticipante}
+                </p>
+                <p
+                  data-testid="text-edad-participante-en-gestion"
+                  className="text-xs text-[#4D4D51]/80"
+                >
+                  {edad}
+                </p>
+                <p
+                  data-testid="text-telefono-seguimiento"
+                  className="mt-1 text-xs text-[#4D4D51]"
+                >
+                  {etiquetaTelefono}: {telefonoSeguimiento || 'No registrado'}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-7 p-6 sm:p-8">
+          {respuestasGestionaQuery.isLoading && (
+            <p role="status" className="px-6 pt-5 text-sm text-[#4D4D51] sm:px-8">
+              Cargando respuestas guardadas…
+            </p>
+          )}
+          {respuestasGestionaQuery.isError && (
+            <div className="space-y-2 px-6 pt-5 sm:px-8">
+              <p role="alert" className="text-sm font-medium text-[#9B1C1C]">
+                No se pudieron cargar las respuestas guardadas.
+              </p>
+              <button
+                type="button"
+                onClick={() => void respuestasGestionaQuery.refetch()}
+                className="text-sm font-semibold text-[#1367FF] underline underline-offset-2"
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
+          <fieldset
+            disabled={!editandoRespuestas || !respuestasGestionaQuery.data}
+            className="m-0 min-w-0 space-y-7 border-0 p-6 sm:p-8"
+          >
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold text-[#000077] sm:text-base">
                 1. Nombre del responsable
@@ -1010,7 +1241,41 @@ export default function GestionaView({
                 Caso en estado pendiente
               </p>
             )}
-          </div>
+          </fieldset>
+          {errorGuardadoGestiona && (
+            <p role="alert" className="px-6 pb-2 text-sm font-medium text-[#9B1C1C] sm:px-8">
+              {errorGuardadoGestiona}
+            </p>
+          )}
+          {estadoGuardadoGestiona && (
+            <p role="status" className="px-6 pb-2 text-sm font-medium text-[#000077] sm:px-8">
+              {estadoGuardadoGestiona}
+            </p>
+          )}
+          {editandoRespuestas && (
+            <div className="flex flex-wrap justify-end gap-2 px-6 pb-6 sm:px-8">
+              <button
+                type="button"
+                onClick={cancelarEdicionGestiona}
+                disabled={guardarRespuestasGestiona.isPending}
+                className="min-h-10 rounded-lg px-4 text-sm font-semibold text-[#4D4D51] transition-colors hover:bg-[#000077]/5 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  guardarRespuestasGestiona.isPending ||
+                  !respuestasGestionaQuery.data
+                }
+                className="min-h-10 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-wait disabled:opacity-60"
+              >
+                {guardarRespuestasGestiona.isPending
+                  ? 'Guardando…'
+                  : 'Guardar respuestas'}
+              </button>
+            </div>
+          )}
         </form>
       </section>
     );
@@ -1041,7 +1306,7 @@ export default function GestionaView({
         </div>
         <div className="flex-1">
           {currentSubItem.id === 'anemia' && (
-            <GestionaAnemiaLookup onManageCase={setCasoEnGestion} />
+            <GestionaAnemiaLookup onManageCase={seleccionarCaso} />
           )}
         </div>
       </section>

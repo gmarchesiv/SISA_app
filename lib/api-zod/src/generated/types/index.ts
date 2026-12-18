@@ -35,6 +35,8 @@ export * from './establecimiento';
 export * from './establecimientoInput';
 export * from './establecimientos';
 export * from './establecimientoUpdate';
+export * from './gestionaAnemia';
+export * from './gestionaAnemiaInput';
 export * from './healthStatus';
 export * from './participante';
 export * from './participanteConsentimiento';

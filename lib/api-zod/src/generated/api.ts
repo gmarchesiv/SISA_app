@@ -1079,6 +1079,106 @@ export const UpdateCasoResponse = zod.object({
 
 
 /**
+ * Development-only endpoint for loading saved answers for a case.
+ * @summary Load saved Gestiona anemia answers
+ */
+export const getGestionaAnemiaPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+
+
+export const GetGestionaAnemiaParams = zod.object({
+  "numeroCaso": zod.coerce.string().regex(getGestionaAnemiaPathNumeroCasoRegExp)
+})
+
+export const getGestionaAnemiaResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+
+
+export const GetGestionaAnemiaResponse = zod.object({
+  "numeroCaso": zod.string().regex(getGestionaAnemiaResponseNumeroCasoRegExp),
+  "existe": zod.boolean(),
+  "responsableId": zod.int().nullable(),
+  "responsableNombre": zod.string().nullable(),
+  "contactoLlamada": zod.string().nullable(),
+  "segundoContacto": zod.string().nullable(),
+  "asistioEstablecimiento": zod.string().nullable(),
+  "establecimientoDestino": zod.string().nullable(),
+  "responsableReceptor": zod.string().nullable(),
+  "fechaAtencionDestino": zod.string().nullable(),
+  "recibioSuplementacion": zod.string().nullable(),
+  "tipoSuplementacion": zod.string().nullable(),
+  "otroTipoSuplementacion": zod.string().nullable(),
+  "quienEntrega": zod.string().nullable(),
+  "otroQuienEntrega": zod.string().nullable(),
+  "fechaInicioSuplementacion": zod.string().nullable(),
+  "motivoNoAcudio": zod.string().nullable(),
+  "motivoCierreGestiona": zod.string().nullable(),
+  "observacionesGestiona": zod.string().nullable(),
+  "faseGestionaCerrada": zod.boolean(),
+  "faseAcompanaCerrada": zod.boolean()
+})
+
+
+/**
+ * Development-only endpoint for saving answers for a case.
+ * @summary Save Gestiona anemia answers
+ */
+export const upsertGestionaAnemiaPathNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+
+
+export const UpsertGestionaAnemiaParams = zod.object({
+  "numeroCaso": zod.coerce.string().regex(upsertGestionaAnemiaPathNumeroCasoRegExp)
+})
+
+export const UpsertGestionaAnemiaBody = zod.object({
+  "responsableId": zod.int().nullable(),
+  "responsableNombre": zod.string().nullable(),
+  "contactoLlamada": zod.string().nullable(),
+  "segundoContacto": zod.string().nullable(),
+  "asistioEstablecimiento": zod.string().nullable(),
+  "establecimientoDestino": zod.string().nullable(),
+  "responsableReceptor": zod.string().nullable(),
+  "fechaAtencionDestino": zod.string().nullable(),
+  "recibioSuplementacion": zod.string().nullable(),
+  "tipoSuplementacion": zod.string().nullable(),
+  "otroTipoSuplementacion": zod.string().nullable(),
+  "quienEntrega": zod.string().nullable(),
+  "otroQuienEntrega": zod.string().nullable(),
+  "fechaInicioSuplementacion": zod.string().nullable(),
+  "motivoNoAcudio": zod.string().nullable(),
+  "motivoCierreGestiona": zod.string().nullable(),
+  "observacionesGestiona": zod.string().nullable(),
+  "faseGestionaCerrada": zod.boolean(),
+  "faseAcompanaCerrada": zod.boolean()
+})
+
+export const upsertGestionaAnemiaResponseNumeroCasoRegExp = new RegExp('^CASO-\\d{6,}$');
+
+
+export const UpsertGestionaAnemiaResponse = zod.object({
+  "numeroCaso": zod.string().regex(upsertGestionaAnemiaResponseNumeroCasoRegExp),
+  "existe": zod.boolean(),
+  "responsableId": zod.int().nullable(),
+  "responsableNombre": zod.string().nullable(),
+  "contactoLlamada": zod.string().nullable(),
+  "segundoContacto": zod.string().nullable(),
+  "asistioEstablecimiento": zod.string().nullable(),
+  "establecimientoDestino": zod.string().nullable(),
+  "responsableReceptor": zod.string().nullable(),
+  "fechaAtencionDestino": zod.string().nullable(),
+  "recibioSuplementacion": zod.string().nullable(),
+  "tipoSuplementacion": zod.string().nullable(),
+  "otroTipoSuplementacion": zod.string().nullable(),
+  "quienEntrega": zod.string().nullable(),
+  "otroQuienEntrega": zod.string().nullable(),
+  "fechaInicioSuplementacion": zod.string().nullable(),
+  "motivoNoAcudio": zod.string().nullable(),
+  "motivoCierreGestiona": zod.string().nullable(),
+  "observacionesGestiona": zod.string().nullable(),
+  "faseGestionaCerrada": zod.boolean(),
+  "faseAcompanaCerrada": zod.boolean()
+})
+
+
+/**
  * Development-only endpoint for listing saved visit answers for a case.
  * @summary List saved antiparasitic treatment answers
  */
