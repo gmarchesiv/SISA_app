@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import GestionaAnemiaLookup from '@/components/sections/GestionaAnemiaLookup';
+import { usePadronRecords } from '@/components/sections/usePadronRecords';
 
 export type GestionaSubSectionId =
   | 'anemia'
@@ -65,6 +66,7 @@ export default function GestionaView({
   onSelectSubSection,
   onContinueAcompanaAnemia,
 }: GestionaViewProps) {
+  const { participantes, apoderados } = usePadronRecords();
   const { data: establecimientos = [] } = useListEstablecimientos();
   const responsablesQuery = useListResponsables();
   const queryClient = useQueryClient();
@@ -1306,7 +1308,11 @@ export default function GestionaView({
         </div>
         <div className="flex-1">
           {currentSubItem.id === 'anemia' && (
-            <GestionaAnemiaLookup onManageCase={seleccionarCaso} />
+            <GestionaAnemiaLookup
+              onManageCase={seleccionarCaso}
+              participantes={participantes}
+              apoderados={apoderados}
+            />
           )}
         </div>
       </section>
