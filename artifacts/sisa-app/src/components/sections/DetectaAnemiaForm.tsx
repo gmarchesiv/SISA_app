@@ -19,7 +19,7 @@ import {
   usePadronRecords,
   type ApoderadoRecord,
   type ParticipanteRecord,
-} from '@/components/sections/PadronRecordsContext';
+} from '@/components/sections/usePadronRecords';
 
 function calculateAge(isoDate: string): number | null {
   if (!isoDate) return null;

@@ -1,9 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useMemo,
-  type ReactNode,
-} from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getListApoderadosQueryKey,
@@ -13,46 +8,11 @@ import {
   useUpdateApoderado,
   useUpdateParticipante,
 } from '@workspace/api-client-react';
-
-export interface ApoderadoRecord {
-  id: string;
-  dni: string;
-  apellidos: string;
-  nombres: string;
-  telefono: string;
-  correo: string;
-}
-
-export interface ParticipanteRecord {
-  id: string;
-  dni: string;
-  fechaNacimiento: string;
-  apoderadoId: string | null;
-  apellidos: string;
-  nombres: string;
-  sexo: 'Masculino' | 'Femenino';
-  gestante: 'Sí' | 'No';
-  telefono: string;
-  correo: string | null;
-  direccion: string | null;
-  idDepartamento: number | null;
-  idProvincia: number | null;
-  idDistrito: number | null;
-  idUnidad: number | null;
-}
-
-interface PadronRecordsValue {
-  apoderados: ApoderadoRecord[];
-  apoderadosLoading: boolean;
-  apoderadosError: string | null;
-  participantes: ParticipanteRecord[];
-  participantesLoading: boolean;
-  participantesError: string | null;
-  updateApoderadoPhone: (id: string, telefono: string) => Promise<void>;
-  updateParticipantePhone: (id: string, telefono: string) => Promise<void>;
-}
-
-const PadronRecordsContext = createContext<PadronRecordsValue | null>(null);
+import {
+  PadronRecordsContext,
+  type ApoderadoRecord,
+  type ParticipanteRecord,
+} from '@/components/sections/usePadronRecords';
 
 export function PadronRecordsProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -144,12 +104,4 @@ export function PadronRecordsProvider({ children }: { children: ReactNode }) {
       {children}
     </PadronRecordsContext.Provider>
   );
-}
-
-export function usePadronRecords() {
-  const context = useContext(PadronRecordsContext);
-  if (!context) {
-    throw new Error('usePadronRecords must be used inside PadronRecordsProvider');
-  }
-  return context;
 }

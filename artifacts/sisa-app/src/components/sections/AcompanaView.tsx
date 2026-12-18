@@ -24,7 +24,7 @@ import AcompanaAlimentacionHigiene from '@/components/sections/AcompanaAlimentac
 import AcompanaSituacionHogar from '@/components/sections/AcompanaSituacionHogar';
 import AcompanaAccionesSeguimiento from '@/components/sections/AcompanaAccionesSeguimiento';
 import AcompanaCierrePlan from '@/components/sections/AcompanaCierrePlan';
-import { usePadronRecords } from '@/components/sections/PadronRecordsContext';
+import { usePadronRecords } from '@/components/sections/usePadronRecords';
 
 export type AcompanaSubSectionId =
   | 'anemia'
