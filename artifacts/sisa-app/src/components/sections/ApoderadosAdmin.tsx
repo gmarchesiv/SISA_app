@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { z } from 'zod/v4';
 import {
   getListApoderadosQueryKey,
@@ -54,6 +54,34 @@ const apoderadoFormSchema = z.object({
 
 type ApoderadoFormValues = z.infer<typeof apoderadoFormSchema>;
 
+interface ApoderadoSearchValues {
+  nDocumento: string;
+  apellidos: string;
+  nombres: string;
+  telefono: string;
+  correo: string;
+}
+
+const EMPTY_SEARCH: ApoderadoSearchValues = {
+  nDocumento: '',
+  apellidos: '',
+  nombres: '',
+  telefono: '',
+  correo: '',
+};
+
+const SEARCH_FIELDS: Array<{
+  name: keyof ApoderadoSearchValues;
+  label: string;
+  type: 'text' | 'tel' | 'email';
+}> = [
+  { name: 'nDocumento', label: 'Nª Documento', type: 'text' },
+  { name: 'apellidos', label: 'Apellidos', type: 'text' },
+  { name: 'nombres', label: 'Nombres', type: 'text' },
+  { name: 'telefono', label: 'Teléfono', type: 'tel' },
+  { name: 'correo', label: 'Correo', type: 'email' },
+];
+
 const EMPTY_FORM: ApoderadoFormValues = {
   nDocumento: '',
   apellidos: '',
@@ -95,22 +123,60 @@ export default function ApoderadosAdmin() {
   const updateApoderado = useUpdateApoderado();
   const deleteApoderado = useDeleteApoderado();
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [showSearchDialog, setShowSearchDialog] = useState(false);
+  const [searchCriteria, setSearchCriteria] =
+    useState<ApoderadoSearchValues | null>(null);
+  const [searchError, setSearchError] = useState('');
   const [dialogError, setDialogError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const form = useForm<ApoderadoFormValues>({
     resolver: zodResolver(apoderadoFormSchema),
     defaultValues: EMPTY_FORM,
   });
+  const searchForm = useForm<ApoderadoSearchValues>({
+    defaultValues: EMPTY_SEARCH,
+  });
 
   const apoderados = apoderadosQuery.data ?? [];
   const saving = createApoderado.isPending || updateApoderado.isPending;
   const deleting = deleteApoderado.isPending;
+  const searchResults = searchCriteria
+    ? apoderados.filter((apoderado) => {
+        const matches = (value: string | null, query: string) =>
+          !query.trim() ||
+          (value ?? '').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+        return (
+          matches(apoderado.nDocumento, searchCriteria.nDocumento) &&
+          matches(apoderado.apellidos, searchCriteria.apellidos) &&
+          matches(apoderado.nombres, searchCriteria.nombres) &&
+          matches(apoderado.telefono, searchCriteria.telefono) &&
+          matches(apoderado.correo, searchCriteria.correo)
+        );
+      })
+    : [];
 
   function openCreateDialog() {
     form.reset(EMPTY_FORM);
     setDialogError('');
     setStatusMessage('');
     setDialog({ type: 'create' });
+  }
+
+  function openSearchDialog() {
+    searchForm.reset(EMPTY_SEARCH);
+    setSearchError('');
+    setStatusMessage('');
+    setShowSearchDialog(true);
+  }
+
+  function submitSearch(values: ApoderadoSearchValues) {
+    if (!Object.values(values).some((value) => value.trim() !== '')) {
+      setSearchError('Ingrese al menos un criterio para buscar.');
+      return;
+    }
+    setSearchError('');
+    setSearchCriteria(values);
+    setShowSearchDialog(false);
   }
 
   function openEditDialog(apoderado: Apoderado) {
@@ -157,6 +223,7 @@ export default function ApoderadosAdmin() {
       await queryClient.invalidateQueries({
         queryKey: getListApoderadosQueryKey(),
       });
+      setSearchCriteria(null);
       closeDialog();
     } catch (error) {
       setDialogError(getErrorMessage(error, 'No se pudo guardar el apoderado.'));
@@ -173,6 +240,7 @@ export default function ApoderadosAdmin() {
         queryKey: getListApoderadosQueryKey(),
       });
       setStatusMessage('Apoderado eliminado.');
+      setSearchCriteria(null);
       closeDialog();
     } catch (error) {
       setDialogError(getErrorMessage(error, 'No se pudo eliminar el apoderado.'));
@@ -181,24 +249,35 @@ export default function ApoderadosAdmin() {
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="space-y-4">
+        <div className="text-center">
           <h2 className="font-[Montserrat] text-base font-bold text-[#000077]">
             Apoderados registrados
           </h2>
           <p className="mt-1 text-sm text-[#4D4D51]">
-            Administre los datos de contacto de los apoderados.
+            Busque un apoderado o añada un nuevo registro.
           </p>
         </div>
-        <button
-          type="button"
-          data-testid="button-add-apoderado"
-          onClick={openCreateDialog}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Añadir Apoderado
-        </button>
+        <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            data-testid="button-search-apoderado"
+            onClick={openSearchDialog}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#000077]/25 bg-white px-4 text-sm font-semibold text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05]"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            Buscar Apoderado
+          </button>
+          <button
+            type="button"
+            data-testid="button-add-apoderado"
+            onClick={openCreateDialog}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Añadir Apoderado
+          </button>
+        </div>
       </div>
 
       {statusMessage && (
@@ -231,15 +310,20 @@ export default function ApoderadosAdmin() {
           </button>
         </div>
       )}
-      {apoderadosQuery.isSuccess && apoderados.length === 0 && (
+      {searchCriteria && searchResults.length === 0 && (
         <p
           className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]"
-          data-testid="empty-apoderados"
+          data-testid="empty-resultados-apoderados"
         >
-          No hay apoderados registrados.
+          No se encontraron apoderados con esos criterios.
         </p>
       )}
-      {apoderadosQuery.isSuccess && apoderados.length > 0 && (
+      {searchCriteria && searchResults.length > 0 && (
+        <>
+        <p className="text-sm text-[#4D4D51]" role="status">
+          {searchResults.length}{' '}
+          {searchResults.length === 1 ? 'apoderado encontrado' : 'apoderados encontrados'}.
+        </p>
         <div className="overflow-x-auto rounded-xl border border-[#000077]/12 bg-white">
           <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
@@ -256,7 +340,7 @@ export default function ApoderadosAdmin() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#000077]/10">
-              {apoderados.map((apoderado) => (
+              {searchResults.map((apoderado) => (
                 <tr
                   key={apoderado.id}
                   data-testid={`row-apoderado-${apoderado.id}`}
@@ -299,6 +383,85 @@ export default function ApoderadosAdmin() {
               ))}
             </tbody>
           </table>
+        </div>
+        </>
+      )}
+
+      {showSearchDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#000077]/35 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowSearchDialog(false);
+              setSearchError('');
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="apoderado-search-title"
+            className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <h2
+              id="apoderado-search-title"
+              className="font-[Montserrat] text-lg font-bold text-[#000077]"
+            >
+              Buscar Apoderado
+            </h2>
+            <p className="mt-1 text-sm text-[#4D4D51]">
+              Complete uno o varios campos para filtrar los resultados.
+            </p>
+            <Form {...searchForm}>
+              <form
+                className="mt-5 space-y-4"
+                onSubmit={searchForm.handleSubmit(submitSearch)}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {SEARCH_FIELDS.map(({ name, label, type }) => (
+                    <label
+                      key={name}
+                      className="block text-sm font-semibold text-[#000077]"
+                    >
+                      {label}
+                      <input
+                        type={type}
+                        data-testid={`input-buscar-apoderado-${name}`}
+                        className={fieldClassName}
+                        {...searchForm.register(name)}
+                      />
+                    </label>
+                  ))}
+                </div>
+                {searchError && (
+                  <p className="text-sm text-[#FC7000]" role="alert">
+                    {searchError}
+                  </p>
+                )}
+                <div className="flex justify-end gap-3 pt-1">
+                  <button
+                    type="button"
+                    data-testid="button-cancel-search-apoderado"
+                    onClick={() => {
+                      setShowSearchDialog(false);
+                      setSearchError('');
+                    }}
+                    className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077]"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    data-testid="button-submit-search-apoderado"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                    Buscar
+                  </button>
+                </div>
+              </form>
+            </Form>
+          </section>
         </div>
       )}
 
