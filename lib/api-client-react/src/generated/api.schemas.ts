@@ -21,6 +21,141 @@ export interface ProgramaUpdate {
   programa?: string;
 }
 
+export type ParticipanteSexo = typeof ParticipanteSexo[keyof typeof ParticipanteSexo];
+
+
+export const ParticipanteSexo = {
+  Masculino: 'Masculino',
+  Femenino: 'Femenino',
+} as const;
+
+export type ParticipanteGestante = typeof ParticipanteGestante[keyof typeof ParticipanteGestante];
+
+
+export const ParticipanteGestante = {
+  Sí: 'Sí',
+  No: 'No',
+} as const;
+
+export interface Participante {
+  id: number;
+  nDocumento: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  fechaNacimiento: string;
+  /** @nullable */
+  idApoderado: number | null;
+  apellidos: string;
+  nombres: string;
+  sexo: ParticipanteSexo;
+  gestante: ParticipanteGestante;
+  /** @nullable */
+  telefono: string | null;
+  /** @nullable */
+  correo: string | null;
+}
+
+export type ParticipanteInputSexo = typeof ParticipanteInputSexo[keyof typeof ParticipanteInputSexo];
+
+
+export const ParticipanteInputSexo = {
+  Masculino: 'Masculino',
+  Femenino: 'Femenino',
+} as const;
+
+export type ParticipanteInputGestante = typeof ParticipanteInputGestante[keyof typeof ParticipanteInputGestante];
+
+
+export const ParticipanteInputGestante = {
+  Sí: 'Sí',
+  No: 'No',
+} as const;
+
+export interface ParticipanteInput {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  nDocumento: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  fechaNacimiento: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idApoderado: number | null;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  apellidos: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nombres: string;
+  sexo: ParticipanteInputSexo;
+  gestante: ParticipanteInputGestante;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  telefono: string | null;
+  /** @nullable */
+  correo: string | null;
+}
+
+export type ParticipanteUpdateSexo = typeof ParticipanteUpdateSexo[keyof typeof ParticipanteUpdateSexo];
+
+
+export const ParticipanteUpdateSexo = {
+  Masculino: 'Masculino',
+  Femenino: 'Femenino',
+} as const;
+
+export type ParticipanteUpdateGestante = typeof ParticipanteUpdateGestante[keyof typeof ParticipanteUpdateGestante];
+
+
+export const ParticipanteUpdateGestante = {
+  Sí: 'Sí',
+  No: 'No',
+} as const;
+
+export interface ParticipanteUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  nDocumento?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  fechaNacimiento?: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idApoderado?: number | null;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  apellidos?: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  nombres?: string;
+  sexo?: ParticipanteUpdateSexo;
+  gestante?: ParticipanteUpdateGestante;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  telefono?: string | null;
+  /** @nullable */
+  correo?: string | null;
+}
+
+export type Participantes = Participante[];
+
 export interface Apoderado {
   id: number;
   nDocumento: string;

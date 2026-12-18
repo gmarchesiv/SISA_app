@@ -1,0 +1,234 @@
+import { asc, eq } from "drizzle-orm";
+import { Router, type IRouter, type Request, type Response } from "express";
+import { db, participanteTable } from "@workspace/db";
+import {
+  CreateParticipanteBody,
+  CreateParticipanteResponse,
+  DeleteParticipanteParams,
+  ListParticipantesResponse,
+  UpdateParticipanteBody,
+  UpdateParticipanteParams,
+  UpdateParticipanteResponse,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+function isDevelopmentRequest(req: Request, res: Response): boolean {
+  if (process.env.NODE_ENV === "development") return true;
+
+  req.log.warn("Blocked development-only SISA participante API outside development");
+  res.status(404).json({
+    error: "Participante API is available only in development.",
+  });
+  return false;
+}
+
+function getPgErrorCode(error: unknown): string | null {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    const code = (error as { code?: unknown }).code;
+    return typeof code === "string" ? code : null;
+  }
+  return null;
+}
+
+function participanteResponseShape() {
+  return {
+    id: participanteTable.id,
+    nDocumento: participanteTable.nDocumento,
+    fechaNacimiento: participanteTable.fechaNacimiento,
+    idApoderado: participanteTable.idApoderado,
+    apellidos: participanteTable.apellidos,
+    nombres: participanteTable.nombres,
+    sexo: participanteTable.sexo,
+    gestante: participanteTable.gestante,
+    telefono: participanteTable.telefono,
+    correo: participanteTable.correo,
+  };
+}
+
+router.get("/participantes", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const participantes = await db
+    .select(participanteResponseShape())
+    .from(participanteTable)
+    .orderBy(asc(participanteTable.id));
+
+  res.json(ListParticipantesResponse.parse(participantes));
+});
+
+router.post("/participantes", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const parsed = CreateParticipanteBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Datos de participante inválidos." });
+    return;
+  }
+
+  const nDocumento = parsed.data.nDocumento.trim();
+  const apellidos = parsed.data.apellidos.trim();
+  const nombres = parsed.data.nombres.trim();
+  const telefono = parsed.data.telefono?.trim() || null;
+  const correo = parsed.data.correo?.trim() || null;
+
+  if (!nDocumento || !apellidos || !nombres) {
+    res.status(400).json({
+      error: "Nª Documento, apellidos y nombres son obligatorios.",
+    });
+    return;
+  }
+
+  try {
+    const [created] = await db
+      .insert(participanteTable)
+      .values({
+        nDocumento,
+        fechaNacimiento: parsed.data.fechaNacimiento,
+        idApoderado: parsed.data.idApoderado,
+        apellidos,
+        nombres,
+        sexo: parsed.data.sexo,
+        gestante: parsed.data.gestante,
+        telefono,
+        correo,
+      })
+      .returning(participanteResponseShape());
+
+    res.status(201).json(CreateParticipanteResponse.parse(created));
+  } catch (error) {
+    const code = getPgErrorCode(error);
+    if (code === "23505") {
+      res.status(409).json({
+        error: "Ya existe un participante con ese Nª Documento.",
+      });
+      return;
+    }
+    if (code === "23503") {
+      res.status(409).json({
+        error: "El apoderado seleccionado no existe.",
+      });
+      return;
+    }
+    throw error;
+  }
+});
+
+router.patch("/participantes/:id", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const params = UpdateParticipanteParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "ID de participante inválido." });
+    return;
+  }
+
+  const parsed = UpdateParticipanteBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Datos de actualización inválidos." });
+    return;
+  }
+
+  const updates: Partial<typeof participanteTable.$inferInsert> = {};
+  if (parsed.data.nDocumento !== undefined) {
+    const value = parsed.data.nDocumento.trim();
+    if (!value) {
+      res.status(400).json({ error: "El Nª Documento no puede estar vacío." });
+      return;
+    }
+    updates.nDocumento = value;
+  }
+  if (parsed.data.fechaNacimiento !== undefined) {
+    updates.fechaNacimiento = parsed.data.fechaNacimiento;
+  }
+  if (parsed.data.idApoderado !== undefined) {
+    updates.idApoderado = parsed.data.idApoderado;
+  }
+  if (parsed.data.apellidos !== undefined) {
+    const value = parsed.data.apellidos.trim();
+    if (!value) {
+      res.status(400).json({ error: "Los apellidos no pueden estar vacíos." });
+      return;
+    }
+    updates.apellidos = value;
+  }
+  if (parsed.data.nombres !== undefined) {
+    const value = parsed.data.nombres.trim();
+    if (!value) {
+      res.status(400).json({ error: "Los nombres no pueden estar vacíos." });
+      return;
+    }
+    updates.nombres = value;
+  }
+  if (parsed.data.sexo !== undefined) {
+    updates.sexo = parsed.data.sexo;
+  }
+  if (parsed.data.gestante !== undefined) {
+    updates.gestante = parsed.data.gestante;
+  }
+  if (parsed.data.telefono !== undefined) {
+    updates.telefono = parsed.data.telefono?.trim() || null;
+  }
+  if (parsed.data.correo !== undefined) {
+    updates.correo = parsed.data.correo?.trim() || null;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    res.status(400).json({ error: "No se proporcionaron cambios para guardar." });
+    return;
+  }
+
+  try {
+    const [updated] = await db
+      .update(participanteTable)
+      .set(updates)
+      .where(eq(participanteTable.id, params.data.id))
+      .returning(participanteResponseShape());
+
+    if (!updated) {
+      res.status(404).json({ error: "Participante no encontrado." });
+      return;
+    }
+
+    res.json(UpdateParticipanteResponse.parse(updated));
+  } catch (error) {
+    const code = getPgErrorCode(error);
+    if (code === "23505") {
+      res.status(409).json({
+        error: "Ya existe un participante con ese Nª Documento.",
+      });
+      return;
+    }
+    if (code === "23503") {
+      res.status(409).json({
+        error: "El apoderado seleccionado no existe.",
+      });
+      return;
+    }
+    throw error;
+  }
+});
+
+router.delete("/participantes/:id", async (req, res): Promise<void> => {
+  if (!isDevelopmentRequest(req, res)) return;
+
+  const params = DeleteParticipanteParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "ID de participante inválido." });
+    return;
+  }
+
+  const [deleted] = await db
+    .delete(participanteTable)
+    .where(eq(participanteTable.id, params.data.id))
+    .returning({ id: participanteTable.id });
+
+  if (!deleted) {
+    res.status(404).json({ error: "Participante no encontrado." });
+    return;
+  }
+
+  res.status(204).end();
+});
+
+export default router;

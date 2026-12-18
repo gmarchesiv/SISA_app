@@ -48,6 +48,10 @@ import type {
   EstablecimientoUpdate,
   Establecimientos,
   HealthStatus,
+  Participante,
+  ParticipanteInput,
+  ParticipanteUpdate,
+  Participantes,
   Programa,
   ProgramaUpdate,
   Programas,
@@ -909,6 +913,349 @@ export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas
 
 
 
+
+export const getListParticipantesUrl = () => {
+
+
+
+
+  return `/api/participantes`
+}
+
+/**
+ * Development-only endpoint; lists participant records stored in PostgreSQL.
+ * @summary List SISA participantes
+ */
+export const listParticipantes = async ( options?: Parameters<typeof customFetch>[1]): Promise<Participantes> => {
+
+  return customFetch<Participantes>(getListParticipantesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListParticipantesQueryKey = () => {
+    return [
+    `/api/participantes`
+    ] as const;
+    }
+
+
+export const getListParticipantesQueryOptions = <TData = Awaited<ReturnType<typeof listParticipantes>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listParticipantes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListParticipantesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listParticipantes>>> = ({ signal }) => listParticipantes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listParticipantes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListParticipantesQueryResult = NonNullable<Awaited<ReturnType<typeof listParticipantes>>>
+export type ListParticipantesQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Development-only endpoint; lists participant records stored in PostgreSQL.
+ * @summary List SISA participantes
+ */
+export function useListParticipantes<TData = Awaited<ReturnType<typeof listParticipantes>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listParticipantes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listParticipantes>>,
+          TError,
+          Awaited<ReturnType<typeof listParticipantes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists participant records stored in PostgreSQL.
+ * @summary List SISA participantes
+ */
+export function useListParticipantes<TData = Awaited<ReturnType<typeof listParticipantes>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listParticipantes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listParticipantes>>,
+          TError,
+          Awaited<ReturnType<typeof listParticipantes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists participant records stored in PostgreSQL.
+ * @summary List SISA participantes
+ */
+export function useListParticipantes<TData = Awaited<ReturnType<typeof listParticipantes>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listParticipantes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Development-only endpoint; lists participant records stored in PostgreSQL.
+ * @summary List SISA participantes
+ */
+export function useListParticipantes<TData = Awaited<ReturnType<typeof listParticipantes>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listParticipantes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListParticipantesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateParticipanteUrl = () => {
+
+
+
+
+  return `/api/participantes`
+}
+
+/**
+ * Development-only endpoint; creates a participant record.
+ * @summary Create a participante
+ */
+export const createParticipante = async (participanteInput: ParticipanteInput, options?: Parameters<typeof customFetch>[1]): Promise<Participante> => {
+
+  return customFetch<Participante>(getCreateParticipanteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(participanteInput)
+  }
+);}
+
+
+
+
+
+export const getCreateParticipanteMutationKey = () => ['createParticipante'] as const;
+
+export const getCreateParticipanteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createParticipante>>, TError,CreateParticipanteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createParticipante>>, TError,CreateParticipanteMutationVariables, TContext> => {
+
+const mutationKey = getCreateParticipanteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createParticipante>>, CreateParticipanteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createParticipante(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateParticipanteMutationResult = NonNullable<Awaited<ReturnType<typeof createParticipante>>>
+    export type CreateParticipanteMutationBody = BodyType<ParticipanteInput>
+    export type CreateParticipanteMutationError = ErrorType<ErrorResponse>
+    export type CreateParticipanteMutationVariables = {data: BodyType<ParticipanteInput>}
+
+    /**
+ * Development-only endpoint; creates a participant record.
+ * @summary Create a participante
+ */
+export const useCreateParticipante = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createParticipante>>, TError,CreateParticipanteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createParticipante>>,
+        TError,
+        CreateParticipanteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateParticipanteMutationOptions(options), queryClient);
+    }
+
+export const getUpdateParticipanteUrl = (id: number,) => {
+
+
+
+
+  return `/api/participantes/${id}`
+}
+
+/**
+ * Development-only endpoint; updates a participant record.
+ * @summary Update a participante
+ */
+export const updateParticipante = async (id: number,
+    participanteUpdate: ParticipanteUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Participante> => {
+
+  return customFetch<Participante>(getUpdateParticipanteUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(participanteUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateParticipanteMutationKey = () => ['updateParticipante'] as const;
+
+export const getUpdateParticipanteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateParticipante>>, TError,UpdateParticipanteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateParticipante>>, TError,UpdateParticipanteMutationVariables, TContext> => {
+
+const mutationKey = getUpdateParticipanteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateParticipante>>, UpdateParticipanteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateParticipante(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateParticipanteMutationResult = NonNullable<Awaited<ReturnType<typeof updateParticipante>>>
+    export type UpdateParticipanteMutationBody = BodyType<ParticipanteUpdate>
+    export type UpdateParticipanteMutationError = ErrorType<ErrorResponse>
+    export type UpdateParticipanteMutationVariables = {id: number;data: BodyType<ParticipanteUpdate>}
+
+    /**
+ * Development-only endpoint; updates a participant record.
+ * @summary Update a participante
+ */
+export const useUpdateParticipante = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateParticipante>>, TError,UpdateParticipanteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateParticipante>>,
+        TError,
+        UpdateParticipanteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateParticipanteMutationOptions(options), queryClient);
+    }
+
+export const getDeleteParticipanteUrl = (id: number,) => {
+
+
+
+
+  return `/api/participantes/${id}`
+}
+
+/**
+ * Development-only endpoint; permanently deletes a participant record.
+ * @summary Delete a participante
+ */
+export const deleteParticipante = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteParticipanteUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteParticipanteMutationKey = () => ['deleteParticipante'] as const;
+
+export const getDeleteParticipanteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteParticipante>>, TError,DeleteParticipanteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteParticipante>>, TError,DeleteParticipanteMutationVariables, TContext> => {
+
+const mutationKey = getDeleteParticipanteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteParticipante>>, DeleteParticipanteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteParticipante(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteParticipanteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteParticipante>>>
+
+    export type DeleteParticipanteMutationError = ErrorType<ErrorResponse>
+    export type DeleteParticipanteMutationVariables = {id: number}
+
+    /**
+ * Development-only endpoint; permanently deletes a participant record.
+ * @summary Delete a participante
+ */
+export const useDeleteParticipante = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteParticipante>>, TError,DeleteParticipanteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteParticipante>>,
+        TError,
+        DeleteParticipanteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteParticipanteMutationOptions(options), queryClient);
+    }
 
 export const getListApoderadosUrl = () => {
 

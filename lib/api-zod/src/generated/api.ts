@@ -234,6 +234,149 @@ export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
 
 
 /**
+ * Development-only endpoint; lists participant records stored in PostgreSQL.
+ * @summary List SISA participantes
+ */
+export const listParticipantesResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const ListParticipantesResponseItem = zod.object({
+  "id": zod.int(),
+  "nDocumento": zod.string(),
+  "fechaNacimiento": zod.string().regex(listParticipantesResponseFechaNacimientoRegExp),
+  "idApoderado": zod.int().nullable(),
+  "apellidos": zod.string(),
+  "nombres": zod.string(),
+  "sexo": zod.enum(['Masculino', 'Femenino']),
+  "gestante": zod.enum(['Sí', 'No']),
+  "telefono": zod.string().nullable(),
+  "correo": zod.email().nullable()
+})
+export const ListParticipantesResponse = zod.array(ListParticipantesResponseItem)
+
+
+/**
+ * Development-only endpoint; creates a participant record.
+ * @summary Create a participante
+ */
+export const createParticipanteBodyNDocumentoMin = 1;
+export const createParticipanteBodyNDocumentoMax = 32;
+
+export const createParticipanteBodyFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createParticipanteBodyIdApoderadoMin = 1;
+
+export const createParticipanteBodyApellidosMin = 1;
+export const createParticipanteBodyApellidosMax = 120;
+
+export const createParticipanteBodyNombresMin = 1;
+export const createParticipanteBodyNombresMax = 120;
+
+export const createParticipanteBodyTelefonoMax = 20;
+
+
+
+export const CreateParticipanteBody = zod.object({
+  "nDocumento": zod.string().min(createParticipanteBodyNDocumentoMin).max(createParticipanteBodyNDocumentoMax),
+  "fechaNacimiento": zod.string().regex(createParticipanteBodyFechaNacimientoRegExp),
+  "idApoderado": zod.int().min(createParticipanteBodyIdApoderadoMin).nullable(),
+  "apellidos": zod.string().min(createParticipanteBodyApellidosMin).max(createParticipanteBodyApellidosMax),
+  "nombres": zod.string().min(createParticipanteBodyNombresMin).max(createParticipanteBodyNombresMax),
+  "sexo": zod.enum(['Masculino', 'Femenino']),
+  "gestante": zod.enum(['Sí', 'No']),
+  "telefono": zod.string().max(createParticipanteBodyTelefonoMax).nullable(),
+  "correo": zod.email().nullable()
+})
+
+export const createParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateParticipanteResponse = zod.object({
+  "id": zod.int(),
+  "nDocumento": zod.string(),
+  "fechaNacimiento": zod.string().regex(createParticipanteResponseFechaNacimientoRegExp),
+  "idApoderado": zod.int().nullable(),
+  "apellidos": zod.string(),
+  "nombres": zod.string(),
+  "sexo": zod.enum(['Masculino', 'Femenino']),
+  "gestante": zod.enum(['Sí', 'No']),
+  "telefono": zod.string().nullable(),
+  "correo": zod.email().nullable()
+})
+
+
+/**
+ * Development-only endpoint; updates a participant record.
+ * @summary Update a participante
+ */
+export const updateParticipantePathIdMin = 1;
+
+
+
+export const UpdateParticipanteParams = zod.object({
+  "id": zod.coerce.number().int().min(updateParticipantePathIdMin)
+})
+
+export const updateParticipanteBodyNDocumentoMin = 1;
+export const updateParticipanteBodyNDocumentoMax = 32;
+
+export const updateParticipanteBodyFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateParticipanteBodyIdApoderadoMin = 1;
+
+export const updateParticipanteBodyApellidosMin = 1;
+export const updateParticipanteBodyApellidosMax = 120;
+
+export const updateParticipanteBodyNombresMin = 1;
+export const updateParticipanteBodyNombresMax = 120;
+
+export const updateParticipanteBodyTelefonoMax = 20;
+
+
+
+export const UpdateParticipanteBody = zod.object({
+  "nDocumento": zod.string().min(updateParticipanteBodyNDocumentoMin).max(updateParticipanteBodyNDocumentoMax).optional(),
+  "fechaNacimiento": zod.string().regex(updateParticipanteBodyFechaNacimientoRegExp).optional(),
+  "idApoderado": zod.int().min(updateParticipanteBodyIdApoderadoMin).nullish(),
+  "apellidos": zod.string().min(updateParticipanteBodyApellidosMin).max(updateParticipanteBodyApellidosMax).optional(),
+  "nombres": zod.string().min(updateParticipanteBodyNombresMin).max(updateParticipanteBodyNombresMax).optional(),
+  "sexo": zod.enum(['Masculino', 'Femenino']).optional(),
+  "gestante": zod.enum(['Sí', 'No']).optional(),
+  "telefono": zod.string().max(updateParticipanteBodyTelefonoMax).nullish(),
+  "correo": zod.email().nullish()
+})
+
+export const updateParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateParticipanteResponse = zod.object({
+  "id": zod.int(),
+  "nDocumento": zod.string(),
+  "fechaNacimiento": zod.string().regex(updateParticipanteResponseFechaNacimientoRegExp),
+  "idApoderado": zod.int().nullable(),
+  "apellidos": zod.string(),
+  "nombres": zod.string(),
+  "sexo": zod.enum(['Masculino', 'Femenino']),
+  "gestante": zod.enum(['Sí', 'No']),
+  "telefono": zod.string().nullable(),
+  "correo": zod.email().nullable()
+})
+
+
+/**
+ * Development-only endpoint; permanently deletes a participant record.
+ * @summary Delete a participante
+ */
+export const deleteParticipantePathIdMin = 1;
+
+
+
+export const DeleteParticipanteParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteParticipantePathIdMin)
+})
+
+export const DeleteParticipanteResponse = zod.void()
+
+
+/**
  * Development-only endpoint; lists guardian (apoderado) records stored in PostgreSQL.
  * @summary List SISA apoderados
  */

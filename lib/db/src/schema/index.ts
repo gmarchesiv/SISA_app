@@ -32,3 +32,4 @@ export * from "./permiso";
 export * from "./rolPermiso";
 export * from "./responsable";
 export * from "./apoderado";
+export * from "./participante";

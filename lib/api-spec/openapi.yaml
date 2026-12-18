@@ -288,6 +288,132 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /participantes:
+    get:
+      operationId: listParticipantes
+      tags: [participantes]
+      summary: List SISA participantes
+      description: Development-only endpoint; lists participant records stored in PostgreSQL.
+      responses:
+        "200":
+          description: Participante list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participantes"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createParticipante
+      tags: [participantes]
+      summary: Create a participante
+      description: Development-only endpoint; creates a participant record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParticipanteInput"
+      responses:
+        "201":
+          description: Participante created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participante"
+        "400":
+          description: Invalid participante data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate document number or referenced apoderado does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /participantes/{id}:
+    patch:
+      operationId: updateParticipante
+      tags: [participantes]
+      summary: Update a participante
+      description: Development-only endpoint; updates a participant record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParticipanteUpdate"
+      responses:
+        "200":
+          description: Participante updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participante"
+        "400":
+          description: Invalid participante ID or update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Participante not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate document number or referenced apoderado does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteParticipante
+      tags: [participantes]
+      summary: Delete a participante
+      description: Development-only endpoint; permanently deletes a participant record.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Participante deleted
+        "400":
+          description: Invalid participante ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Participante not found or endpoint unavailable outside development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /apoderados:
     get:
       operationId: listApoderados
@@ -1118,6 +1244,124 @@ components:
         programa:
           type: string
           minLength: 1
+    Participante:
+      type: object
+      properties:
+        id:
+          type: integer
+        nDocumento:
+          type: string
+        fechaNacimiento:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        idApoderado:
+          type: ["integer", "null"]
+        apellidos:
+          type: string
+        nombres:
+          type: string
+        sexo:
+          type: string
+          enum: [Masculino, Femenino]
+        gestante:
+          type: string
+          enum: [Sí, No]
+        telefono:
+          type: ["string", "null"]
+        correo:
+          type: ["string", "null"]
+          format: email
+      required:
+        - id
+        - nDocumento
+        - fechaNacimiento
+        - idApoderado
+        - apellidos
+        - nombres
+        - sexo
+        - gestante
+        - telefono
+        - correo
+    ParticipanteInput:
+      type: object
+      properties:
+        nDocumento:
+          type: string
+          minLength: 1
+          maxLength: 32
+        fechaNacimiento:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        idApoderado:
+          type: ["integer", "null"]
+          minimum: 1
+        apellidos:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nombres:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sexo:
+          type: string
+          enum: [Masculino, Femenino]
+        gestante:
+          type: string
+          enum: [Sí, No]
+        telefono:
+          type: ["string", "null"]
+          maxLength: 20
+        correo:
+          type: ["string", "null"]
+          format: email
+      required:
+        - nDocumento
+        - fechaNacimiento
+        - idApoderado
+        - apellidos
+        - nombres
+        - sexo
+        - gestante
+        - telefono
+        - correo
+    ParticipanteUpdate:
+      type: object
+      properties:
+        nDocumento:
+          type: string
+          minLength: 1
+          maxLength: 32
+        fechaNacimiento:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        idApoderado:
+          type: ["integer", "null"]
+          minimum: 1
+        apellidos:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nombres:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sexo:
+          type: string
+          enum: [Masculino, Femenino]
+        gestante:
+          type: string
+          enum: [Sí, No]
+        telefono:
+          type: ["string", "null"]
+          maxLength: 20
+        correo:
+          type: ["string", "null"]
+          format: email
+    Participantes:
+      type: array
+      items:
+        $ref: "#/components/schemas/Participante"
     Apoderado:
       type: object
       properties:
