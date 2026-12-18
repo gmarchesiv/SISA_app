@@ -30,6 +30,7 @@ export interface ParticipanteRecord {
   apellidos: string;
   nombres: string;
   sexo: 'Masculino' | 'Femenino';
+  gestante: 'Sí' | 'No';
   telefono: string;
   correo: string | null;
 }
@@ -43,6 +44,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Chávez Quispe',
     nombres: 'Mateo Sebastián',
     sexo: 'Masculino',
+    gestante: 'No',
     telefono: '',
     correo: null,
   },
@@ -54,6 +56,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Chávez Quispe',
     nombres: 'Valeria Sofía',
     sexo: 'Femenino',
+    gestante: 'No',
     telefono: '',
     correo: null,
   },
@@ -65,6 +68,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Condori Mamani',
     nombres: 'Diego Alejandro',
     sexo: 'Masculino',
+    gestante: 'No',
     telefono: '',
     correo: null,
   },
@@ -76,6 +80,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Vargas Salazar',
     nombres: 'Camila Andrea',
     sexo: 'Femenino',
+    gestante: 'No',
     telefono: '',
     correo: null,
   },
@@ -87,6 +92,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Vargas Salazar',
     nombres: 'Lucas Gabriel',
     sexo: 'Masculino',
+    gestante: 'No',
     telefono: '',
     correo: null,
   },
@@ -98,6 +104,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Rojas Huamán',
     nombres: 'Thiago Nicolás',
     sexo: 'Masculino',
+    gestante: 'No',
     telefono: '',
     correo: null,
   },
@@ -109,6 +116,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Quispe Mamani',
     nombres: 'Juan Carlos',
     sexo: 'Masculino',
+    gestante: 'No',
     telefono: '910284673',
     correo: 'juan.quispe@participante.pe',
   },
@@ -120,6 +128,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Flores Huamán',
     nombres: 'Ana Lucía',
     sexo: 'Femenino',
+    gestante: 'Sí',
     telefono: '936715842',
     correo: 'ana.flores@participante.pe',
   },
@@ -131,6 +140,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Salazar Ramos',
     nombres: 'Pedro Antonio',
     sexo: 'Masculino',
+    gestante: 'No',
     telefono: '958204371',
     correo: 'pedro.salazar@participante.pe',
   },
@@ -142,6 +152,7 @@ export const DEMO_PARTICIPANTES: ParticipanteRecord[] = [
     apellidos: 'Mendoza Ccahuana',
     nombres: 'Carmen Rosa',
     sexo: 'Femenino',
+    gestante: 'Sí',
     telefono: '982641507',
     correo: 'carmen.mendoza@participante.pe',
   },
