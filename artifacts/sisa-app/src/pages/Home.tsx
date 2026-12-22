@@ -22,6 +22,9 @@ import AdministracionView, {
 import AlertasView, {
   type AlertasSubSectionId,
 } from '@/components/sections/AlertasView';
+import CierreView, {
+  type CierreSubSectionId,
+} from '@/components/sections/CierreView';
 import DetectaView, {
   type DetectaSubSectionId,
 } from '@/components/sections/DetectaView';
@@ -82,6 +85,8 @@ export default function Home({
     useState<AcompanaSubSectionId | null>(null);
   const [activeAlertasSubSection, setActiveAlertasSubSection] =
     useState<AlertasSubSectionId | null>(null);
+  const [activeCierreSubSection, setActiveCierreSubSection] =
+    useState<CierreSubSectionId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const logoSrc = `${import.meta.env.BASE_URL}logo-sistemas-analiticos.png`;
@@ -106,6 +111,9 @@ export default function Home({
     }
     if (id === 'alertas') {
       setActiveAlertasSubSection(null);
+    }
+    if (id === 'cierre') {
+      setActiveCierreSubSection(null);
     }
     setMobileMenuOpen(false);
   }
@@ -278,6 +286,11 @@ export default function Home({
               <AlertasView
                 activeSubSection={activeAlertasSubSection}
                 onSelectSubSection={setActiveAlertasSubSection}
+              />
+            ) : activeSection === 'cierre' ? (
+              <CierreView
+                activeSubSection={activeCierreSubSection}
+                onSelectSubSection={setActiveCierreSubSection}
               />
             ) : (
               currentItem && (
