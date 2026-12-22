@@ -38,6 +38,22 @@ const ALERTAS_BUTTONS: AlertasButtonItem[] = [
   },
 ];
 
+const CASOS_CRITICOS_TABLAS = [
+  'Anemia',
+  'Dengue',
+  'Tuberculosis',
+  'Diabetes e Hipertensión',
+] as const;
+
+const CASOS_CRITICOS_COLUMNAS = [
+  'Nº Caso',
+  'Nombre',
+  'Apellidos',
+  'Motivo',
+  'Estatus',
+  'Responsable',
+] as const;
+
 interface AlertasViewProps {
   activeSubSection: AlertasSubSectionId | null;
   onSelectSubSection: (id: AlertasSubSectionId | null) => void;
@@ -73,7 +89,63 @@ export default function AlertasView({
             <span>Volver a Alertas</span>
           </button>
         </div>
-        <div className="flex-1" />
+        {activeSubSection === 'casos_criticos' ? (
+          <div className="flex-1 space-y-6 py-6">
+            {CASOS_CRITICOS_TABLAS.map((nombreTabla, tableIndex) => (
+              <section
+                key={nombreTabla}
+                aria-labelledby={`casos-criticos-tabla-${tableIndex}`}
+                className="overflow-hidden rounded-xl border border-[#000077]/15 bg-white shadow-sm"
+                data-testid={`table-container-casos-criticos-${tableIndex}`}
+              >
+                <h2
+                  id={`casos-criticos-tabla-${tableIndex}`}
+                  className="border-b border-[#000077]/10 px-4 py-3 font-[Montserrat] text-base font-semibold text-[#000077] sm:px-5"
+                >
+                  {nombreTabla}
+                </h2>
+                <div className="overflow-x-auto">
+                  <table
+                    className="w-full min-w-[760px] border-collapse text-left text-sm"
+                    aria-label={`Casos críticos de ${nombreTabla}`}
+                    data-testid={`table-casos-criticos-${tableIndex}`}
+                  >
+                    <thead className="bg-[#000077]/5 text-[#000077]">
+                      <tr>
+                        {CASOS_CRITICOS_COLUMNAS.map((columna) => (
+                          <th
+                            key={columna}
+                            scope="col"
+                            className="whitespace-nowrap px-4 py-3 font-semibold sm:px-5"
+                          >
+                            {columna}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        aria-label="Fila vacía"
+                        className="h-14 border-t border-[#000077]/10"
+                        data-testid={`row-vacia-casos-criticos-${tableIndex}`}
+                      >
+                        {CASOS_CRITICOS_COLUMNAS.map((columna) => (
+                          <td
+                            key={columna}
+                            className="px-4 py-3 sm:px-5"
+                            aria-label={`${columna}: vacío`}
+                          />
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="flex-1" />
+        )}
       </section>
     );
   }
