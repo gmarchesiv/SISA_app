@@ -1,4 +1,21 @@
-import { type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
+import {
+  getListCampanasQueryKey,
+  getListClientesQueryKey,
+  getListProgramasQueryKey,
+  getListUnidadesQueryKey,
+  useListCampanas,
+  useListClientes,
+  useListProgramas,
+  useListUnidades,
+} from '@workspace/api-client-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   ArrowLeft,
   ClipboardCheck,
@@ -23,10 +40,116 @@ interface CierreViewProps {
   onSelectSubSection: (id: CierreSubSectionId | null) => void;
 }
 
+interface DropdownOption {
+  id: number;
+  label: string;
+}
+
+interface DataDropdownProps {
+  label: string;
+  placeholder: string;
+  value: string;
+  options: DropdownOption[];
+  isLoading: boolean;
+  isError: boolean;
+  testId: string;
+  onValueChange: (value: string) => void;
+}
+
+function DataDropdown({
+  label,
+  placeholder,
+  value,
+  options,
+  isLoading,
+  isError,
+  testId,
+  onValueChange,
+}: DataDropdownProps) {
+  const selectId = `cierre-${testId}`;
+  return (
+    <div className="space-y-2">
+      <label
+        htmlFor={selectId}
+        className="text-sm font-medium text-[#000077]"
+      >
+        {label}
+      </label>
+      <Select
+        value={value}
+        onValueChange={onValueChange}
+        disabled={isLoading || isError || options.length === 0}
+      >
+        <SelectTrigger
+          id={selectId}
+          className="h-11 border-[#1367FF]/35 bg-white text-[#000077]"
+          data-testid={`select-${testId}`}
+        >
+          <SelectValue
+            placeholder={
+              isLoading ? `Cargando ${label.toLowerCase()}...` : placeholder
+            }
+          />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.id} value={String(option.id)}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {isError ? (
+        <p
+          className="text-sm text-red-700"
+          data-testid={`error-${testId}`}
+          role="status"
+        >
+          No se pudieron cargar {label.toLowerCase()}.
+        </p>
+      ) : null}
+      {!isLoading && !isError && options.length === 0 ? (
+        <p className="text-sm text-[#4D4D51]" data-testid={`empty-${testId}`}>
+          No hay registros disponibles.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export default function CierreView({
   activeSubSection,
   onSelectSubSection,
 }: CierreViewProps) {
+  const isGestionaActive = activeSubSection === 'gestiona';
+  const clientesQuery = useListClientes({
+    query: {
+      enabled: isGestionaActive,
+      queryKey: getListClientesQueryKey(),
+    },
+  });
+  const unidadesQuery = useListUnidades({
+    query: {
+      enabled: isGestionaActive,
+      queryKey: getListUnidadesQueryKey(),
+    },
+  });
+  const programasQuery = useListProgramas({
+    query: {
+      enabled: isGestionaActive,
+      queryKey: getListProgramasQueryKey(),
+    },
+  });
+  const campanasQuery = useListCampanas({
+    query: {
+      enabled: isGestionaActive,
+      queryKey: getListCampanasQueryKey(),
+    },
+  });
+  const [selectedClienteId, setSelectedClienteId] = useState('');
+  const [selectedUnidadId, setSelectedUnidadId] = useState('');
+  const [selectedProgramaId, setSelectedProgramaId] = useState('');
+  const [selectedCampanaId, setSelectedCampanaId] = useState('');
   const currentSubItem =
     CIERRE_SUBSECTIONS.find((item) => item.id === activeSubSection) ?? null;
 
@@ -66,7 +189,66 @@ export default function CierreView({
             <span>Volver a Cierre</span>
           </button>
         </div>
-        <div className="flex-1" />
+        {currentSubItem.id === 'gestiona' ? (
+          <div className="flex-1 py-6">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <DataDropdown
+                label="Clientes"
+                placeholder="Seleccione un cliente"
+                value={selectedClienteId}
+                options={(clientesQuery.data ?? []).map((cliente) => ({
+                  id: cliente.id,
+                  label: cliente.razonSocial,
+                }))}
+                isLoading={clientesQuery.isLoading}
+                isError={clientesQuery.isError}
+                testId="clientes"
+                onValueChange={setSelectedClienteId}
+              />
+              <DataDropdown
+                label="Unidades de Negocio"
+                placeholder="Seleccione una unidad"
+                value={selectedUnidadId}
+                options={(unidadesQuery.data ?? []).map((unidad) => ({
+                  id: unidad.id,
+                  label: unidad.unidad,
+                }))}
+                isLoading={unidadesQuery.isLoading}
+                isError={unidadesQuery.isError}
+                testId="unidades-negocio"
+                onValueChange={setSelectedUnidadId}
+              />
+              <DataDropdown
+                label="Programas"
+                placeholder="Seleccione un programa"
+                value={selectedProgramaId}
+                options={(programasQuery.data ?? []).map((programa) => ({
+                  id: programa.id,
+                  label: programa.programa,
+                }))}
+                isLoading={programasQuery.isLoading}
+                isError={programasQuery.isError}
+                testId="programas"
+                onValueChange={setSelectedProgramaId}
+              />
+              <DataDropdown
+                label="Campañas"
+                placeholder="Seleccione una campaña"
+                value={selectedCampanaId}
+                options={(campanasQuery.data ?? []).map((campana) => ({
+                  id: campana.id,
+                  label: campana.campana,
+                }))}
+                isLoading={campanasQuery.isLoading}
+                isError={campanasQuery.isError}
+                testId="campanas"
+                onValueChange={setSelectedCampanaId}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1" />
+        )}
       </section>
     );
   }
