@@ -35,6 +35,15 @@ const CIERRE_SUBSECTIONS: CierreSubSectionItem[] = [
   { id: 'acompana', label: 'Acompaña', icon: HeartHandshake },
 ];
 
+const CIERRE_GESTIONA_COLUMNAS = [
+  'Nº Caso',
+  'Nombres',
+  'Apellidos',
+  'Edad',
+  'Motivo',
+  'Responsable SISA',
+] as const;
+
 interface CierreViewProps {
   activeSubSection: CierreSubSectionId | null;
   onSelectSubSection: (id: CierreSubSectionId | null) => void;
@@ -177,6 +186,42 @@ export default function CierreView({
                 aria-hidden="true"
                 className={`mt-1 block h-1 w-12 rounded-full ${accentClass}`}
               />
+            </div>
+            <div className="mt-8 overflow-x-auto rounded-xl border border-[#000077]/15 bg-white shadow-sm">
+              <table
+                className="w-full min-w-[760px] border-collapse text-left text-sm"
+                aria-label="Casos de Cierre Gestiona"
+                data-testid="table-cierre-gestiona-casos"
+              >
+                <thead className="bg-[#000077]/5 text-[#000077]">
+                  <tr>
+                    {CIERRE_GESTIONA_COLUMNAS.map((columna) => (
+                      <th
+                        key={columna}
+                        scope="col"
+                        className="whitespace-nowrap px-4 py-3 font-semibold sm:px-5"
+                      >
+                        {columna}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    aria-label="Fila vacía"
+                    className="h-14 border-t border-[#000077]/10"
+                    data-testid="row-vacia-cierre-gestiona"
+                  >
+                    {CIERRE_GESTIONA_COLUMNAS.map((columna) => (
+                      <td
+                        key={columna}
+                        className="px-4 py-3 sm:px-5"
+                        aria-label={`${columna}: vacío`}
+                      />
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
           <button
