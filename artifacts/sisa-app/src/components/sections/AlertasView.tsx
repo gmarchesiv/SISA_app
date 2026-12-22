@@ -1,19 +1,15 @@
 import { type ComponentType } from 'react';
 import {
-  AlarmClock,
   AlertTriangle,
   ArrowLeft,
   Bell,
   CalendarClock,
-  FileWarning,
   ListTodo,
 } from 'lucide-react';
 
 export type AlertasSubSectionId =
   | 'casos_criticos'
-  | 'acciones_vencidas'
   | 'pendientes'
-  | 'referencias_no_confirmadas'
   | 'proximas_actividades';
 
 interface AlertasButtonItem {
@@ -24,13 +20,7 @@ interface AlertasButtonItem {
 
 const ALERTAS_BUTTONS: AlertasButtonItem[] = [
   { id: 'casos_criticos', label: 'Casos críticos', icon: AlertTriangle },
-  { id: 'acciones_vencidas', label: 'Acciones vencidas', icon: AlarmClock },
   { id: 'pendientes', label: 'Pendientes', icon: ListTodo },
-  {
-    id: 'referencias_no_confirmadas',
-    label: 'Referencias no confirmadas',
-    icon: FileWarning,
-  },
   {
     id: 'proximas_actividades',
     label: 'Próximas actividades',
@@ -169,7 +159,7 @@ export default function AlertasView({
         </h1>
       </div>
 
-      {/* Centered 5-button layout with blue borders */}
+      {/* Centered 3-button layout with blue borders */}
       <div className="flex-1 flex items-center justify-center py-8">
         <div className="w-full max-w-3xl flex flex-wrap items-stretch justify-center gap-5">
           {ALERTAS_BUTTONS.map((item) => {
