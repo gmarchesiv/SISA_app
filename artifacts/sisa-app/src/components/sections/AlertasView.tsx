@@ -1,4 +1,15 @@
-import { type ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
+import {
+  getListResponsablesQueryKey,
+  useListResponsables,
+} from '@workspace/api-client-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -57,6 +68,13 @@ export default function AlertasView({
   activeSubSection,
   onSelectSubSection,
 }: AlertasViewProps) {
+  const responsablesQuery = useListResponsables({
+    query: {
+      enabled: activeSubSection === 'proximas_actividades',
+      queryKey: getListResponsablesQueryKey(),
+    },
+  });
+  const [selectedResponsableId, setSelectedResponsableId] = useState('');
   const currentSubItem =
     ALERTAS_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
 
@@ -139,6 +157,69 @@ export default function AlertasView({
                 </div>
               </section>
             ))}
+          </div>
+        ) : activeSubSection === 'proximas_actividades' ? (
+          <div className="flex-1 py-6">
+            <div className="w-full max-w-md space-y-2">
+              <label
+                htmlFor="alertas-responsable-select"
+                className="text-sm font-medium text-[#000077]"
+              >
+                Responsable
+              </label>
+              <Select
+                value={selectedResponsableId}
+                onValueChange={setSelectedResponsableId}
+                disabled={
+                  responsablesQuery.isLoading ||
+                  responsablesQuery.isError ||
+                  (responsablesQuery.data?.length ?? 0) === 0
+                }
+              >
+                <SelectTrigger
+                  id="alertas-responsable-select"
+                  className="h-11 border-[#000077]/25 bg-white text-[#000077]"
+                  data-testid="select-responsable-proximas-actividades"
+                >
+                  <SelectValue
+                    placeholder={
+                      responsablesQuery.isLoading
+                        ? 'Cargando responsables...'
+                        : 'Seleccione un responsable'
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {(responsablesQuery.data ?? []).map((responsable) => (
+                    <SelectItem
+                      key={responsable.id}
+                      value={String(responsable.id)}
+                    >
+                      {`${responsable.nombre} ${responsable.apellido}`.trim()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {responsablesQuery.isError ? (
+                <p
+                  className="text-sm text-red-700"
+                  data-testid="error-responsables-proximas-actividades"
+                  role="status"
+                >
+                  No se pudieron cargar los responsables.
+                </p>
+              ) : null}
+              {!responsablesQuery.isLoading &&
+              !responsablesQuery.isError &&
+              (responsablesQuery.data?.length ?? 0) === 0 ? (
+                <p
+                  className="text-sm text-[#4D4D51]"
+                  data-testid="empty-responsables-proximas-actividades"
+                >
+                  No hay responsables registrados.
+                </p>
+              ) : null}
+            </div>
           </div>
         ) : (
           <div className="flex-1" />
