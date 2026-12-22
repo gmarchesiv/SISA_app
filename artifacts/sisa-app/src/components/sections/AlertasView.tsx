@@ -38,14 +38,14 @@ const ALERTAS_BUTTONS: AlertasButtonItem[] = [
   },
 ];
 
-const CASOS_CRITICOS_TABLAS = [
+const ALERTAS_TABLAS = [
   'Anemia',
   'Dengue',
   'Tuberculosis',
   'Diabetes e Hipertensión',
 ] as const;
 
-const CASOS_CRITICOS_COLUMNAS = [
+const ALERTAS_COLUMNAS = [
   'Nº Caso',
   'Nombre',
   'Apellidos',
@@ -72,6 +72,8 @@ export default function AlertasView({
 
   if (currentSubItem) {
     const SubIcon = currentSubItem.icon;
+    const tableIdPrefix =
+      activeSubSection === 'pendientes' ? 'pendientes' : 'casos-criticos';
     return (
       <section
         aria-label={currentSubItem.label}
@@ -93,17 +95,18 @@ export default function AlertasView({
             <span>Volver a Alertas</span>
           </button>
         </div>
-        {activeSubSection === 'casos_criticos' ? (
+        {activeSubSection === 'casos_criticos' ||
+        activeSubSection === 'pendientes' ? (
           <div className="flex-1 space-y-6 py-6">
-            {CASOS_CRITICOS_TABLAS.map((nombreTabla, tableIndex) => (
+            {ALERTAS_TABLAS.map((nombreTabla, tableIndex) => (
               <section
                 key={nombreTabla}
-                aria-labelledby={`casos-criticos-tabla-${tableIndex}`}
+                aria-labelledby={`${tableIdPrefix}-tabla-${tableIndex}`}
                 className="overflow-hidden rounded-xl border border-[#000077]/15 bg-white shadow-sm"
-                data-testid={`table-container-casos-criticos-${tableIndex}`}
+                data-testid={`table-container-${tableIdPrefix}-${tableIndex}`}
               >
                 <h2
-                  id={`casos-criticos-tabla-${tableIndex}`}
+                  id={`${tableIdPrefix}-tabla-${tableIndex}`}
                   className="border-b border-[#000077]/10 px-4 py-3 font-[Montserrat] text-base font-semibold text-[#000077] sm:px-5"
                 >
                   {nombreTabla}
@@ -111,12 +114,12 @@ export default function AlertasView({
                 <div className="overflow-x-auto">
                   <table
                     className="w-full min-w-[760px] border-collapse text-left text-sm"
-                    aria-label={`Casos críticos de ${nombreTabla}`}
-                    data-testid={`table-casos-criticos-${tableIndex}`}
+                    aria-label={`${currentSubItem.label} de ${nombreTabla}`}
+                    data-testid={`table-${tableIdPrefix}-${tableIndex}`}
                   >
                     <thead className="bg-[#000077]/5 text-[#000077]">
                       <tr>
-                        {CASOS_CRITICOS_COLUMNAS.map((columna) => (
+                        {ALERTAS_COLUMNAS.map((columna) => (
                           <th
                             key={columna}
                             scope="col"
@@ -131,9 +134,9 @@ export default function AlertasView({
                       <tr
                         aria-label="Fila vacía"
                         className="h-14 border-t border-[#000077]/10"
-                        data-testid={`row-vacia-casos-criticos-${tableIndex}`}
+                        data-testid={`row-vacia-${tableIdPrefix}-${tableIndex}`}
                       >
-                        {CASOS_CRITICOS_COLUMNAS.map((columna) => (
+                        {ALERTAS_COLUMNAS.map((columna) => (
                           <td
                             key={columna}
                             className="px-4 py-3 sm:px-5"
