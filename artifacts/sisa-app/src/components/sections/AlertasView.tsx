@@ -59,6 +59,10 @@ const ALERTAS_COLUMNAS = [
   'Responsable SISA',
 ] as const;
 
+const ALERTAS_PROXIMAS_COLUMNAS = ALERTAS_COLUMNAS.filter(
+  (columna) => columna !== 'Responsable SISA',
+);
+
 interface AlertasViewProps {
   activeSubSection: AlertasSubSectionId | null;
   onSelectSubSection: (id: AlertasSubSectionId | null) => void;
@@ -159,7 +163,7 @@ export default function AlertasView({
             ))}
           </div>
         ) : activeSubSection === 'proximas_actividades' ? (
-          <div className="flex-1 py-6">
+          <div className="flex-1 space-y-6 py-6">
             <div className="w-full max-w-md space-y-2">
               <label
                 htmlFor="alertas-responsable-select"
@@ -220,6 +224,57 @@ export default function AlertasView({
                 </p>
               ) : null}
             </div>
+            {ALERTAS_TABLAS.map((nombreTabla, tableIndex) => (
+              <section
+                key={nombreTabla}
+                aria-labelledby={`proximas-actividades-tabla-${tableIndex}`}
+                className="overflow-hidden rounded-xl border border-[#000077]/15 bg-white shadow-sm"
+                data-testid={`table-container-proximas-actividades-${tableIndex}`}
+              >
+                <h2
+                  id={`proximas-actividades-tabla-${tableIndex}`}
+                  className="border-b border-[#000077]/10 px-4 py-3 font-[Montserrat] text-base font-semibold text-[#000077] sm:px-5"
+                >
+                  {nombreTabla}
+                </h2>
+                <div className="overflow-x-auto">
+                  <table
+                    className="w-full min-w-[760px] border-collapse text-left text-sm"
+                    aria-label={`Próximas actividades de ${nombreTabla}`}
+                    data-testid={`table-proximas-actividades-${tableIndex}`}
+                  >
+                    <thead className="bg-[#000077]/5 text-[#000077]">
+                      <tr>
+                        {ALERTAS_PROXIMAS_COLUMNAS.map((columna) => (
+                          <th
+                            key={columna}
+                            scope="col"
+                            className="whitespace-nowrap px-4 py-3 font-semibold sm:px-5"
+                          >
+                            {columna}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        aria-label="Fila vacía"
+                        className="h-14 border-t border-[#000077]/10"
+                        data-testid={`row-vacia-proximas-actividades-${tableIndex}`}
+                      >
+                        {ALERTAS_PROXIMAS_COLUMNAS.map((columna) => (
+                          <td
+                            key={columna}
+                            className="px-4 py-3 sm:px-5"
+                            aria-label={`${columna}: vacío`}
+                          />
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ))}
           </div>
         ) : (
           <div className="flex-1" />
