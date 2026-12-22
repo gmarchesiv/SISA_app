@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useListEstablecimientos } from '@workspace/api-client-react';
 import CierreFaseButton from './CierreFaseButton';
 import DetectaFichaHeaderActions from './DetectaFichaHeaderActions';
@@ -6,6 +6,10 @@ import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
+import PcrFerritinaCollectionGate, {
+  type PcrFerritinaCollectionAnswer,
+  type PcrFerritinaCollectionReason,
+} from './PcrFerritinaCollectionGate';
 
 export default function FichaAnemiaNinosUnoADos({
   participantName,
@@ -31,6 +35,10 @@ export default function FichaAnemiaNinosUnoADos({
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [proteinaCReactiva, setProteinaCReactiva] = useState('');
   const [ferritina, setFerritina] = useState('');
+  const [seTomaronPcrFerritina, setSeTomaronPcrFerritina] =
+    useState<PcrFerritinaCollectionAnswer>(null);
+  const [motivoNoTomaPcrFerritina, setMotivoNoTomaPcrFerritina] =
+    useState<PcrFerritinaCollectionReason>(null);
   const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
   const [accionConAnemia, setAccionConAnemia] = useState('');
   const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
@@ -78,6 +86,8 @@ export default function FichaAnemiaNinosUnoADos({
       : '';
   const mostrarFerritinaPcr =
     clasificacionAnemia !== '' && clasificacionAnemia !== 'Sin anemia';
+  const puedeContinuarDespuesPcr =
+    !mostrarFerritinaPcr || seTomaronPcrFerritina === 'si';
   const mostrarAccionAnemia =
     clasificacionAnemia === 'Anemia leve' ||
     clasificacionAnemia === 'Anemia moderada';
@@ -87,6 +97,14 @@ export default function FichaAnemiaNinosUnoADos({
     hemoglobinaAjustada === ''
       ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
       : '';
+  useEffect(() => {
+    if (!mostrarFerritinaPcr) {
+      setSeTomaronPcrFerritina(null);
+      setMotivoNoTomaPcrFerritina(null);
+      setProteinaCReactiva('');
+      setFerritina('');
+    }
+  }, [mostrarFerritinaPcr]);
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -413,10 +431,29 @@ export default function FichaAnemiaNinosUnoADos({
                   </h3>
                 </div>
 
+                <PcrFerritinaCollectionGate
+                  id="ninos-uno-dos"
+                  questionNumber={12}
+                  reasonNumber={13}
+                  answer={seTomaronPcrFerritina}
+                  onAnswerChange={(value) => {
+                    setSeTomaronPcrFerritina(value);
+                    setMotivoNoTomaPcrFerritina(null);
+                    if (value === 'no') {
+                      setProteinaCReactiva('');
+                      setFerritina('');
+                    }
+                  }}
+                  reason={motivoNoTomaPcrFerritina}
+                  onReasonChange={setMotivoNoTomaPcrFerritina}
+                />
+
+                {seTomaronPcrFerritina === 'si' && (
+                <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <CampoDecimalNino
                     id="resultado-pcr-ninos-uno-dos"
-                    label="12. Resultado de proteína C reactiva (mg/L)"
+                    label="14. Resultado de proteína C reactiva (mg/L)"
                     value={proteinaCReactiva}
                     placeholder="Ej. 4.5"
                     onChange={setProteinaCReactiva}
@@ -426,7 +463,7 @@ export default function FichaAnemiaNinosUnoADos({
                       htmlFor="clasificacion-pcr-ninos-uno-dos"
                       className="block text-sm font-semibold text-[#000077]"
                     >
-                      13. Clasificación de la PCR
+                      15. Clasificación de la PCR
                     </label>
                     <input
                       id="clasificacion-pcr-ninos-uno-dos"
@@ -443,7 +480,7 @@ export default function FichaAnemiaNinosUnoADos({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <CampoDecimalNino
                     id="resultado-ferritina-ninos-uno-dos"
-                    label="14. Resultado de ferritina (µg/L)"
+                    label="16. Resultado de ferritina (µg/L)"
                     value={ferritina}
                     placeholder="Ej. 15"
                     onChange={setFerritina}
@@ -453,7 +490,7 @@ export default function FichaAnemiaNinosUnoADos({
                       htmlFor="clasificacion-ferritina-ninos-uno-dos"
                       className="block text-sm font-semibold text-[#000077]"
                     >
-                      15. Clasificación de la ferritina
+                      17. Clasificación de la ferritina
                     </label>
                     <input
                       id="clasificacion-ferritina-ninos-uno-dos"
@@ -466,10 +503,12 @@ export default function FichaAnemiaNinosUnoADos({
                     />
                   </div>
                 </div>
+                </>
+                )}
               </section>
             )}
           </section>
-          {clasificacionAnemia !== '' && (
+          {puedeContinuarDespuesPcr && clasificacionAnemia !== '' && (
             <section
               aria-labelledby="accion-anemia-ninos-uno-dos-heading"
               className="space-y-5 pt-2"
@@ -489,7 +528,7 @@ export default function FichaAnemiaNinosUnoADos({
               {clasificacionAnemia === 'Sin anemia' && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                    16. Sin anemia: acción realizada
+                    18. Sin anemia: acción realizada
                   </legend>
                   <div className="flex flex-col gap-3">
                     {[
@@ -525,7 +564,7 @@ export default function FichaAnemiaNinosUnoADos({
               {mostrarAccionAnemia && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                    17. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
+                    19. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
                   </legend>
                   <div className="flex flex-col gap-3">
                     {[
@@ -555,7 +594,7 @@ export default function FichaAnemiaNinosUnoADos({
               {clasificacionAnemia === 'Anemia severa' && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                    18. Anemia severa: acción realizada
+                    20. Anemia severa: acción realizada
                   </legend>
                   <div className="flex flex-col gap-3">
                     {[
@@ -584,7 +623,7 @@ export default function FichaAnemiaNinosUnoADos({
               )}
             </section>
           )}
-          {seTomoHemoglobina !== 'no' && (
+          {seTomoHemoglobina !== 'no' && puedeContinuarDespuesPcr && (
             <>
           <section
             aria-labelledby="cierre-ninos-uno-dos-heading"
@@ -594,19 +633,19 @@ export default function FichaAnemiaNinosUnoADos({
               CIERRE
             </SectionHeading>
             <PreguntaCierreNino
-              numero={19}
+              numero={21}
               pregunta="¿Se brindó consejería sobre alimentación, suplementación e higiene?"
-              valor={respuestasCierre[19] ?? ''}
+              valor={respuestasCierre[21] ?? ''}
               onChange={(valor) =>
-                setRespuestasCierre((current) => ({ ...current, 19: valor }))
+                setRespuestasCierre((current) => ({ ...current, 21: valor }))
               }
             />
             <PreguntaCierreNino
-              numero={20}
+              numero={22}
               pregunta="¿Se entregó la constancia con el resultado?"
-              valor={respuestasCierre[20] ?? ''}
+              valor={respuestasCierre[22] ?? ''}
               onChange={(valor) =>
-                setRespuestasCierre((current) => ({ ...current, 20: valor }))
+                setRespuestasCierre((current) => ({ ...current, 22: valor }))
               }
             />
           </section>
@@ -620,7 +659,7 @@ export default function FichaAnemiaNinosUnoADos({
             </SectionHeading>
             <fieldset className="space-y-3">
               <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                21. ¿Se derivó al menor a un establecimiento de salud?
+                23. ¿Se derivó al menor a un establecimiento de salud?
               </legend>
               <div className="flex flex-col gap-3">
                 {[
@@ -663,7 +702,7 @@ export default function FichaAnemiaNinosUnoADos({
                     htmlFor="establecimiento-derivacion-ninos-uno-dos"
                     className="block text-sm font-semibold text-[#000077]"
                   >
-                    22. Nombre del establecimiento de salud al que se derivó
+                    24. Nombre del establecimiento de salud al que se derivó
                   </label>
                   <select
                     id="establecimiento-derivacion-ninos-uno-dos"
@@ -690,7 +729,7 @@ export default function FichaAnemiaNinosUnoADos({
                     htmlFor="responsable-establecimiento-ninos-uno-dos"
                     className="block text-sm font-semibold text-[#000077]"
                   >
-                    23. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
+                    25. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
                   </label>
                   <input
                     id="responsable-establecimiento-ninos-uno-dos"
@@ -719,7 +758,7 @@ export default function FichaAnemiaNinosUnoADos({
                 htmlFor="observaciones-ninos-uno-dos"
                 className="block text-sm font-semibold text-[#000077]"
               >
-                24. Observaciones
+                26. Observaciones
               </label>
               <textarea
                 id="observaciones-ninos-uno-dos"

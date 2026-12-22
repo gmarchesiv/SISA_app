@@ -35,14 +35,14 @@ export default function CierreDerivacionGestantes({
         <SectionHeading id="cierre-gestantes-heading">CIERRE</SectionHeading>
         <PreguntaSiNo
           name="consejeria-gestantes"
-          numero={19}
+          numero={21}
           pregunta="¿Se brindó consejería sobre alimentación, suplementación e higiene?"
           valor={consejeria}
           onChange={setConsejeria}
         />
         <PreguntaSiNo
           name="constancia-gestantes"
-          numero={20}
+          numero={22}
           pregunta="¿Se entregó la constancia con el resultado?"
           valor={constancia}
           onChange={setConstancia}
@@ -53,7 +53,7 @@ export default function CierreDerivacionGestantes({
         <SectionHeading id="derivacion-gestantes-heading">DERIVACIÓN</SectionHeading>
         <fieldset className="space-y-3">
           <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-            21. ¿Se derivó a la gestante a un establecimiento de salud?
+            23. ¿Se derivó a la gestante a un establecimiento de salud?
           </legend>
           <div className="flex flex-col gap-3">
             {[
@@ -85,7 +85,7 @@ export default function CierreDerivacionGestantes({
           <div className="space-y-5">
             <div className="space-y-2">
               <label htmlFor="establecimiento-derivacion-gestantes" className="block text-sm font-semibold text-[#000077]">
-                22. Nombre del establecimiento de salud al que se derivó
+                24. Nombre del establecimiento de salud al que se derivó
               </label>
               <select
                 id="establecimiento-derivacion-gestantes"
@@ -102,7 +102,7 @@ export default function CierreDerivacionGestantes({
 
             <div className="space-y-2">
               <label htmlFor="responsable-establecimiento-gestantes" className="block text-sm font-semibold text-[#000077]">
-                23. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
+                25. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
               </label>
               <input
                 id="responsable-establecimiento-gestantes"
@@ -119,7 +119,7 @@ export default function CierreDerivacionGestantes({
         <SectionHeading id="observaciones-gestantes-heading">OBSERVACIONES</SectionHeading>
         <div className="space-y-2">
           <label htmlFor="observaciones-gestantes" className="block text-sm font-semibold text-[#000077]">
-            24. Observaciones
+            26. Observaciones
           </label>
           <textarea
             id="observaciones-gestantes"

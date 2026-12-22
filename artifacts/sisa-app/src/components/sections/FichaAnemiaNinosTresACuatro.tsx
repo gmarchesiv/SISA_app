@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useListEstablecimientos } from '@workspace/api-client-react';
 import CierreFaseButton from './CierreFaseButton';
 import DetectaFichaHeaderActions from './DetectaFichaHeaderActions';
@@ -6,6 +6,10 @@ import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
+import PcrFerritinaCollectionGate, {
+  type PcrFerritinaCollectionAnswer,
+  type PcrFerritinaCollectionReason,
+} from './PcrFerritinaCollectionGate';
 
 export default function FichaAnemiaNinosTresACuatro({
   participantName,
@@ -33,6 +37,10 @@ export default function FichaAnemiaNinosTresACuatro({
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [proteinaCReactiva, setProteinaCReactiva] = useState('');
   const [ferritina, setFerritina] = useState('');
+  const [seTomaronPcrFerritina, setSeTomaronPcrFerritina] =
+    useState<PcrFerritinaCollectionAnswer>(null);
+  const [motivoNoTomaPcrFerritina, setMotivoNoTomaPcrFerritina] =
+    useState<PcrFerritinaCollectionReason>(null);
   const [accionesSinAnemia, setAccionesSinAnemia] = useState<string[]>([]);
   const [accionConAnemia, setAccionConAnemia] = useState('');
   const [accionAnemiaSevera, setAccionAnemiaSevera] = useState('');
@@ -87,6 +95,8 @@ export default function FichaAnemiaNinosTresACuatro({
       : '';
   const mostrarPcrFerritina =
     clasificacionAnemia !== '' && clasificacionAnemia !== 'Sin anemia';
+  const puedeContinuarDespuesPcr =
+    !mostrarPcrFerritina || seTomaronPcrFerritina === 'si';
   const mostrarAccionAnemia =
     clasificacionAnemia === 'Anemia leve' ||
     clasificacionAnemia === 'Anemia moderada';
@@ -96,6 +106,14 @@ export default function FichaAnemiaNinosTresACuatro({
     hemoglobinaAjustada === ''
       ? mensajeAjusteAltitudNoDisponible(altitudeMsnm)
       : '';
+  useEffect(() => {
+    if (!mostrarPcrFerritina) {
+      setSeTomaronPcrFerritina(null);
+      setMotivoNoTomaPcrFerritina(null);
+      setProteinaCReactiva('');
+      setFerritina('');
+    }
+  }, [mostrarPcrFerritina]);
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -337,10 +355,29 @@ export default function FichaAnemiaNinosTresACuatro({
                       PROTEÍNA C REACTIVA (PCR) Y FERRITINA
                     </SectionHeading>
 
+                    <PcrFerritinaCollectionGate
+                      id="ninos-tres-cuatro"
+                      questionNumber={12}
+                      reasonNumber={13}
+                      answer={seTomaronPcrFerritina}
+                      onAnswerChange={(value) => {
+                        setSeTomaronPcrFerritina(value);
+                        setMotivoNoTomaPcrFerritina(null);
+                        if (value === 'no') {
+                          setProteinaCReactiva('');
+                          setFerritina('');
+                        }
+                      }}
+                      reason={motivoNoTomaPcrFerritina}
+                      onReasonChange={setMotivoNoTomaPcrFerritina}
+                    />
+
+                    {seTomaronPcrFerritina === 'si' && (
+                    <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <CampoDecimalNinosTresACuatro
                         id="resultado-pcr-ninos-tres-cuatro"
-                        label="12. Resultado de proteína C reactiva (mg/L)"
+                        label="14. Resultado de proteína C reactiva (mg/L)"
                         value={proteinaCReactiva}
                         placeholder="Ej. 4.5"
                         onChange={setProteinaCReactiva}
@@ -350,7 +387,7 @@ export default function FichaAnemiaNinosTresACuatro({
                           htmlFor="clasificacion-pcr-ninos-tres-cuatro"
                           className="block text-sm font-semibold text-[#000077]"
                         >
-                          13. Clasificación de la PCR
+                          15. Clasificación de la PCR
                         </label>
                         <input
                           id="clasificacion-pcr-ninos-tres-cuatro"
@@ -367,7 +404,7 @@ export default function FichaAnemiaNinosTresACuatro({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <CampoDecimalNinosTresACuatro
                         id="resultado-ferritina-ninos-tres-cuatro"
-                        label="14. Resultado de ferritina (µg/L)"
+                        label="16. Resultado de ferritina (µg/L)"
                         value={ferritina}
                         placeholder="Ej. 15"
                         onChange={setFerritina}
@@ -377,7 +414,7 @@ export default function FichaAnemiaNinosTresACuatro({
                           htmlFor="clasificacion-ferritina-ninos-tres-cuatro"
                           className="block text-sm font-semibold text-[#000077]"
                         >
-                          15. Clasificación de la ferritina
+                          17. Clasificación de la ferritina
                         </label>
                         <input
                           id="clasificacion-ferritina-ninos-tres-cuatro"
@@ -390,12 +427,14 @@ export default function FichaAnemiaNinosTresACuatro({
                         />
                       </div>
                     </div>
+                    </>
+                    )}
                   </section>
                 )}
               </>
             )}
           </section>
-          {clasificacionAnemia !== '' && (
+          {puedeContinuarDespuesPcr && clasificacionAnemia !== '' && (
             <section
               aria-labelledby="accion-anemia-ninos-tres-cuatro-heading"
               className="space-y-5 pt-2"
@@ -406,7 +445,7 @@ export default function FichaAnemiaNinosTresACuatro({
               {clasificacionAnemia === 'Sin anemia' && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                    16. Sin anemia: acción realizada
+                    18. Sin anemia: acción realizada
                   </legend>
                   <div className="flex flex-col gap-3">
                     {[
@@ -442,7 +481,7 @@ export default function FichaAnemiaNinosTresACuatro({
               {mostrarAccionAnemia && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                    17. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
+                    19. Anemia leve, moderada o con anemia en menor de 6 meses: acción realizada
                   </legend>
                   <div className="flex flex-col gap-3">
                     {[
@@ -472,7 +511,7 @@ export default function FichaAnemiaNinosTresACuatro({
               {clasificacionAnemia === 'Anemia severa' && (
                 <fieldset className="space-y-3">
                   <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                    18. Anemia severa: acción realizada
+                    20. Anemia severa: acción realizada
                   </legend>
                   <div className="flex flex-col gap-3">
                     {[
@@ -502,7 +541,7 @@ export default function FichaAnemiaNinosTresACuatro({
             </section>
           )}
 
-          {seTomoHemoglobina !== 'no' && (
+          {seTomoHemoglobina !== 'no' && puedeContinuarDespuesPcr && (
             <>
           <section
             aria-labelledby="cierre-ninos-tres-cuatro-heading"
@@ -512,19 +551,19 @@ export default function FichaAnemiaNinosTresACuatro({
               CIERRE
             </SectionHeading>
             <PreguntaCierreTresACuatro
-              numero={19}
+              numero={21}
               pregunta="¿Se brindó consejería sobre alimentación, suplementación e higiene?"
-              valor={respuestasCierre[19] ?? ''}
+              valor={respuestasCierre[21] ?? ''}
               onChange={(valor) =>
-                setRespuestasCierre((current) => ({ ...current, 19: valor }))
+                setRespuestasCierre((current) => ({ ...current, 21: valor }))
               }
             />
             <PreguntaCierreTresACuatro
-              numero={20}
+              numero={22}
               pregunta="¿Se entregó la constancia con el resultado?"
-              valor={respuestasCierre[20] ?? ''}
+              valor={respuestasCierre[22] ?? ''}
               onChange={(valor) =>
-                setRespuestasCierre((current) => ({ ...current, 20: valor }))
+                setRespuestasCierre((current) => ({ ...current, 22: valor }))
               }
             />
           </section>
@@ -538,7 +577,7 @@ export default function FichaAnemiaNinosTresACuatro({
             </SectionHeading>
             <fieldset className="space-y-3">
               <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                21. ¿Se derivó al menor a un establecimiento de salud?
+                23. ¿Se derivó al menor a un establecimiento de salud?
               </legend>
               <div className="flex flex-col gap-3">
                 {[
@@ -581,7 +620,7 @@ export default function FichaAnemiaNinosTresACuatro({
                     htmlFor="establecimiento-derivacion-ninos-tres-cuatro"
                     className="block text-sm font-semibold text-[#000077]"
                   >
-                    22. Nombre del establecimiento de salud al que se derivó
+                    24. Nombre del establecimiento de salud al que se derivó
                   </label>
                   <select
                     id="establecimiento-derivacion-ninos-tres-cuatro"
@@ -608,7 +647,7 @@ export default function FichaAnemiaNinosTresACuatro({
                     htmlFor="responsable-establecimiento-ninos-tres-cuatro"
                     className="block text-sm font-semibold text-[#000077]"
                   >
-                    23. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
+                    25. Responsable del establecimiento de salud al que se derivó: apellidos, nombres y cargo
                   </label>
                   <input
                     id="responsable-establecimiento-ninos-tres-cuatro"
@@ -637,7 +676,7 @@ export default function FichaAnemiaNinosTresACuatro({
                 htmlFor="observaciones-ninos-tres-cuatro"
                 className="block text-sm font-semibold text-[#000077]"
               >
-                24. Observaciones
+                26. Observaciones
               </label>
               <textarea
                 id="observaciones-ninos-tres-cuatro"

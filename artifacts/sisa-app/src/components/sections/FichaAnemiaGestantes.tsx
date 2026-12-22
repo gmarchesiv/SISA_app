@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCasoByNumeroQueryKey,
@@ -10,6 +10,10 @@ import {
   calcularHemoglobinaAjustada,
   mensajeAjusteAltitudNoDisponible,
 } from './hemoglobinaAltitud';
+import PcrFerritinaCollectionGate, {
+  type PcrFerritinaCollectionAnswer,
+  type PcrFerritinaCollectionReason,
+} from './PcrFerritinaCollectionGate';
 
 export default function FichaAnemiaGestantes({
   participantName,
@@ -49,6 +53,10 @@ export default function FichaAnemiaGestantes({
   const [seTomoHemoglobina, setSeTomoHemoglobina] = useState('');
   const [motivoNoTomaHemoglobina, setMotivoNoTomaHemoglobina] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
+  const [seTomaronPcrFerritina, setSeTomaronPcrFerritina] =
+    useState<PcrFerritinaCollectionAnswer>(null);
+  const [motivoNoTomaPcrFerritina, setMotivoNoTomaPcrFerritina] =
+    useState<PcrFerritinaCollectionReason>(null);
   const [resultadoFerritina, setResultadoFerritina] = useState('');
   const [resultadoPcr, setResultadoPcr] = useState('');
   const semanas = semanasGestacion === '' ? Number.NaN : Number(semanasGestacion);
@@ -100,6 +108,17 @@ export default function FichaAnemiaGestantes({
       clasificacionAnemia = 'Anemia moderada';
     }
   }
+  const requierePcrFerritina =
+    clasificacionAnemia !== '' && clasificacionAnemia !== 'Sin anemia';
+  useEffect(() => {
+    if (!requierePcrFerritina) {
+      setSeTomaronPcrFerritina(null);
+      setMotivoNoTomaPcrFerritina(null);
+      setResultadoFerritina('');
+      setResultadoPcr('');
+    }
+  }, [requierePcrFerritina]);
+
   const valorFerritina =
     resultadoFerritina.trim() === ''
       ? Number.NaN
@@ -117,6 +136,7 @@ export default function FichaAnemiaGestantes({
     clasificacionFerritina = 'Sin corte definido en la norma';
   }
   const laboratoriosCompletos =
+    seTomaronPcrFerritina === 'si' &&
     resultadoFerritina.trim() !== '' &&
     clasificacionFerritina !== '' &&
     resultadoPcr.trim() !== '';
@@ -417,10 +437,21 @@ export default function FichaAnemiaGestantes({
                     className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm font-semibold text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                   />
                 </div>
-                {clasificacionAnemia !== '' &&
-                  clasificacionAnemia !== 'Sin anemia' && (
+                {requierePcrFerritina && (
                     <FerritinaPcrGestantes
                       trimestre={trimestre}
+                      tomaMuestra={seTomaronPcrFerritina}
+                      onTomaMuestraChange={(value) => {
+                        setSeTomaronPcrFerritina(value);
+                        if (value === 'si') {
+                          setMotivoNoTomaPcrFerritina(null);
+                        } else {
+                          setResultadoFerritina('');
+                          setResultadoPcr('');
+                        }
+                      }}
+                      motivoNoToma={motivoNoTomaPcrFerritina}
+                      onMotivoNoTomaChange={setMotivoNoTomaPcrFerritina}
                       resultadoFerritina={resultadoFerritina}
                       onChangeFerritina={setResultadoFerritina}
                       clasificacionFerritina={clasificacionFerritina}
@@ -440,7 +471,8 @@ export default function FichaAnemiaGestantes({
               </>
             )}
           </section>
-          {seTomoHemoglobina !== 'no' && (
+          {seTomoHemoglobina !== 'no' &&
+            (!requierePcrFerritina || seTomaronPcrFerritina === 'si') && (
             <CierreDerivacionGestantes
               onContinueAcompanaAnemia={onContinueAcompanaAnemia}
             />
@@ -453,6 +485,10 @@ export default function FichaAnemiaGestantes({
 
 function FerritinaPcrGestantes({
   trimestre,
+  tomaMuestra,
+  onTomaMuestraChange,
+  motivoNoToma,
+  onMotivoNoTomaChange,
   resultadoFerritina,
   onChangeFerritina,
   clasificacionFerritina,
@@ -460,6 +496,12 @@ function FerritinaPcrGestantes({
   onChangePcr,
 }: {
   trimestre: string;
+  tomaMuestra: PcrFerritinaCollectionAnswer;
+  onTomaMuestraChange: (value: 'si' | 'no') => void;
+  motivoNoToma: PcrFerritinaCollectionReason;
+  onMotivoNoTomaChange: (
+    value: Exclude<PcrFerritinaCollectionReason, null>,
+  ) => void;
   resultadoFerritina: string;
   onChangeFerritina: (value: string) => void;
   clasificacionFerritina: string;
@@ -478,10 +520,22 @@ function FerritinaPcrGestantes({
         </h3>
       </div>
 
+      <PcrFerritinaCollectionGate
+        id="gestantes"
+        questionNumber={13}
+        reasonNumber={14}
+        answer={tomaMuestra}
+        onAnswerChange={onTomaMuestraChange}
+        reason={motivoNoToma}
+        onReasonChange={onMotivoNoTomaChange}
+      />
+
+      {tomaMuestra === 'si' && (
+      <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <CampoDecimal
           id="resultado-ferritina-gestantes"
-          label="13. Resultado de ferritina (µg/L)"
+          label="15. Resultado de ferritina (µg/L)"
           value={resultadoFerritina}
           onChange={onChangeFerritina}
           placeholder="Ej. 24.5"
@@ -491,7 +545,7 @@ function FerritinaPcrGestantes({
             htmlFor="clasificacion-ferritina-gestantes"
             className="block text-sm font-semibold text-[#000077]"
           >
-            14. Clasificación de la ferritina
+            16. Clasificación de la ferritina
           </label>
           <input
             id="clasificacion-ferritina-gestantes"
@@ -507,7 +561,7 @@ function FerritinaPcrGestantes({
 
       <CampoDecimal
         id="resultado-pcr-gestantes"
-        label="15. Resultado de proteína C reactiva (mg/L)"
+        label="17. Resultado de proteína C reactiva (mg/L)"
         value={resultadoPcr}
         onChange={onChangePcr}
         placeholder="Ej. 4.2"
@@ -516,6 +570,8 @@ function FerritinaPcrGestantes({
       <p className="rounded-lg border border-[#1367FF]/15 bg-[#1367FF]/[0.04] px-4 py-3 text-sm leading-6 text-[#4D4D51]">
         Nota: La norma técnica no da un valor de PCR para gestantes ni ajusta la ferritina por inflamación en el embarazo. El resultado se registra como un referencia para el médico del establecimiento de salud.
       </p>
+      </>
+      )}
     </section>
   );
 }
@@ -527,23 +583,23 @@ function AccionGestantes({
 }) {
   const question =
     clasificacion === 'Sin anemia'
-      ? 16
+      ? 18
       : clasificacion === 'Anemia leve'
-        ? 17
-        : 18;
+        ? 19
+        : 20;
   const title =
-    question === 16
+    question === 18
       ? 'Sin anemia: acción realizada'
-      : question === 17
+      : question === 19
         ? 'Anemia leve: acción realizada'
         : 'Anemia moderada o severa: acción realizada';
   const options =
-    question === 16
+    question === 18
       ? [
           'Se orientó iniciar o continuar la suplementación preventiva en el establecimiento, según la edad',
           'Se orientó a la gestante para que repita la prueba de hemoglobina en los próximos 3 meses',
         ]
-      : question === 17
+      : question === 19
         ? [
             'Derivación a obstetricia del establecimiento, con seguimiento hasta confirmar su asistencia',
             'La gestante rechazó la derivación',
@@ -572,7 +628,7 @@ function AccionGestantes({
           {options.map((option) => (
             <label key={option} className="flex items-start gap-3 cursor-pointer">
               <input
-                type={question === 16 ? 'checkbox' : 'radio'}
+                type={question === 18 ? 'checkbox' : 'radio'}
                 name={`accion_gestantes_${question}`}
                 value={option}
                 className="mt-0.5 w-5 h-5 shrink-0 accent-[#FC7000]"
