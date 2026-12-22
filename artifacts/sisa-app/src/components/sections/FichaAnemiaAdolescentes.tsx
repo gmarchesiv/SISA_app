@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AccionSegunResultado, { type ClasificacionAnemia } from './AccionSegunResultado';
 import CierreDerivacion from './CierreDerivacion';
 import DetectaFichaHeaderActions from './DetectaFichaHeaderActions';
@@ -37,6 +37,12 @@ export default function FichaAnemiaAdolescentes({
   const [motivoNoTomaOtro, setMotivoNoTomaOtro] = useState('');
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [triajeValues, setTriajeValues] = useState<Record<string, string>>({});
+  const [seTomaronPcrFerritina, setSeTomaronPcrFerritina] = useState<
+    'si' | 'no' | null
+  >(null);
+  const [motivoNoTomaPcrFerritina, setMotivoNoTomaPcrFerritina] = useState<
+    'no_acepto' | 'no_posible' | 'otro' | null
+  >(null);
 
   const q8Disabled = seTomoHemoglobina !== 'no';
   const q9Enabled = seTomoHemoglobina === 'si';
@@ -65,6 +71,15 @@ export default function FichaAnemiaAdolescentes({
     else if (hb > 12) clasificacionAnemia = 'sin_anemia';
     else clasificacionAnemia = 'anemia_moderada';
   }
+  const requierePcrFerritina =
+    clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia';
+
+  useEffect(() => {
+    if (!requierePcrFerritina) {
+      setSeTomaronPcrFerritina(null);
+      setMotivoNoTomaPcrFerritina(null);
+    }
+  }, [requierePcrFerritina]);
 
   return (
     <div className="py-6 w-full max-w-3xl">
@@ -580,13 +595,28 @@ export default function FichaAnemiaAdolescentes({
           </section>
           {seTomoHemoglobina !== 'no' && (
             <>
-              {clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia' && (
-                <PcrFerritina />
+              {requierePcrFerritina && (
+                <PcrFerritina
+                  seTomaron={seTomaronPcrFerritina}
+                  onSeTomaronChange={(value) => {
+                    setSeTomaronPcrFerritina(value);
+                    if (value === 'si') {
+                      setMotivoNoTomaPcrFerritina(null);
+                    }
+                  }}
+                  motivoNoToma={motivoNoTomaPcrFerritina}
+                  onMotivoNoTomaChange={setMotivoNoTomaPcrFerritina}
+                />
               )}
-              {clasificacionAnemia !== null && (
-                <AccionSegunResultado clasificacion={clasificacionAnemia} />
-              )}
-              <CierreDerivacion />
+              {clasificacionAnemia !== null &&
+                (!requierePcrFerritina || seTomaronPcrFerritina === 'si') && (
+                  <>
+                    <AccionSegunResultado
+                      clasificacion={clasificacionAnemia}
+                    />
+                    <CierreDerivacion />
+                  </>
+                )}
             </>
           )}
         </div>
@@ -595,7 +625,19 @@ export default function FichaAnemiaAdolescentes({
   );
 }
 
-function PcrFerritina() {
+function PcrFerritina({
+  seTomaron,
+  onSeTomaronChange,
+  motivoNoToma,
+  onMotivoNoTomaChange,
+}: {
+  seTomaron: 'si' | 'no' | null;
+  onSeTomaronChange: (value: 'si' | 'no') => void;
+  motivoNoToma: 'no_acepto' | 'no_posible' | 'otro' | null;
+  onMotivoNoTomaChange: (
+    value: 'no_acepto' | 'no_posible' | 'otro',
+  ) => void;
+}) {
   const [resultado, setResultado] = useState('');
   const [resultadoFerritina, setResultadoFerritina] = useState('');
   const pcr = resultado === '' ? NaN : Number(resultado);
@@ -623,10 +665,90 @@ function PcrFerritina() {
           PROTEÍNA C REACTIVA (PCR) Y FERRITINA
         </h3>
       </div>
+      <fieldset className="space-y-3">
+        <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+          12. ¿Se tomó la muestra de PCR y ferritina?
+        </legend>
+        <div className="flex flex-wrap items-center gap-6">
+          {[
+            { value: 'si', label: 'Sí' },
+            { value: 'no', label: 'No' },
+          ].map((option) => (
+            <label
+              key={option.value}
+              className="inline-flex items-center gap-2.5 cursor-pointer"
+            >
+              <input
+                type="radio"
+                name="se_tomo_pcr_ferritina"
+                value={option.value}
+                checked={seTomaron === option.value}
+                onChange={() =>
+                  onSeTomaronChange(option.value as 'si' | 'no')
+                }
+                className="w-5 h-5 accent-[#FC7000]"
+              />
+              <span className="text-sm sm:text-base text-[#4D4D51]">
+                {option.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {seTomaron === 'no' && (
+        <>
+          <fieldset className="space-y-3">
+            <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+              13. ¿Motivo por el que no se tomó?
+            </legend>
+            <div className="flex flex-col gap-3">
+              {[
+                {
+                  value: 'no_acepto',
+                  label: 'La persona o el apoderado no aceptó',
+                },
+                { value: 'no_posible', label: 'No fue posible tomarla' },
+                { value: 'otro', label: 'Otro' },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className="inline-flex items-center gap-2.5 cursor-pointer"
+                >
+                  <input
+                    type="radio"
+                    name="motivo_no_toma_pcr_ferritina"
+                    value={option.value}
+                    checked={motivoNoToma === option.value}
+                    onChange={() =>
+                      onMotivoNoTomaChange(
+                        option.value as 'no_acepto' | 'no_posible' | 'otro',
+                      )
+                    }
+                    className="w-5 h-5 accent-[#FC7000]"
+                  />
+                  <span className="text-sm sm:text-base text-[#4D4D51]">
+                    {option.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p
+            data-testid="warning-pcr-ferritina-pendiente-adolescentes"
+            role="alert"
+            className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/10 px-4 py-3 text-sm font-semibold text-[#8A3D00]"
+          >
+            Pendiente: Falta PCR / Ferritina
+          </p>
+        </>
+      )}
+
+      {seTomaron === 'si' && (
       <div className="grid grid-cols-1 md:grid-cols-2 items-end gap-5">
         <div className="space-y-2">
           <label htmlFor="resultado-pcr" className="block text-sm font-semibold text-[#000077]">
-            12. Resultado de proteína C reactiva (mg/L)
+            14. Resultado de proteína C reactiva (mg/L)
           </label>
           <input
             id="resultado-pcr"
@@ -642,7 +764,7 @@ function PcrFerritina() {
         </div>
         <div className="space-y-2">
           <label htmlFor="clasificacion-pcr" className="block text-sm font-semibold text-[#000077]">
-            13. Clasificación de la PCR
+            15. Clasificación de la PCR
           </label>
           <input
             id="clasificacion-pcr"
@@ -655,7 +777,7 @@ function PcrFerritina() {
         </div>
         <div className="space-y-2">
           <label htmlFor="resultado-ferritina" className="block text-sm font-semibold text-[#000077]">
-            14. Resultado de ferritina (µg/L)
+            16. Resultado de ferritina (µg/L)
           </label>
           <input
             id="resultado-ferritina"
@@ -671,7 +793,7 @@ function PcrFerritina() {
         </div>
         <div className="space-y-2">
           <label htmlFor="clasificacion-ferritina" className="block text-sm font-semibold text-[#000077]">
-            15. Clasificación de la ferritina
+            17. Clasificación de la ferritina
           </label>
           <input
             id="clasificacion-ferritina"
@@ -683,6 +805,7 @@ function PcrFerritina() {
           />
         </div>
       </div>
+      )}
     </section>
   );
 }
