@@ -301,35 +301,44 @@ export default function FichaAnemiaNinosUnoADos({
             </fieldset>
 
             {seTomoHemoglobina === 'no' && (
-              <fieldset className="space-y-3">
-                <legend className="text-sm sm:text-base font-semibold text-[#000077]">
-                  8. Motivo por el que no se tomó
-                </legend>
-                <div className="flex flex-col gap-3">
-                  {[
-                    'La persona o el apoderado no aceptó',
-                    'No fue posible tomarla',
-                    'Otro',
-                  ].map((motivo) => (
-                    <label
-                      key={motivo}
-                      className="inline-flex items-center gap-2.5 cursor-pointer"
-                    >
-                      <input
-                        type="radio"
-                        name="motivo_no_toma_hemoglobina_ninos_uno_dos"
-                        value={motivo}
-                        checked={motivoNoTomaHemoglobina === motivo}
-                        onChange={() => setMotivoNoTomaHemoglobina(motivo)}
-                        className="w-5 h-5 accent-[#FC7000]"
-                      />
-                      <span className="text-sm sm:text-base text-[#4D4D51]">
-                        {motivo}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <>
+                <fieldset className="space-y-3">
+                  <legend className="text-sm sm:text-base font-semibold text-[#000077]">
+                    8. Motivo por el que no se tomó
+                  </legend>
+                  <div className="flex flex-col gap-3">
+                    {[
+                      'La persona o el apoderado no aceptó',
+                      'No fue posible tomarla',
+                      'Otro',
+                    ].map((motivo) => (
+                      <label
+                        key={motivo}
+                        className="inline-flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name="motivo_no_toma_hemoglobina_ninos_uno_dos"
+                          value={motivo}
+                          checked={motivoNoTomaHemoglobina === motivo}
+                          onChange={() => setMotivoNoTomaHemoglobina(motivo)}
+                          className="w-5 h-5 accent-[#FC7000]"
+                        />
+                        <span className="text-sm sm:text-base text-[#4D4D51]">
+                          {motivo}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <p
+                  data-testid="warning-hemoglobina-pendiente-ninos-uno-dos"
+                  role="alert"
+                  className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/10 px-4 py-3 text-sm font-semibold text-[#8A3D00]"
+                >
+                  Pendiente: falta prueba de hemoglobina
+                </p>
+              </>
             )}
 
             {seTomoHemoglobina === 'si' && (
@@ -575,6 +584,8 @@ export default function FichaAnemiaNinosUnoADos({
               )}
             </section>
           )}
+          {seTomoHemoglobina !== 'no' && (
+            <>
           <section
             aria-labelledby="cierre-ninos-uno-dos-heading"
             className="space-y-5 pt-2"
@@ -726,6 +737,8 @@ export default function FichaAnemiaNinosUnoADos({
             </div>
           </section>
           <CierreFaseButton />
+            </>
+          )}
         </div>
       </section>
     </div>
