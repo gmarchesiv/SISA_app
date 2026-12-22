@@ -267,7 +267,7 @@ export default function FichaAnemiaNinosTresACuatro({
                   </div>
                 </fieldset>
                 <p
-                  data-testid="warning-hemoglobina-pendiente-ninos-tres-cuatro"
+                  data-testid={`warning-hemoglobina-pendiente-ninos-${ageBand === '5-11' ? 'cinco-once' : 'tres-cuatro'}`}
                   role="alert"
                   className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/10 px-4 py-3 text-sm font-semibold text-[#8A3D00]"
                 >
