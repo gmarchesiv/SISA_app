@@ -25,6 +25,13 @@ export const participanteTable = pgTable("Participante", {
   ),
   idProvincia: integer("id_provincia").references(() => provinciaTable.id),
   idDistrito: integer("id_distrito").references(() => distritoTable.id),
+  idDepartamento4m: integer("id_departamento_4m").references(
+    () => departamentoTable.id,
+  ),
+  idProvincia4m: integer("id_provincia_4m").references(
+    () => provinciaTable.id,
+  ),
+  idDistrito4m: integer("id_distrito_4m").references(() => distritoTable.id),
   idUnidad: integer("id_unidad").references(() => unidadTable.id),
   consentimiento: text("consentimiento").notNull().default("No"),
 });

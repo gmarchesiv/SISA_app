@@ -164,6 +164,17 @@ export default function DetectaAnemiaForm({
     }
   }, [showEstaGestando]);
 
+  useEffect(() => {
+    if (!selectedParticipante || !ubigeo) return;
+    setParticipanteResidenceFromFourMonthLocation(selectedParticipante);
+  }, [
+    selectedParticipante?.id,
+    selectedParticipante?.idDepartamento4m,
+    selectedParticipante?.idProvincia4m,
+    selectedParticipante?.idDistrito4m,
+    ubigeo,
+  ]);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
   const apoderadoDropdownRef = useRef<HTMLDivElement>(null);
   const participanteDropdownRef = useRef<HTMLDivElement>(null);
@@ -274,12 +285,35 @@ export default function DetectaAnemiaForm({
   function handleSelectParticipante(item: ParticipanteRecord) {
     setSelectedParticipante(item);
     setParticipanteMenuOpen(null);
+    setParticipanteResidenceFromFourMonthLocation(item);
   }
 
   function handleSelectParticipanteByDni(item: ParticipanteRecord) {
     setSelectedParticipante(item);
     setDniParticipanteQuery(item.dni);
     setParticipanteDniMenuOpen(false);
+    setParticipanteResidenceFromFourMonthLocation(item);
+  }
+
+  function setParticipanteResidenceFromFourMonthLocation(
+    participante: ParticipanteRecord,
+  ) {
+    const departamento = ubigeo?.departamentos.find(
+      (item) => item.id === participante.idDepartamento4m,
+    );
+    const provincia = ubigeo?.provincias.find(
+      (item) =>
+        item.id === participante.idProvincia4m &&
+        item.departamentoId === participante.idDepartamento4m,
+    );
+    const distrito = ubigeo?.distritos.find(
+      (item) =>
+        item.id === participante.idDistrito4m &&
+        item.provinciaId === participante.idProvincia4m,
+    );
+    setDepartamentoResidencia(departamento?.nombre ?? '');
+    setProvinciaResidencia(provincia?.nombre ?? '');
+    setDistritoResidencia(distrito?.nombre ?? '');
   }
 
   function handleClearParticipanteDni() {

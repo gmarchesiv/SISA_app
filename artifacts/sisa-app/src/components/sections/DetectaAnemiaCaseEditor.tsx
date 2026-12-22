@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import type { Caso } from '@workspace/api-client-react';
+import { useListUbigeoCatalogos } from '@workspace/api-client-react';
 import CaseInfoBanner from '@/components/sections/CaseInfoBanner';
 import FichaAnemiaAdolescentes from '@/components/sections/FichaAnemiaAdolescentes';
 import FichaAnemiaGestantes from '@/components/sections/FichaAnemiaGestantes';
@@ -7,6 +8,7 @@ import FichaAnemiaMenoresUnAno from '@/components/sections/FichaAnemiaMenoresUnA
 import FichaAnemiaNinosUnoADos from '@/components/sections/FichaAnemiaNinosUnoADos';
 import FichaAnemiaNinosTresACuatro from '@/components/sections/FichaAnemiaNinosTresACuatro';
 import FichaAnemiaNinosCincoOnce from '@/components/sections/FichaAnemiaNinosCincoOnce';
+import { usePadronRecords } from '@/components/sections/usePadronRecords';
 
 function FinDeFicha({ onBack }: { onBack: () => void }) {
   return (
@@ -45,8 +47,19 @@ export default function DetectaAnemiaCaseEditor({
   onBack: () => void;
   onContinueAcompanaAnemia: () => void;
 }) {
+  const { participantes } = usePadronRecords();
+  const ubigeoQuery = useListUbigeoCatalogos();
   const participantName =
     `${caso.nombresParticipante} ${caso.apellidosParticipante}`.trim();
+  const participante = participantes.find(
+    (item) => item.dni === caso.dniParticipante,
+  );
+  const altitudeFromParticipant =
+    ubigeoQuery.data?.distritos.find(
+      (item) => item.id === participante?.idDistrito4m,
+    )?.altitudMsnm ?? null;
+  const altitudeMsnm =
+    caso.altitudResidenciaMsnm ?? altitudeFromParticipant;
   const age = caso.edad;
   const onBackToLookup = onBack;
 
@@ -56,7 +69,7 @@ export default function DetectaAnemiaCaseEditor({
       <FichaAnemiaGestantes
         participantName={participantName}
         participantAge={age}
-        altitudeMsnm={caso.altitudResidenciaMsnm}
+        altitudeMsnm={altitudeMsnm}
         numeroCaso={caso.numeroCaso}
         semanasGestacionInitial={caso.semanasGestacionDetecta}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
@@ -69,7 +82,7 @@ export default function DetectaAnemiaCaseEditor({
       <FichaAnemiaMenoresUnAno
         participantName={participantName}
         participantDateOfBirth={caso.fechaNacimiento}
-        altitudeMsnm={caso.altitudResidenciaMsnm}
+        altitudeMsnm={altitudeMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
         showSaveButton
@@ -80,7 +93,7 @@ export default function DetectaAnemiaCaseEditor({
       <FichaAnemiaNinosUnoADos
         participantName={participantName}
         participantAge={age}
-        altitudeMsnm={caso.altitudResidenciaMsnm}
+        altitudeMsnm={altitudeMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
         showSaveButton
@@ -91,7 +104,7 @@ export default function DetectaAnemiaCaseEditor({
       <FichaAnemiaNinosTresACuatro
         participantName={participantName}
         participantAge={age}
-        altitudeMsnm={caso.altitudResidenciaMsnm}
+        altitudeMsnm={altitudeMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
         showSaveButton
@@ -105,7 +118,7 @@ export default function DetectaAnemiaCaseEditor({
       <FichaAnemiaNinosCincoOnce
         participantName={participantName}
         participantAge={age}
-        altitudeMsnm={caso.altitudResidenciaMsnm}
+        altitudeMsnm={altitudeMsnm}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
         onBack={onBackToLookup}
         showSaveButton
@@ -116,7 +129,7 @@ export default function DetectaAnemiaCaseEditor({
       <FichaAnemiaAdolescentes
         participantName={participantName}
         participantAge={age}
-        altitudeMsnm={caso.altitudResidenciaMsnm}
+        altitudeMsnm={altitudeMsnm}
         onBack={onBackToLookup}
         showSaveButton
       />

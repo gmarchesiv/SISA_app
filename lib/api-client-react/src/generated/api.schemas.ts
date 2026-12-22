@@ -77,6 +77,12 @@ export interface Participante {
   /** @nullable */
   idDistrito: number | null;
   /** @nullable */
+  idDepartamento4m: number | null;
+  /** @nullable */
+  idProvincia4m: number | null;
+  /** @nullable */
+  idDistrito4m: number | null;
+  /** @nullable */
   idUnidad: number | null;
   consentimiento: ParticipanteConsentimiento;
 }

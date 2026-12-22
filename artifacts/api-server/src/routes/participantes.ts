@@ -38,6 +38,9 @@ function participanteResponseShape() {
     idDepartamento: participanteTable.idDepartamento,
     idProvincia: participanteTable.idProvincia,
     idDistrito: participanteTable.idDistrito,
+    idDepartamento4m: participanteTable.idDepartamento4m,
+    idProvincia4m: participanteTable.idProvincia4m,
+    idDistrito4m: participanteTable.idDistrito4m,
     idUnidad: participanteTable.idUnidad,
     consentimiento: participanteTable.consentimiento,
   };
@@ -92,6 +95,9 @@ router.post("/participantes", async (req, res): Promise<void> => {
         idDepartamento: parsed.data.idDepartamento ?? null,
         idProvincia: parsed.data.idProvincia ?? null,
         idDistrito: parsed.data.idDistrito ?? null,
+        idDepartamento4m: parsed.data.idDepartamento ?? null,
+        idProvincia4m: parsed.data.idProvincia ?? null,
+        idDistrito4m: parsed.data.idDistrito ?? null,
         idUnidad: parsed.data.idUnidad ?? null,
       })
       .returning(participanteResponseShape());
@@ -180,12 +186,15 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
   }
   if (parsed.data.idDepartamento !== undefined) {
     updates.idDepartamento = parsed.data.idDepartamento;
+    updates.idDepartamento4m = parsed.data.idDepartamento;
   }
   if (parsed.data.idProvincia !== undefined) {
     updates.idProvincia = parsed.data.idProvincia;
+    updates.idProvincia4m = parsed.data.idProvincia;
   }
   if (parsed.data.idDistrito !== undefined) {
     updates.idDistrito = parsed.data.idDistrito;
+    updates.idDistrito4m = parsed.data.idDistrito;
   }
   if (parsed.data.idUnidad !== undefined) {
     updates.idUnidad = parsed.data.idUnidad;

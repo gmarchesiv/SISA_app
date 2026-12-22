@@ -24,6 +24,9 @@ export interface ParticipanteRecord {
   idDepartamento: number | null;
   idProvincia: number | null;
   idDistrito: number | null;
+  idDepartamento4m: number | null;
+  idProvincia4m: number | null;
+  idDistrito4m: number | null;
   idUnidad: number | null;
 }
 
