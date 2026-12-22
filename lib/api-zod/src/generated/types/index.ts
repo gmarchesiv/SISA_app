@@ -51,6 +51,7 @@ export * from './participanteUpdateConsentimiento';
 export * from './participanteUpdateGestante';
 export * from './participanteUpdateSexo';
 export * from './programa';
+export * from './programaInput';
 export * from './programas';
 export * from './programaUpdate';
 export * from './provincia';

@@ -234,6 +234,25 @@ export const ListProgramasResponse = zod.array(ListProgramasResponseItem)
 
 
 /**
+ * Development-only endpoint; creates a program record.
+ * @summary Create a program
+ */
+export const createProgramaBodyProgramaMin = 1;
+export const createProgramaBodyProgramaMax = 200;
+
+
+
+export const CreateProgramaBody = zod.object({
+  "programa": zod.string().min(createProgramaBodyProgramaMin).max(createProgramaBodyProgramaMax)
+})
+
+export const CreateProgramaResponse = zod.object({
+  "id": zod.int(),
+  "programa": zod.string()
+})
+
+
+/**
  * Development-only endpoint; lists participant records stored in PostgreSQL.
  * @summary List SISA participantes
  */

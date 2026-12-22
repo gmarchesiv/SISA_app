@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { type ComponentType } from 'react';
 import {
   ArrowLeft,
   Briefcase,
@@ -48,8 +48,6 @@ export default function AdministracionView({
   activeSubSection,
   onSelectSubSection,
 }: AdministracionViewProps) {
-  const [campanasInitialMode, setCampanasInitialMode] = useState<'list' | 'create'>('list');
-
   const currentSubItem =
     ADMIN_BUTTONS.find((item) => item.id === activeSubSection) ?? null;
 
@@ -69,10 +67,7 @@ export default function AdministracionView({
           </div>
           <button
             type="button"
-            onClick={() => {
-              setCampanasInitialMode('list');
-              onSelectSubSection(null);
-            }}
+            onClick={() => onSelectSubSection(null)}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -84,17 +79,9 @@ export default function AdministracionView({
         ) : activeSubSection === 'unidades_negocio' ? (
           <UnidadesAdmin />
         ) : activeSubSection === 'programas' ? (
-          <ProgramasAdmin
-            onCreateCampaign={() => {
-              setCampanasInitialMode('create');
-              onSelectSubSection('campanas');
-            }}
-          />
+          <ProgramasAdmin />
         ) : activeSubSection === 'campanas' ? (
-          <CampanasAdmin
-            initialMode={campanasInitialMode}
-            onModeConsumed={() => setCampanasInitialMode('list')}
-          />
+          <CampanasAdmin />
         ) : activeSubSection === 'establecimientos_salud' ? (
           <EstablecimientosAdmin />
         ) : activeSubSection === 'usuarios' ? (

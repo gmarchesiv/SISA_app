@@ -288,6 +288,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createPrograma
+      tags: [programas]
+      summary: Create a program
+      description: Development-only endpoint; creates a program record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgramaInput"
+      responses:
+        "201":
+          description: Program created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Programa"
+        "400":
+          description: Invalid program data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: A program with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /participantes:
     get:
       operationId: listParticipantes
@@ -1335,6 +1365,14 @@ components:
         programa:
           type: string
       required: [id, programa]
+    ProgramaInput:
+      type: object
+      properties:
+        programa:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required: [programa]
     Programas:
       type: array
       items:

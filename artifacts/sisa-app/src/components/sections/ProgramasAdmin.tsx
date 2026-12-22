@@ -1,27 +1,25 @@
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import {
   getListCampanasQueryKey,
   getListProgramasQueryKey,
+  useCreatePrograma,
   useDeletePrograma,
   useListProgramas,
   useUpdatePrograma,
   type Programa,
 } from '@workspace/api-client-react';
 
-interface ProgramasAdminProps {
-  onCreateCampaign: () => void;
-}
-
-export default function ProgramasAdmin({
-  onCreateCampaign,
-}: ProgramasAdminProps) {
+export default function ProgramasAdmin() {
   const queryClient = useQueryClient();
   const programasQuery = useListProgramas();
+  const createPrograma = useCreatePrograma();
   const updatePrograma = useUpdatePrograma();
   const deletePrograma = useDeletePrograma();
   const programas = programasQuery.data ?? [];
+  const [creatingProgram, setCreatingProgram] = useState(false);
+  const [newProgramName, setNewProgramName] = useState('');
   const [editingProgram, setEditingProgram] = useState<Programa | null>(null);
   const [deletingProgram, setDeletingProgram] = useState<Programa | null>(null);
   const [editName, setEditName] = useState('');
@@ -47,6 +45,35 @@ export default function ProgramasAdmin({
     setEditingProgram(programa);
     setEditName(programa.programa);
     setActionError('');
+  }
+
+  function openCreate() {
+    setNewProgramName('');
+    setActionError('');
+    setCreatingProgram(true);
+  }
+
+  async function createProgram(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nombre = newProgramName.trim();
+    if (!nombre) {
+      setActionError('Ingrese el nombre del programa.');
+      return;
+    }
+
+    setActionError('');
+    try {
+      await createPrograma.mutateAsync({ data: { programa: nombre } });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: getListProgramasQueryKey() }),
+        queryClient.invalidateQueries({ queryKey: getListCampanasQueryKey() }),
+      ]);
+      setCreatingProgram(false);
+      setNewProgramName('');
+      setStatusMessage('Programa creado.');
+    } catch (error) {
+      setActionError(getErrorMessage(error, 'No se pudo crear el programa.'));
+    }
   }
 
   async function saveEdit(event: FormEvent<HTMLFormElement>) {
@@ -101,10 +128,11 @@ export default function ProgramasAdmin({
         </div>
         <button
           type="button"
-          data-testid="button-create-campaign"
-          onClick={onCreateCampaign}
+          data-testid="button-create-programa"
+          onClick={openCreate}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
         >
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Crear programa
         </button>
       </div>
@@ -195,6 +223,61 @@ export default function ProgramasAdmin({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {creatingProgram && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000077]/35 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="programa-create-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <h2
+              id="programa-create-title"
+              className="font-[Montserrat] text-lg font-bold text-[#000077]"
+            >
+              Crear programa
+            </h2>
+            <form className="mt-4 space-y-4" onSubmit={createProgram}>
+              <label className="block text-sm font-semibold text-[#000077]">
+                Programa
+                <input
+                  autoFocus
+                  value={newProgramName}
+                  onChange={(event) => setNewProgramName(event.target.value)}
+                  maxLength={200}
+                  className="mt-1 h-10 w-full rounded-lg border border-[#000077]/20 px-3 text-sm font-normal text-[#4D4D51] outline-none focus:border-[#1367FF]"
+                />
+              </label>
+              {actionError && (
+                <p className="text-sm text-[#FC7000]" role="alert">
+                  {actionError}
+                </p>
+              )}
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreatingProgram(false);
+                    setActionError('');
+                  }}
+                  disabled={createPrograma.isPending}
+                  className="h-10 rounded-lg border border-[#000077]/20 px-4 text-sm font-semibold text-[#000077] disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  data-testid="button-save-programa"
+                  disabled={createPrograma.isPending}
+                  className="h-10 rounded-lg bg-[#000077] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-wait disabled:opacity-60"
+                >
+                  {createPrograma.isPending ? 'Guardando...' : 'Guardar programa'}
+                </button>
+              </div>
+            </form>
+          </section>
         </div>
       )}
       {editingProgram && (

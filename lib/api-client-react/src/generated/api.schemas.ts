@@ -14,6 +14,14 @@ export interface Programa {
   programa: string;
 }
 
+export interface ProgramaInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  programa: string;
+}
+
 export type Programas = Programa[];
 
 export interface ProgramaUpdate {

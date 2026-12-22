@@ -56,6 +56,7 @@ import type {
   ParticipanteUpdate,
   Participantes,
   Programa,
+  ProgramaInput,
   ProgramaUpdate,
   Programas,
   Responsable,
@@ -916,6 +917,82 @@ export function useListProgramas<TData = Awaited<ReturnType<typeof listProgramas
 
 
 
+
+export const getCreateProgramaUrl = () => {
+
+
+
+
+  return `/api/programas`
+}
+
+/**
+ * Development-only endpoint; creates a program record.
+ * @summary Create a program
+ */
+export const createPrograma = async (programaInput: ProgramaInput, options?: Parameters<typeof customFetch>[1]): Promise<Programa> => {
+
+  return customFetch<Programa>(getCreateProgramaUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(programaInput)
+  }
+);}
+
+
+
+
+
+export const getCreateProgramaMutationKey = () => ['createPrograma'] as const;
+
+export const getCreateProgramaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPrograma>>, TError,CreateProgramaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPrograma>>, TError,CreateProgramaMutationVariables, TContext> => {
+
+const mutationKey = getCreateProgramaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPrograma>>, CreateProgramaMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPrograma(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProgramaMutationResult = NonNullable<Awaited<ReturnType<typeof createPrograma>>>
+    export type CreateProgramaMutationBody = BodyType<ProgramaInput>
+    export type CreateProgramaMutationError = ErrorType<ErrorResponse>
+    export type CreateProgramaMutationVariables = {data: BodyType<ProgramaInput>}
+
+    /**
+ * Development-only endpoint; creates a program record.
+ * @summary Create a program
+ */
+export const useCreatePrograma = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPrograma>>, TError,CreateProgramaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPrograma>>,
+        TError,
+        CreateProgramaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateProgramaMutationOptions(options), queryClient);
+    }
 
 export const getListParticipantesUrl = () => {
 

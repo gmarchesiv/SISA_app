@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { es } from 'date-fns/locale';
 import {
@@ -19,11 +19,6 @@ import {
   type Campana,
 } from '@workspace/api-client-react';
 import { Calendar } from '@/components/ui/calendar';
-
-interface CampanasAdminProps {
-  initialMode?: 'list' | 'create';
-  onModeConsumed?: () => void;
-}
 
 function formatIsoToDisplay(iso: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
@@ -55,10 +50,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-export default function CampanasAdmin({
-  initialMode = 'list',
-  onModeConsumed,
-}: CampanasAdminProps) {
+export default function CampanasAdmin() {
   const queryClient = useQueryClient();
   const campanasQuery = useListCampanas();
   const programasQuery = useListProgramas();
@@ -66,7 +58,7 @@ export default function CampanasAdmin({
   const updateCampana = useUpdateCampana();
   const deleteCampana = useDeleteCampana();
 
-  const [mode, setMode] = useState<'list' | 'create' | 'edit'>(initialMode);
+  const [mode, setMode] = useState<'list' | 'create' | 'edit'>('list');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deletingItem, setDeletingItem] = useState<Campana | null>(null);
   const [idPrograma, setIdPrograma] = useState('');
@@ -75,13 +67,6 @@ export default function CampanasAdmin({
   const [fechaFinal, setFechaFinal] = useState<Date | undefined>(undefined);
   const [formError, setFormError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
-
-  useEffect(() => {
-    if (initialMode === 'create') {
-      setMode('create');
-      onModeConsumed?.();
-    }
-  }, [initialMode, onModeConsumed]);
 
   const campanas = campanasQuery.data ?? [];
   const programas = programasQuery.data ?? [];
