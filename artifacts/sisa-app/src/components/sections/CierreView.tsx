@@ -57,6 +57,7 @@ interface DropdownOption {
 interface DataDropdownProps {
   label: string;
   placeholder: string;
+  accent: 'blue' | 'aqua';
   value: string;
   options: DropdownOption[];
   isLoading: boolean;
@@ -68,6 +69,7 @@ interface DataDropdownProps {
 function DataDropdown({
   label,
   placeholder,
+  accent,
   value,
   options,
   isLoading,
@@ -76,6 +78,10 @@ function DataDropdown({
   onValueChange,
 }: DataDropdownProps) {
   const selectId = `cierre-${testId}`;
+  const accentClass =
+    accent === 'blue'
+      ? 'border-[#1367FF]/35'
+      : 'border-[#06CCCC]/45';
   return (
     <div className="space-y-2">
       <label
@@ -91,7 +97,7 @@ function DataDropdown({
       >
         <SelectTrigger
           id={selectId}
-          className="h-11 border-[#1367FF]/35 bg-white text-[#000077]"
+          className={`h-11 bg-white text-[#000077] ${accentClass}`}
           data-testid={`select-${testId}`}
         >
           <SelectValue
@@ -130,28 +136,28 @@ export default function CierreView({
   activeSubSection,
   onSelectSubSection,
 }: CierreViewProps) {
-  const isGestionaActive = activeSubSection === 'gestiona';
+  const isCierreSubSectionActive = activeSubSection !== null;
   const clientesQuery = useListClientes({
     query: {
-      enabled: isGestionaActive,
+      enabled: isCierreSubSectionActive,
       queryKey: getListClientesQueryKey(),
     },
   });
   const unidadesQuery = useListUnidades({
     query: {
-      enabled: isGestionaActive,
+      enabled: isCierreSubSectionActive,
       queryKey: getListUnidadesQueryKey(),
     },
   });
   const programasQuery = useListProgramas({
     query: {
-      enabled: isGestionaActive,
+      enabled: isCierreSubSectionActive,
       queryKey: getListProgramasQueryKey(),
     },
   });
   const campanasQuery = useListCampanas({
     query: {
-      enabled: isGestionaActive,
+      enabled: isCierreSubSectionActive,
       queryKey: getListCampanasQueryKey(),
     },
   });
@@ -198,12 +204,14 @@ export default function CierreView({
             <span>Volver a Cierre</span>
           </button>
         </div>
-        {currentSubItem.id === 'gestiona' ? (
+        {currentSubItem.id === 'gestiona' ||
+        currentSubItem.id === 'acompana' ? (
           <div className="flex-1 py-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <DataDropdown
                 label="Clientes"
                 placeholder="Seleccione un cliente"
+                accent={currentSubItem.id === 'gestiona' ? 'blue' : 'aqua'}
                 value={selectedClienteId}
                 options={(clientesQuery.data ?? []).map((cliente) => ({
                   id: cliente.id,
@@ -211,12 +219,13 @@ export default function CierreView({
                 }))}
                 isLoading={clientesQuery.isLoading}
                 isError={clientesQuery.isError}
-                testId="clientes"
+                testId={`${currentSubItem.id}-clientes`}
                 onValueChange={setSelectedClienteId}
               />
               <DataDropdown
                 label="Unidades de Negocio"
                 placeholder="Seleccione una unidad"
+                accent={currentSubItem.id === 'gestiona' ? 'blue' : 'aqua'}
                 value={selectedUnidadId}
                 options={(unidadesQuery.data ?? []).map((unidad) => ({
                   id: unidad.id,
@@ -224,12 +233,13 @@ export default function CierreView({
                 }))}
                 isLoading={unidadesQuery.isLoading}
                 isError={unidadesQuery.isError}
-                testId="unidades-negocio"
+                testId={`${currentSubItem.id}-unidades-negocio`}
                 onValueChange={setSelectedUnidadId}
               />
               <DataDropdown
                 label="Programas"
                 placeholder="Seleccione un programa"
+                accent={currentSubItem.id === 'gestiona' ? 'blue' : 'aqua'}
                 value={selectedProgramaId}
                 options={(programasQuery.data ?? []).map((programa) => ({
                   id: programa.id,
@@ -237,12 +247,13 @@ export default function CierreView({
                 }))}
                 isLoading={programasQuery.isLoading}
                 isError={programasQuery.isError}
-                testId="programas"
+                testId={`${currentSubItem.id}-programas`}
                 onValueChange={setSelectedProgramaId}
               />
               <DataDropdown
                 label="Campañas"
                 placeholder="Seleccione una campaña"
+                accent={currentSubItem.id === 'gestiona' ? 'blue' : 'aqua'}
                 value={selectedCampanaId}
                 options={(campanasQuery.data ?? []).map((campana) => ({
                   id: campana.id,
@@ -250,15 +261,15 @@ export default function CierreView({
                 }))}
                 isLoading={campanasQuery.isLoading}
                 isError={campanasQuery.isError}
-                testId="campanas"
+                testId={`${currentSubItem.id}-campanas`}
                 onValueChange={setSelectedCampanaId}
               />
             </div>
             <div className="mt-8 overflow-x-auto rounded-xl border border-[#000077]/15 bg-white shadow-sm">
               <table
                 className="w-full min-w-[760px] border-collapse text-left text-sm"
-                aria-label="Casos de Cierre Gestiona"
-                data-testid="table-cierre-gestiona-casos"
+                aria-label={`Casos de Cierre ${currentSubItem.label}`}
+                data-testid={`table-cierre-${currentSubItem.id}-casos`}
               >
                 <thead className="bg-[#000077]/5 text-[#000077]">
                   <tr>
@@ -277,7 +288,7 @@ export default function CierreView({
                   <tr
                     aria-label="Fila vacía"
                     className="h-14 border-t border-[#000077]/10"
-                    data-testid="row-vacia-cierre-gestiona"
+                    data-testid={`row-vacia-cierre-${currentSubItem.id}`}
                   >
                     {CIERRE_GESTIONA_COLUMNAS.map((columna) => (
                       <td
