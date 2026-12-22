@@ -38,7 +38,7 @@ export default function FichaAnemiaAdolescentes({
   const [hemoglobinaObservada, setHemoglobinaObservada] = useState('');
   const [triajeValues, setTriajeValues] = useState<Record<string, string>>({});
 
-  const q8Disabled = seTomoHemoglobina === 'si';
+  const q8Disabled = seTomoHemoglobina !== 'no';
   const q9Enabled = seTomoHemoglobina === 'si';
 
   const parsedObservedHb =
@@ -351,7 +351,7 @@ export default function FichaAnemiaAdolescentes({
               </div>
             </fieldset>
 
-            {/* Question 8 (disabled & shaded when Q7 is Sí) */}
+            {/* Question 8 is available only when Q7 is No */}
             <fieldset
               disabled={q8Disabled}
               className={`space-y-3 rounded-xl transition-all ${
@@ -439,8 +439,20 @@ export default function FichaAnemiaAdolescentes({
               </div>
             </fieldset>
 
-            {/* Questions 9 & 10 (only enabled when Q7 is Sí) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {seTomoHemoglobina === 'no' && (
+              <p
+                data-testid="warning-hemoglobina-pendiente-adolescentes"
+                role="alert"
+                className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/10 px-4 py-3 text-sm font-semibold text-[#8A3D00]"
+              >
+                Pendiente: falta prueba de hemoglobina
+              </p>
+            )}
+
+            {seTomoHemoglobina !== 'no' && (
+              <>
+                {/* Questions 9 & 10 (only enabled when Q7 is Sí) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div
                 className={`space-y-2 rounded-xl transition-all ${
                   !q9Enabled
@@ -497,17 +509,17 @@ export default function FichaAnemiaAdolescentes({
                   </p>
                 )}
               </div>
-            </div>
+                </div>
 
-            {/* Question 11 (automatic based on Q10) */}
-            <fieldset
-              disabled={!q9Enabled}
-              className={`space-y-3 rounded-xl transition-all ${
-                !q9Enabled
-                  ? 'bg-[#4D4D51]/10 border border-[#4D4D51]/15 p-4 opacity-55 select-none cursor-not-allowed'
-                  : 'bg-[#000077]/[0.02] border border-[#000077]/10 p-4'
-              }`}
-            >
+                {/* Question 11 (automatic based on Q10) */}
+                <fieldset
+                  disabled={!q9Enabled}
+                  className={`space-y-3 rounded-xl transition-all ${
+                    !q9Enabled
+                      ? 'bg-[#4D4D51]/10 border border-[#4D4D51]/15 p-4 opacity-55 select-none cursor-not-allowed'
+                      : 'bg-[#000077]/[0.02] border border-[#000077]/10 p-4'
+                  }`}
+                >
               <legend className="text-sm sm:text-base font-semibold text-[#000077]">
                 11. Clasificación de la anemia según la hemoglobina ajustada y la edad y el sexo
               </legend>
@@ -562,15 +574,21 @@ export default function FichaAnemiaAdolescentes({
                   );
                 })}
               </div>
-            </fieldset>
+                </fieldset>
+              </>
+            )}
           </section>
-          {clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia' && (
-            <PcrFerritina />
+          {seTomoHemoglobina !== 'no' && (
+            <>
+              {clasificacionAnemia !== null && clasificacionAnemia !== 'sin_anemia' && (
+                <PcrFerritina />
+              )}
+              {clasificacionAnemia !== null && (
+                <AccionSegunResultado clasificacion={clasificacionAnemia} />
+              )}
+              <CierreDerivacion />
+            </>
           )}
-          {clasificacionAnemia !== null && (
-            <AccionSegunResultado clasificacion={clasificacionAnemia} />
-          )}
-          <CierreDerivacion />
         </div>
       </form>
     </div>
