@@ -49,9 +49,13 @@ const CASOS_CRITICOS_COLUMNAS = [
   'Nº Caso',
   'Nombre',
   'Apellidos',
+  'Telefono',
+  'Fase',
   'Motivo',
   'Estatus',
-  'Responsable',
+  'Responsable EESS',
+  'Telefono EESS',
+  'Responsable SISA',
 ] as const;
 
 interface AlertasViewProps {
