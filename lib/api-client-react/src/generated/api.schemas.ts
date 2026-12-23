@@ -75,6 +75,7 @@ export interface Participante {
   nombres: string;
   sexo: ParticipanteSexo;
   gestante: ParticipanteGestante;
+  consentimiento: ParticipanteConsentimiento;
   /** @nullable */
   telefono: string | null;
   /** @nullable */
@@ -95,7 +96,6 @@ export interface Participante {
   idDistrito4m: number | null;
   /** @nullable */
   idUnidad: number | null;
-  consentimiento: ParticipanteConsentimiento;
 }
 
 export type ParticipanteInputTipoDocumento = typeof ParticipanteInputTipoDocumento[keyof typeof ParticipanteInputTipoDocumento];
@@ -120,6 +120,14 @@ export type ParticipanteInputGestante = typeof ParticipanteInputGestante[keyof t
 
 
 export const ParticipanteInputGestante = {
+  Sí: 'Sí',
+  No: 'No',
+} as const;
+
+export type ParticipanteInputConsentimiento = typeof ParticipanteInputConsentimiento[keyof typeof ParticipanteInputConsentimiento];
+
+
+export const ParticipanteInputConsentimiento = {
   Sí: 'Sí',
   No: 'No',
 } as const;
@@ -150,6 +158,7 @@ export interface ParticipanteInput {
   nombres: string;
   sexo: ParticipanteInputSexo;
   gestante: ParticipanteInputGestante;
+  consentimiento: ParticipanteInputConsentimiento;
   /**
      * @maxLength 20
      * @nullable

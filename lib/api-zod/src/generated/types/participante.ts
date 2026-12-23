@@ -22,6 +22,7 @@ export interface Participante {
   nombres: string;
   sexo: ParticipanteSexo;
   gestante: ParticipanteGestante;
+  consentimiento: ParticipanteConsentimiento;
   /** @nullable */
   telefono: string | null;
   /** @nullable */
@@ -42,5 +43,4 @@ export interface Participante {
   idDistrito4m: number | null;
   /** @nullable */
   idUnidad: number | null;
-  consentimiento: ParticipanteConsentimiento;
 }

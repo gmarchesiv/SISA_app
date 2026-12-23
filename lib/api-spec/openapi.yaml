@@ -1408,6 +1408,9 @@ components:
         gestante:
           type: string
           enum: [Sí, No]
+        consentimiento:
+          type: string
+          enum: [Sí, No]
         telefono:
           type: ["string", "null"]
         correo:
@@ -1429,9 +1432,6 @@ components:
           type: ["integer", "null"]
         idUnidad:
           type: ["integer", "null"]
-        consentimiento:
-          type: string
-          enum: [Sí, No]
       required:
         - id
         - nDocumento
@@ -1442,6 +1442,7 @@ components:
         - nombres
         - sexo
         - gestante
+        - consentimiento
         - telefono
         - correo
         - direccion
@@ -1452,7 +1453,6 @@ components:
         - idProvincia4m
         - idDistrito4m
         - idUnidad
-        - consentimiento
     ParticipanteInput:
       type: object
       properties:
@@ -1481,6 +1481,9 @@ components:
           type: string
           enum: [Masculino, Femenino]
         gestante:
+          type: string
+          enum: [Sí, No]
+        consentimiento:
           type: string
           enum: [Sí, No]
         telefono:
@@ -1513,6 +1516,7 @@ components:
         - nombres
         - sexo
         - gestante
+        - consentimiento
         - telefono
         - correo
     ParticipanteUpdate:

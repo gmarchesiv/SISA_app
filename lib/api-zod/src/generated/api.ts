@@ -269,6 +269,7 @@ export const ListParticipantesResponseItem = zod.object({
   "nombres": zod.string(),
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
+  "consentimiento": zod.enum(['Sí', 'No']),
   "telefono": zod.string().nullable(),
   "correo": zod.email().nullable(),
   "direccion": zod.string().nullable(),
@@ -278,8 +279,7 @@ export const ListParticipantesResponseItem = zod.object({
   "idDepartamento4m": zod.int().nullable(),
   "idProvincia4m": zod.int().nullable(),
   "idDistrito4m": zod.int().nullable(),
-  "idUnidad": zod.int().nullable(),
-  "consentimiento": zod.enum(['Sí', 'No'])
+  "idUnidad": zod.int().nullable()
 })
 export const ListParticipantesResponse = zod.array(ListParticipantesResponseItem)
 
@@ -323,6 +323,7 @@ export const CreateParticipanteBody = zod.object({
   "nombres": zod.string().min(createParticipanteBodyNombresMin).max(createParticipanteBodyNombresMax),
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
+  "consentimiento": zod.enum(['Sí', 'No']),
   "telefono": zod.string().max(createParticipanteBodyTelefonoMax).nullable(),
   "correo": zod.email().nullable(),
   "direccion": zod.string().max(createParticipanteBodyDireccionMax).nullish(),
@@ -345,6 +346,7 @@ export const CreateParticipanteResponse = zod.object({
   "nombres": zod.string(),
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
+  "consentimiento": zod.enum(['Sí', 'No']),
   "telefono": zod.string().nullable(),
   "correo": zod.email().nullable(),
   "direccion": zod.string().nullable(),
@@ -354,8 +356,7 @@ export const CreateParticipanteResponse = zod.object({
   "idDepartamento4m": zod.int().nullable(),
   "idProvincia4m": zod.int().nullable(),
   "idDistrito4m": zod.int().nullable(),
-  "idUnidad": zod.int().nullable(),
-  "consentimiento": zod.enum(['Sí', 'No'])
+  "idUnidad": zod.int().nullable()
 })
 
 
@@ -429,6 +430,7 @@ export const UpdateParticipanteResponse = zod.object({
   "nombres": zod.string(),
   "sexo": zod.enum(['Masculino', 'Femenino']),
   "gestante": zod.enum(['Sí', 'No']),
+  "consentimiento": zod.enum(['Sí', 'No']),
   "telefono": zod.string().nullable(),
   "correo": zod.email().nullable(),
   "direccion": zod.string().nullable(),
@@ -438,8 +440,7 @@ export const UpdateParticipanteResponse = zod.object({
   "idDepartamento4m": zod.int().nullable(),
   "idProvincia4m": zod.int().nullable(),
   "idDistrito4m": zod.int().nullable(),
-  "idUnidad": zod.int().nullable(),
-  "consentimiento": zod.enum(['Sí', 'No'])
+  "idUnidad": zod.int().nullable()
 })
 
 

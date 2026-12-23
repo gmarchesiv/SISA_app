@@ -95,6 +95,7 @@ router.post("/participantes", async (req, res): Promise<void> => {
         nombres,
         sexo: parsed.data.sexo,
         gestante: parsed.data.gestante,
+        consentimiento: parsed.data.consentimiento,
         telefono,
         correo,
         direccion,

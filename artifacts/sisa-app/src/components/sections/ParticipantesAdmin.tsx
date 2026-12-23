@@ -510,6 +510,7 @@ export default function ParticipantesAdmin() {
       nombres: values.nombres.trim(),
       sexo: values.sexo as Participante['sexo'],
       gestante: values.sexo === 'Masculino' ? 'No' : values.gestante,
+      consentimiento: values.consentimiento,
       telefono: values.telefono.trim() || null,
       correo: values.correo.trim() || null,
       direccion: values.direccion.trim() || null,
@@ -524,10 +525,7 @@ export default function ParticipantesAdmin() {
       if (dialog.type === 'edit') {
         await updateParticipante.mutateAsync({
           id: dialog.participante.id,
-          data: {
-            ...data,
-            consentimiento: values.consentimiento,
-          },
+          data,
         });
         setStatusMessage('Participante actualizado.');
       } else {
@@ -1419,22 +1417,20 @@ export default function ParticipantesAdmin() {
                       Ubicación correspondiente a la unidad seleccionada.
                     </p>
                   </div>
-                  {dialog.type === 'edit' && (
-                    <label className="block text-sm font-semibold text-[#000077]">
-                      Consentimiento
-                      <span className="relative block">
-                        <select
-                          data-testid="select-participante-consentimiento"
-                          className={selectClassName}
-                          {...form.register('consentimiento')}
-                        >
-                          <option value="No">No</option>
-                          <option value="Sí">Sí</option>
-                        </select>
-                        <SelectChevron />
-                      </span>
-                    </label>
-                  )}
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Consentimiento
+                    <span className="relative block">
+                      <select
+                        data-testid="select-participante-consentimiento"
+                        className={selectClassName}
+                        {...form.register('consentimiento')}
+                      >
+                        <option value="No">No</option>
+                        <option value="Sí">Sí</option>
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
                   <div className="block text-sm font-semibold text-[#000077]">
                     Archivo de consentimiento
                     <div className="mt-1">

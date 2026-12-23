@@ -45,6 +45,7 @@ export * from './participante';
 export * from './participanteConsentimiento';
 export * from './participanteGestante';
 export * from './participanteInput';
+export * from './participanteInputConsentimiento';
 export * from './participanteInputGestante';
 export * from './participanteInputSexo';
 export * from './participanteInputTipoDocumento';
