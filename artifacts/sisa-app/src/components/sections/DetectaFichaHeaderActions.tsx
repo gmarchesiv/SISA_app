@@ -15,7 +15,7 @@ export default function DetectaFichaHeaderActions({
         className="inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-sm font-medium text-[#000077] hover:bg-[#000077]/6 transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Volver a datos del participante</span>
+        <span>Volver a busqueda</span>
       </button>
       {showSaveButton && (
         <button
