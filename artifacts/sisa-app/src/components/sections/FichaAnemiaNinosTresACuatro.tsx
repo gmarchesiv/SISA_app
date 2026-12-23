@@ -16,6 +16,7 @@ export default function FichaAnemiaNinosTresACuatro({
   participantAge,
   altitudeMsnm,
   onContinueAcompanaAnemia,
+  onGoToGestionaAnemia,
   onBack,
   showSaveButton = false,
   ageBand = '3-4',
@@ -24,6 +25,7 @@ export default function FichaAnemiaNinosTresACuatro({
   participantAge?: number | null;
   altitudeMsnm: number | null;
   onContinueAcompanaAnemia: () => void;
+  onGoToGestionaAnemia?: () => void;
   onBack: () => void;
   showSaveButton?: boolean;
   ageBand?: '3-4' | '5-11';
@@ -662,6 +664,15 @@ export default function FichaAnemiaNinosTresACuatro({
                 </div>
               </div>
             )}
+            {derivacion === 'si' && ageBand === '3-4' && (
+              <p
+                data-testid="status-nino-tres-cuatro-derivado-eess"
+                role="status"
+                className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+              >
+                Paciente derivado a EESS
+              </p>
+            )}
           </section>
 
           <section
@@ -693,7 +704,14 @@ export default function FichaAnemiaNinosTresACuatro({
               )}
             </div>
           </section>
-          <CierreFaseButton />
+          <CierreFaseButton
+            {...(ageBand === '3-4'
+              ? {
+                  label: 'Cierre Fase Detecta',
+                  onClose: onGoToGestionaAnemia,
+                }
+              : {})}
+          />
             </>
           )}
         </div>
