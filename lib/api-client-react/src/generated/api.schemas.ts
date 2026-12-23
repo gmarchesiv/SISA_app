@@ -29,6 +29,16 @@ export interface ProgramaUpdate {
   programa?: string;
 }
 
+export type ParticipanteTipoDocumento = typeof ParticipanteTipoDocumento[keyof typeof ParticipanteTipoDocumento];
+
+
+export const ParticipanteTipoDocumento = {
+  DNI: 'DNI',
+  Carnet_de_Extranjería: 'Carnet de Extranjería',
+  Pasaporte: 'Pasaporte',
+  Sin_documento: 'Sin documento',
+} as const;
+
 export type ParticipanteSexo = typeof ParticipanteSexo[keyof typeof ParticipanteSexo];
 
 
@@ -56,6 +66,7 @@ export const ParticipanteConsentimiento = {
 export interface Participante {
   id: number;
   nDocumento: string;
+  tipoDocumento: ParticipanteTipoDocumento;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   fechaNacimiento: string;
   /** @nullable */
@@ -87,6 +98,16 @@ export interface Participante {
   consentimiento: ParticipanteConsentimiento;
 }
 
+export type ParticipanteInputTipoDocumento = typeof ParticipanteInputTipoDocumento[keyof typeof ParticipanteInputTipoDocumento];
+
+
+export const ParticipanteInputTipoDocumento = {
+  DNI: 'DNI',
+  Carnet_de_Extranjería: 'Carnet de Extranjería',
+  Pasaporte: 'Pasaporte',
+  Sin_documento: 'Sin documento',
+} as const;
+
 export type ParticipanteInputSexo = typeof ParticipanteInputSexo[keyof typeof ParticipanteInputSexo];
 
 
@@ -109,6 +130,7 @@ export interface ParticipanteInput {
      * @maxLength 32
      */
   nDocumento: string;
+  tipoDocumento: ParticipanteInputTipoDocumento;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   fechaNacimiento: string;
   /**
@@ -162,6 +184,16 @@ export interface ParticipanteInput {
   idUnidad?: number | null;
 }
 
+export type ParticipanteUpdateTipoDocumento = typeof ParticipanteUpdateTipoDocumento[keyof typeof ParticipanteUpdateTipoDocumento];
+
+
+export const ParticipanteUpdateTipoDocumento = {
+  DNI: 'DNI',
+  Carnet_de_Extranjería: 'Carnet de Extranjería',
+  Pasaporte: 'Pasaporte',
+  Sin_documento: 'Sin documento',
+} as const;
+
 export type ParticipanteUpdateSexo = typeof ParticipanteUpdateSexo[keyof typeof ParticipanteUpdateSexo];
 
 
@@ -192,6 +224,7 @@ export interface ParticipanteUpdate {
      * @maxLength 32
      */
   nDocumento?: string;
+  tipoDocumento?: ParticipanteUpdateTipoDocumento;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   fechaNacimiento?: string;
   /**

@@ -2,3 +2,4 @@
 - [Case cohort routing](case-cohort-routing.md) — persist Detecta cohort flags on cases so Gestiona opens the matching anemia ficha.
 - [Hemoglobin altitude adjustment](hemoglobin-altitude-adjustment.md) — use the prior-four-month residence altitude and the shared correction brackets across anemia questionnaires.
 - [Infant anemia age bands](infant-anemia-age-bands.md) — use confirmed day/month cutoffs for under-six-month classification; “No sabe” follows the term-born row.
+- [Participant document types](participant-document-types.md) — allow multiple “Sin documento” participants to use the placeholder 00000000.

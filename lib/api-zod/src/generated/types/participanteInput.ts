@@ -7,6 +7,7 @@
  */
 import type { ParticipanteInputGestante } from './participanteInputGestante';
 import type { ParticipanteInputSexo } from './participanteInputSexo';
+import type { ParticipanteInputTipoDocumento } from './participanteInputTipoDocumento';
 
 export interface ParticipanteInput {
   /**
@@ -14,6 +15,7 @@ export interface ParticipanteInput {
      * @maxLength 32
      */
   nDocumento: string;
+  tipoDocumento: ParticipanteInputTipoDocumento;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   fechaNacimiento: string;
   /**

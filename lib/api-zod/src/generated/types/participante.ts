@@ -8,10 +8,12 @@
 import type { ParticipanteConsentimiento } from './participanteConsentimiento';
 import type { ParticipanteGestante } from './participanteGestante';
 import type { ParticipanteSexo } from './participanteSexo';
+import type { ParticipanteTipoDocumento } from './participanteTipoDocumento';
 
 export interface Participante {
   id: number;
   nDocumento: string;
+  tipoDocumento: ParticipanteTipoDocumento;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   fechaNacimiento: string;
   /** @nullable */

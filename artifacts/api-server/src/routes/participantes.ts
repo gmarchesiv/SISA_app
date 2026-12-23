@@ -26,6 +26,7 @@ function participanteResponseShape() {
   return {
     id: participanteTable.id,
     nDocumento: participanteTable.nDocumento,
+    tipoDocumento: participanteTable.tipoDocumento,
     fechaNacimiento: participanteTable.fechaNacimiento,
     idApoderado: participanteTable.idApoderado,
     apellidos: participanteTable.apellidos,
@@ -64,7 +65,11 @@ router.post("/participantes", async (req, res): Promise<void> => {
     return;
   }
 
-  const nDocumento = parsed.data.nDocumento.trim();
+  const tipoDocumento = parsed.data.tipoDocumento;
+  const nDocumento =
+    tipoDocumento === "Sin documento"
+      ? "00000000"
+      : parsed.data.nDocumento.trim();
   const apellidos = parsed.data.apellidos.trim();
   const nombres = parsed.data.nombres.trim();
   const telefono = parsed.data.telefono?.trim() || null;
@@ -83,6 +88,7 @@ router.post("/participantes", async (req, res): Promise<void> => {
       .insert(participanteTable)
       .values({
         nDocumento,
+        tipoDocumento,
         fechaNacimiento: parsed.data.fechaNacimiento,
         idApoderado: parsed.data.idApoderado,
         apellidos,
@@ -135,14 +141,42 @@ router.patch("/participantes/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  const [existing] = await db
+    .select({ tipoDocumento: participanteTable.tipoDocumento })
+    .from(participanteTable)
+    .where(eq(participanteTable.id, params.data.id))
+    .limit(1);
+  if (!existing) {
+    res.status(404).json({ error: "Participante no encontrado." });
+    return;
+  }
+
   const updates: Partial<typeof participanteTable.$inferInsert> = {};
-  if (parsed.data.nDocumento !== undefined) {
+  const tipoDocumento = parsed.data.tipoDocumento ?? existing.tipoDocumento;
+  if (
+    parsed.data.tipoDocumento !== undefined &&
+    parsed.data.tipoDocumento !== existing.tipoDocumento &&
+    parsed.data.tipoDocumento !== "Sin documento" &&
+    parsed.data.nDocumento === undefined
+  ) {
+    res.status(400).json({
+      error: "Incluya el número de documento al cambiar el tipo de documento.",
+    });
+    return;
+  }
+  if (tipoDocumento === "Sin documento") {
+    updates.tipoDocumento = "Sin documento";
+    updates.nDocumento = "00000000";
+  } else if (parsed.data.nDocumento !== undefined) {
     const value = parsed.data.nDocumento.trim();
     if (!value) {
       res.status(400).json({ error: "El Nª Documento no puede estar vacío." });
       return;
     }
     updates.nDocumento = value;
+  }
+  if (parsed.data.tipoDocumento !== undefined) {
+    updates.tipoDocumento = parsed.data.tipoDocumento;
   }
   if (parsed.data.fechaNacimiento !== undefined) {
     updates.fechaNacimiento = parsed.data.fechaNacimiento;

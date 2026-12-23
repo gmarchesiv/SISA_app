@@ -262,6 +262,7 @@ export const listParticipantesResponseFechaNacimientoRegExp = new RegExp('^\\d{4
 export const ListParticipantesResponseItem = zod.object({
   "id": zod.int(),
   "nDocumento": zod.string(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "fechaNacimiento": zod.string().regex(listParticipantesResponseFechaNacimientoRegExp),
   "idApoderado": zod.int().nullable(),
   "apellidos": zod.string(),
@@ -315,6 +316,7 @@ export const createParticipanteBodyIdUnidadMin = 1;
 
 export const CreateParticipanteBody = zod.object({
   "nDocumento": zod.string().min(createParticipanteBodyNDocumentoMin).max(createParticipanteBodyNDocumentoMax),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "fechaNacimiento": zod.string().regex(createParticipanteBodyFechaNacimientoRegExp),
   "idApoderado": zod.int().min(createParticipanteBodyIdApoderadoMin).nullable(),
   "apellidos": zod.string().min(createParticipanteBodyApellidosMin).max(createParticipanteBodyApellidosMax),
@@ -336,6 +338,7 @@ export const createParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{
 export const CreateParticipanteResponse = zod.object({
   "id": zod.int(),
   "nDocumento": zod.string(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "fechaNacimiento": zod.string().regex(createParticipanteResponseFechaNacimientoRegExp),
   "idApoderado": zod.int().nullable(),
   "apellidos": zod.string(),
@@ -396,6 +399,7 @@ export const updateParticipanteBodyIdUnidadMin = 1;
 
 export const UpdateParticipanteBody = zod.object({
   "nDocumento": zod.string().min(updateParticipanteBodyNDocumentoMin).max(updateParticipanteBodyNDocumentoMax).optional(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']).optional(),
   "fechaNacimiento": zod.string().regex(updateParticipanteBodyFechaNacimientoRegExp).optional(),
   "idApoderado": zod.int().min(updateParticipanteBodyIdApoderadoMin).nullish(),
   "apellidos": zod.string().min(updateParticipanteBodyApellidosMin).max(updateParticipanteBodyApellidosMax).optional(),
@@ -418,6 +422,7 @@ export const updateParticipanteResponseFechaNacimientoRegExp = new RegExp('^\\d{
 export const UpdateParticipanteResponse = zod.object({
   "id": zod.int(),
   "nDocumento": zod.string(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "fechaNacimiento": zod.string().regex(updateParticipanteResponseFechaNacimientoRegExp),
   "idApoderado": zod.int().nullable(),
   "apellidos": zod.string(),

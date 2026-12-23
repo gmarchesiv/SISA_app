@@ -1,5 +1,13 @@
 import { createInsertSchema } from "drizzle-zod";
-import { date, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  date,
+  integer,
+  pgTable,
+  serial,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { apoderadoTable } from "./apoderado";
 import { departamentoTable } from "./departamento";
 import { distritoTable } from "./distrito";
@@ -8,7 +16,8 @@ import { unidadTable } from "./unidad";
 
 export const participanteTable = pgTable("Participante", {
   id: serial("id").primaryKey(),
-  nDocumento: text("n_documento").notNull().unique(),
+  nDocumento: text("n_documento").notNull(),
+  tipoDocumento: text("tipo_documento").notNull().default("DNI"),
   fechaNacimiento: date("fecha_nacimiento", { mode: "string" }).notNull(),
   idApoderado: integer("id_apoderado").references(() => apoderadoTable.id, {
     onDelete: "set null",
@@ -34,7 +43,11 @@ export const participanteTable = pgTable("Participante", {
   idDistrito4m: integer("id_distrito_4m").references(() => distritoTable.id),
   idUnidad: integer("id_unidad").references(() => unidadTable.id),
   consentimiento: text("consentimiento").notNull().default("No"),
-});
+}, (table) => [
+  uniqueIndex("participante_documento_real_unique")
+    .on(table.nDocumento)
+    .where(sql`${table.tipoDocumento} <> 'Sin documento'`),
+]);
 
 export const insertParticipanteSchema = createInsertSchema(
   participanteTable,

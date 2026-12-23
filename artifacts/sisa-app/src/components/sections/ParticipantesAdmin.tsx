@@ -32,6 +32,12 @@ type DialogState =
   | null;
 
 const participanteFormSchema = z.object({
+  tipoDocumento: z.enum([
+    'DNI',
+    'Carnet de Extranjería',
+    'Pasaporte',
+    'Sin documento',
+  ]),
   nDocumento: z
     .string()
     .min(1, 'Ingrese el número de documento.')
@@ -128,6 +134,7 @@ const SEARCH_TEXT_FIELDS: Array<{
 ];
 
 const EMPTY_FORM: ParticipanteFormValues = {
+  tipoDocumento: 'DNI',
   nDocumento: '',
   fechaNacimiento: '',
   idApoderado: '',
@@ -222,6 +229,7 @@ export default function ParticipantesAdmin() {
     Number(form.watch('idDepartamento')) || 0;
   const selectedAddressProvinceId = Number(form.watch('idProvincia')) || 0;
   const selectedClienteId = Number(form.watch('idCliente')) || 0;
+  const sinDocumento = form.watch('tipoDocumento') === 'Sin documento';
   const selectedUnidadId = Number(form.watch('idUnidad')) || 0;
   const selectedUnidad = unidades.find((item) => item.id === selectedUnidadId);
   const unidadesDelCliente = selectedClienteId
@@ -372,6 +380,7 @@ export default function ParticipantesAdmin() {
       (item) => item.id === participante.idUnidad,
     );
     form.reset({
+      tipoDocumento: participante.tipoDocumento,
       nDocumento: participante.nDocumento,
       fechaNacimiento: participante.fechaNacimiento,
       idApoderado:
@@ -431,7 +440,11 @@ export default function ParticipantesAdmin() {
     }
 
     const data = {
-      nDocumento: values.nDocumento.trim(),
+      tipoDocumento: values.tipoDocumento,
+      nDocumento:
+        values.tipoDocumento === 'Sin documento'
+          ? '00000000'
+          : values.nDocumento.trim(),
       fechaNacimiento: values.fechaNacimiento,
       idApoderado: Number(values.idApoderado) || null,
       apellidos: values.apellidos.trim(),
@@ -917,12 +930,45 @@ export default function ParticipantesAdmin() {
               >
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="block text-sm font-semibold text-[#000077]">
-                    Nª Documento
+                    Tipo de documento
+                    <span className="relative block">
+                      <select
+                        data-testid="select-participante-tipo-documento"
+                        className={selectClassName}
+                        {...form.register('tipoDocumento', {
+                          onChange: (event) => {
+                            if (event.target.value === 'Sin documento') {
+                              form.setValue('nDocumento', '00000000', {
+                                shouldDirty: true,
+                              });
+                            } else if (
+                              form.getValues('nDocumento') === '00000000'
+                            ) {
+                              form.setValue('nDocumento', '', {
+                                shouldDirty: true,
+                              });
+                            }
+                          },
+                        })}
+                      >
+                        <option value="DNI">DNI</option>
+                        <option value="Carnet de Extranjería">
+                          Carnet de Extranjería
+                        </option>
+                        <option value="Pasaporte">Pasaporte</option>
+                        <option value="Sin documento">Sin documento</option>
+                      </select>
+                      <SelectChevron />
+                    </span>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    N° Documento
                     <input
                       autoFocus
                       data-testid="input-participante-documento"
                       maxLength={32}
-                      className={fieldClassName}
+                      readOnly={sinDocumento}
+                      className={`${fieldClassName} ${sinDocumento ? 'read-only:bg-slate-50' : ''}`}
                       {...form.register('nDocumento')}
                     />
                     <FieldError>

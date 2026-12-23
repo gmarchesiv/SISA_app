@@ -8,6 +8,7 @@
 import type { ParticipanteUpdateConsentimiento } from './participanteUpdateConsentimiento';
 import type { ParticipanteUpdateGestante } from './participanteUpdateGestante';
 import type { ParticipanteUpdateSexo } from './participanteUpdateSexo';
+import type { ParticipanteUpdateTipoDocumento } from './participanteUpdateTipoDocumento';
 
 export interface ParticipanteUpdate {
   /**
@@ -15,6 +16,7 @@ export interface ParticipanteUpdate {
      * @maxLength 32
      */
   nDocumento?: string;
+  tipoDocumento?: ParticipanteUpdateTipoDocumento;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   fechaNacimiento?: string;
   /**
