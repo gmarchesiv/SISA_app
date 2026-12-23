@@ -146,7 +146,7 @@ export default function CierreDerivacionGestantes({
         </div>
       </section>
       <CierreFaseButton
-        label="Cierre Fase Detecta"
+        label="Continua a Fase Gestiona"
         onClose={onGoToGestionaAnemia}
       />
     </>

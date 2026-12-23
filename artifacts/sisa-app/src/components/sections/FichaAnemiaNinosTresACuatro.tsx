@@ -705,7 +705,7 @@ export default function FichaAnemiaNinosTresACuatro({
             </div>
           </section>
           <CierreFaseButton
-            label="Cierre Fase Detecta"
+            label="Continua a Fase Gestiona"
             onClose={onGoToGestionaAnemia}
           />
             </>
