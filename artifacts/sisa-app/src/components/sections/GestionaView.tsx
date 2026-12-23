@@ -1096,7 +1096,7 @@ export default function GestionaView({
                 role="status"
                 className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
               >
-                Se cierra la fase Gestiona
+                Se debe cerrar la fase Gestiona
               </p>
             )}
 
@@ -1119,7 +1119,7 @@ export default function GestionaView({
                   onClick={() => setFaseGestionaCerrada(true)}
                   className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
                 >
-                  Cierre de Fase Gestiona
+                  Cierra Fase Gestiona
                 </button>
                 {faseGestionaCerrada && (
                   <p
