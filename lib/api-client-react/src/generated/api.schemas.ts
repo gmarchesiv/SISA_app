@@ -281,8 +281,19 @@ export interface ParticipanteUpdate {
 
 export type Participantes = Participante[];
 
+export type ApoderadoTipoDocumento = typeof ApoderadoTipoDocumento[keyof typeof ApoderadoTipoDocumento];
+
+
+export const ApoderadoTipoDocumento = {
+  DNI: 'DNI',
+  Carnet_de_Extranjería: 'Carnet de Extranjería',
+  Pasaporte: 'Pasaporte',
+  Sin_documento: 'Sin documento',
+} as const;
+
 export interface Apoderado {
   id: number;
+  tipoDocumento: ApoderadoTipoDocumento;
   nDocumento: string;
   apellidos: string;
   nombres: string;
@@ -292,7 +303,18 @@ export interface Apoderado {
   correo: string | null;
 }
 
+export type ApoderadoInputTipoDocumento = typeof ApoderadoInputTipoDocumento[keyof typeof ApoderadoInputTipoDocumento];
+
+
+export const ApoderadoInputTipoDocumento = {
+  DNI: 'DNI',
+  Carnet_de_Extranjería: 'Carnet de Extranjería',
+  Pasaporte: 'Pasaporte',
+  Sin_documento: 'Sin documento',
+} as const;
+
 export interface ApoderadoInput {
+  tipoDocumento: ApoderadoInputTipoDocumento;
   /**
      * @minLength 1
      * @maxLength 32
@@ -317,7 +339,18 @@ export interface ApoderadoInput {
   correo: string | null;
 }
 
+export type ApoderadoUpdateTipoDocumento = typeof ApoderadoUpdateTipoDocumento[keyof typeof ApoderadoUpdateTipoDocumento];
+
+
+export const ApoderadoUpdateTipoDocumento = {
+  DNI: 'DNI',
+  Carnet_de_Extranjería: 'Carnet de Extranjería',
+  Pasaporte: 'Pasaporte',
+  Sin_documento: 'Sin documento',
+} as const;
+
 export interface ApoderadoUpdate {
+  tipoDocumento?: ApoderadoUpdateTipoDocumento;
   /**
      * @minLength 1
      * @maxLength 32

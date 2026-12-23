@@ -5,8 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ApoderadoInputTipoDocumento } from './apoderadoInputTipoDocumento';
 
 export interface ApoderadoInput {
+  tipoDocumento: ApoderadoInputTipoDocumento;
   /**
      * @minLength 1
      * @maxLength 32

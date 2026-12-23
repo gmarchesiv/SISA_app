@@ -1578,6 +1578,9 @@ components:
       properties:
         id:
           type: integer
+        tipoDocumento:
+          type: string
+          enum: [DNI, Carnet de Extranjería, Pasaporte, Sin documento]
         nDocumento:
           type: string
         apellidos:
@@ -1591,6 +1594,7 @@ components:
           format: email
       required:
         - id
+        - tipoDocumento
         - nDocumento
         - apellidos
         - nombres
@@ -1599,6 +1603,9 @@ components:
     ApoderadoInput:
       type: object
       properties:
+        tipoDocumento:
+          type: string
+          enum: [DNI, Carnet de Extranjería, Pasaporte, Sin documento]
         nDocumento:
           type: string
           minLength: 1
@@ -1617,10 +1624,13 @@ components:
         correo:
           type: ["string", "null"]
           format: email
-      required: [nDocumento, apellidos, nombres, telefono, correo]
+      required: [tipoDocumento, nDocumento, apellidos, nombres, telefono, correo]
     ApoderadoUpdate:
       type: object
       properties:
+        tipoDocumento:
+          type: string
+          enum: [DNI, Carnet de Extranjería, Pasaporte, Sin documento]
         nDocumento:
           type: string
           minLength: 1

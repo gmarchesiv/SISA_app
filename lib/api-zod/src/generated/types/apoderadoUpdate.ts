@@ -5,8 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ApoderadoUpdateTipoDocumento } from './apoderadoUpdateTipoDocumento';
 
 export interface ApoderadoUpdate {
+  tipoDocumento?: ApoderadoUpdateTipoDocumento;
   /**
      * @minLength 1
      * @maxLength 32

@@ -26,6 +26,7 @@ function isUniqueViolation(error: unknown): boolean {
 function apoderadoResponseShape() {
   return {
     id: apoderadoTable.id,
+    tipoDocumento: apoderadoTable.tipoDocumento,
     nDocumento: apoderadoTable.nDocumento,
     apellidos: apoderadoTable.apellidos,
     nombres: apoderadoTable.nombres,
@@ -53,6 +54,7 @@ router.post("/apoderados", async (req, res): Promise<void> => {
   }
 
   const nDocumento = parsed.data.nDocumento.trim();
+  const tipoDocumento = parsed.data.tipoDocumento;
   const apellidos = parsed.data.apellidos.trim();
   const nombres = parsed.data.nombres.trim();
   const telefono = parsed.data.telefono?.trim() || null;
@@ -66,7 +68,7 @@ router.post("/apoderados", async (req, res): Promise<void> => {
   try {
     const [created] = await db
       .insert(apoderadoTable)
-      .values({ nDocumento, apellidos, nombres, telefono, correo })
+      .values({ tipoDocumento, nDocumento, apellidos, nombres, telefono, correo })
       .returning(apoderadoResponseShape());
 
     res.status(201).json(CreateApoderadoResponse.parse(created));
@@ -96,6 +98,9 @@ router.patch("/apoderados/:id", async (req, res): Promise<void> => {
   }
 
   const updates: Partial<typeof apoderadoTable.$inferInsert> = {};
+  if (parsed.data.tipoDocumento !== undefined) {
+    updates.tipoDocumento = parsed.data.tipoDocumento;
+  }
   if (parsed.data.nDocumento !== undefined) {
     const value = parsed.data.nDocumento.trim();
     if (!value) {

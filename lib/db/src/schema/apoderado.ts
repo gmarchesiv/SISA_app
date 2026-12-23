@@ -3,6 +3,7 @@ import { pgTable, serial, text } from "drizzle-orm/pg-core";
 
 export const apoderadoTable = pgTable("Apoderado", {
   id: serial("id").primaryKey(),
+  tipoDocumento: text("tipo_documento").notNull().default("DNI"),
   nDocumento: text("n_documento").notNull().unique(),
   apellidos: text("apellidos").notNull(),
   nombres: text("nombres").notNull(),

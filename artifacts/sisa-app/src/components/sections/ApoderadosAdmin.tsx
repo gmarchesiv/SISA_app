@@ -21,6 +21,12 @@ type DialogState =
   | null;
 
 const apoderadoFormSchema = z.object({
+  tipoDocumento: z.enum([
+    'DNI',
+    'Carnet de Extranjería',
+    'Pasaporte',
+    'Sin documento',
+  ]),
   nDocumento: z
     .string()
     .min(1, 'Ingrese el número de documento.')
@@ -83,6 +89,7 @@ const SEARCH_FIELDS: Array<{
 ];
 
 const EMPTY_FORM: ApoderadoFormValues = {
+  tipoDocumento: 'DNI',
   nDocumento: '',
   apellidos: '',
   nombres: '',
@@ -181,6 +188,7 @@ export default function ApoderadosAdmin() {
 
   function openEditDialog(apoderado: Apoderado) {
     form.reset({
+      tipoDocumento: apoderado.tipoDocumento,
       nDocumento: apoderado.nDocumento,
       apellidos: apoderado.apellidos,
       nombres: apoderado.nombres,
@@ -201,6 +209,7 @@ export default function ApoderadosAdmin() {
     if (!dialog || (dialog.type !== 'create' && dialog.type !== 'edit')) return;
 
     const data = {
+      tipoDocumento: values.tipoDocumento,
       nDocumento: values.nDocumento.trim(),
       apellidos: values.apellidos.trim(),
       nombres: values.nombres.trim(),
@@ -328,7 +337,7 @@ export default function ApoderadosAdmin() {
           <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['Nª Documento', 'Apellidos', 'Nombres', 'Teléfono', 'Correo', 'Acciones'].map((heading) => (
+                {['Tipo de documento', 'Nª Documento', 'Apellidos', 'Nombres', 'Teléfono', 'Correo', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -346,6 +355,7 @@ export default function ApoderadosAdmin() {
                   data-testid={`row-apoderado-${apoderado.id}`}
                   className="text-[#4D4D51]"
                 >
+                  <td className="px-4 py-3">{apoderado.tipoDocumento}</td>
                   <td className="px-4 py-3">{apoderado.nDocumento}</td>
                   <td className="px-4 py-3">{apoderado.apellidos}</td>
                   <td className="px-4 py-3 font-medium text-[#000077]">{apoderado.nombres}</td>
@@ -486,6 +496,21 @@ export default function ApoderadosAdmin() {
             <Form {...form}>
               <form className="mt-5 space-y-4" onSubmit={form.handleSubmit(saveApoderado)}>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Tipo de documento
+                    <select
+                      data-testid="select-apoderado-tipo-documento"
+                      className={fieldClassName}
+                      {...form.register('tipoDocumento')}
+                    >
+                      <option value="DNI">DNI</option>
+                      <option value="Carnet de Extranjería">
+                        Carnet de Extranjería
+                      </option>
+                      <option value="Pasaporte">Pasaporte</option>
+                      <option value="Sin documento">Sin documento</option>
+                    </select>
+                  </label>
                   <label className="block text-sm font-semibold text-[#000077]">
                     Nª Documento
                     <input

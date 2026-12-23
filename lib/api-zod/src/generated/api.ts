@@ -464,6 +464,7 @@ export const DeleteParticipanteResponse = zod.void()
  */
 export const ListApoderadosResponseItem = zod.object({
   "id": zod.int(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "nDocumento": zod.string(),
   "apellidos": zod.string(),
   "nombres": zod.string(),
@@ -491,6 +492,7 @@ export const createApoderadoBodyTelefonoMax = 20;
 
 
 export const CreateApoderadoBody = zod.object({
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "nDocumento": zod.string().min(createApoderadoBodyNDocumentoMin).max(createApoderadoBodyNDocumentoMax),
   "apellidos": zod.string().min(createApoderadoBodyApellidosMin).max(createApoderadoBodyApellidosMax),
   "nombres": zod.string().min(createApoderadoBodyNombresMin).max(createApoderadoBodyNombresMax),
@@ -500,6 +502,7 @@ export const CreateApoderadoBody = zod.object({
 
 export const CreateApoderadoResponse = zod.object({
   "id": zod.int(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "nDocumento": zod.string(),
   "apellidos": zod.string(),
   "nombres": zod.string(),
@@ -534,6 +537,7 @@ export const updateApoderadoBodyTelefonoMax = 20;
 
 
 export const UpdateApoderadoBody = zod.object({
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']).optional(),
   "nDocumento": zod.string().min(updateApoderadoBodyNDocumentoMin).max(updateApoderadoBodyNDocumentoMax).optional(),
   "apellidos": zod.string().min(updateApoderadoBodyApellidosMin).max(updateApoderadoBodyApellidosMax).optional(),
   "nombres": zod.string().min(updateApoderadoBodyNombresMin).max(updateApoderadoBodyNombresMax).optional(),
@@ -543,6 +547,7 @@ export const UpdateApoderadoBody = zod.object({
 
 export const UpdateApoderadoResponse = zod.object({
   "id": zod.int(),
+  "tipoDocumento": zod.enum(['DNI', 'Carnet de Extranjería', 'Pasaporte', 'Sin documento']),
   "nDocumento": zod.string(),
   "apellidos": zod.string(),
   "nombres": zod.string(),

@@ -38,6 +38,13 @@ const participanteFormSchema = z.object({
     'Pasaporte',
     'Sin documento',
   ]),
+  tipoDocumentoApoderado: z.enum([
+    'DNI',
+    'Carnet de Extranjería',
+    'Pasaporte',
+    'Sin documento',
+  ]),
+  nDocumentoApoderado: z.string(),
   nDocumento: z
     .string()
     .min(1, 'Ingrese el número de documento.')
@@ -135,6 +142,8 @@ const SEARCH_TEXT_FIELDS: Array<{
 
 const EMPTY_FORM: ParticipanteFormValues = {
   tipoDocumento: 'DNI',
+  tipoDocumentoApoderado: 'DNI',
+  nDocumentoApoderado: '',
   nDocumento: '',
   fechaNacimiento: '',
   idApoderado: '',
@@ -170,6 +179,32 @@ function getErrorMessage(error: unknown, fallback: string): string {
     return error.data.error;
   }
   return error instanceof Error ? error.message : fallback;
+}
+
+function isUnder18(fechaNacimiento: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fechaNacimiento);
+  if (!match) return false;
+  const [, yearText, monthText, dayText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    return false;
+  }
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  if (
+    today.getMonth() + 1 < month ||
+    (today.getMonth() + 1 === month && today.getDate() < day)
+  ) {
+    age -= 1;
+  }
+  return age >= 0 && age < 18;
 }
 
 function FieldError({ children }: { children?: string }) {
@@ -230,6 +265,14 @@ export default function ParticipantesAdmin() {
   const selectedAddressProvinceId = Number(form.watch('idProvincia')) || 0;
   const selectedClienteId = Number(form.watch('idCliente')) || 0;
   const sinDocumento = form.watch('tipoDocumento') === 'Sin documento';
+  const under18 = isUnder18(form.watch('fechaNacimiento'));
+  const tipoDocumentoApoderado = form.watch('tipoDocumentoApoderado');
+  const nDocumentoApoderado = form.watch('nDocumentoApoderado');
+  const matchedApoderado = apoderados.find(
+    (item) =>
+      item.tipoDocumento === tipoDocumentoApoderado &&
+      item.nDocumento === nDocumentoApoderado.trim(),
+  );
   const selectedUnidadId = Number(form.watch('idUnidad')) || 0;
   const selectedUnidad = unidades.find((item) => item.id === selectedUnidadId);
   const unidadesDelCliente = selectedClienteId
@@ -379,8 +422,13 @@ export default function ParticipantesAdmin() {
     const unidadParticipante = unidades.find(
       (item) => item.id === participante.idUnidad,
     );
+    const apoderado = apoderados.find(
+      (item) => item.id === participante.idApoderado,
+    );
     form.reset({
       tipoDocumento: participante.tipoDocumento,
+      tipoDocumentoApoderado: apoderado?.tipoDocumento ?? 'DNI',
+      nDocumentoApoderado: apoderado?.nDocumento ?? '',
       nDocumento: participante.nDocumento,
       fechaNacimiento: participante.fechaNacimiento,
       idApoderado:
@@ -427,6 +475,16 @@ export default function ParticipantesAdmin() {
 
   async function saveParticipante(values: ParticipanteFormValues) {
     if (!dialog || (dialog.type !== 'create' && dialog.type !== 'edit')) return;
+
+    if (
+      isUnder18(values.fechaNacimiento) &&
+      (!matchedApoderado || Number(values.idApoderado) !== matchedApoderado.id)
+    ) {
+      setDialogError(
+        'Seleccione un Apoderado registrado con el tipo y número de documento ingresados.',
+      );
+      return;
+    }
 
     const selectedUnit = unidades.find(
       (item) => item.id === Number(values.idUnidad),
@@ -988,24 +1046,8 @@ export default function ParticipantesAdmin() {
                       {form.formState.errors.fechaNacimiento?.message}
                     </FieldError>
                   </label>
-                  <label className="block text-sm font-semibold text-[#000077]">
-                    Apoderado
-                    <span className="relative block">
-                      <select
-                        data-testid="select-participante-apoderado"
-                        className={selectClassName}
-                        {...form.register('idApoderado')}
-                      >
-                        <option value="">Sin apoderado</option>
-                        {apoderados.map((apoderado) => (
-                          <option key={apoderado.id} value={apoderado.id}>
-                            {apoderado.apellidos}, {apoderado.nombres}
-                          </option>
-                        ))}
-                      </select>
-                      <SelectChevron />
-                    </span>
-                  </label>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm font-semibold text-[#000077]">
                     Apellidos
                     <input
@@ -1030,6 +1072,113 @@ export default function ParticipantesAdmin() {
                       {form.formState.errors.nombres?.message}
                     </FieldError>
                   </label>
+                </div>
+                {under18 && (
+                  <section
+                    aria-labelledby="participante-apoderado-heading"
+                    className="space-y-4 rounded-xl border border-[#000077]/12 bg-[#000077]/[0.025] p-4"
+                    data-testid="section-participante-apoderado"
+                  >
+                    <h3
+                      id="participante-apoderado-heading"
+                      className="font-[Montserrat] text-sm font-bold text-[#000077]"
+                    >
+                      Apoderado:
+                    </h3>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-semibold text-[#000077]">
+                        Tipo de documento
+                        <span className="relative block">
+                          <select
+                            data-testid="select-participante-apoderado-tipo-documento"
+                            className={selectClassName}
+                            {...form.register('tipoDocumentoApoderado', {
+                              onChange: (event) => {
+                                const match = apoderados.find(
+                                  (item) =>
+                                    item.tipoDocumento === event.target.value &&
+                                    item.nDocumento ===
+                                      form.getValues('nDocumentoApoderado').trim(),
+                                );
+                                form.setValue(
+                                  'idApoderado',
+                                  match ? String(match.id) : '',
+                                  { shouldDirty: true },
+                                );
+                              },
+                            })}
+                          >
+                            <option value="DNI">DNI</option>
+                            <option value="Carnet de Extranjería">
+                              Carnet de Extranjería
+                            </option>
+                            <option value="Pasaporte">Pasaporte</option>
+                            <option value="Sin documento">Sin documento</option>
+                          </select>
+                          <SelectChevron />
+                        </span>
+                      </label>
+                      <label className="block text-sm font-semibold text-[#000077]">
+                        N° Documento
+                        <input
+                          data-testid="input-participante-apoderado-documento"
+                          maxLength={32}
+                          className={fieldClassName}
+                          {...form.register('nDocumentoApoderado', {
+                            onChange: (event) => {
+                              const documentNumber = event.target.value.trim();
+                              const documentType = form.getValues(
+                                'tipoDocumentoApoderado',
+                              );
+                              const match = apoderados.find(
+                                (item) =>
+                                  item.tipoDocumento === documentType &&
+                                  item.nDocumento === documentNumber,
+                              );
+                              form.setValue(
+                                'idApoderado',
+                                match ? String(match.id) : '',
+                                { shouldDirty: true },
+                              );
+                            },
+                          })}
+                        />
+                      </label>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-semibold text-[#000077]">
+                        Apellidos
+                        <input
+                          data-testid="input-participante-apoderado-apellidos"
+                          readOnly
+                          value={matchedApoderado?.apellidos ?? ''}
+                          placeholder="Se completa desde Apoderado"
+                          className={`${fieldClassName} read-only:bg-slate-50`}
+                        />
+                      </label>
+                      <label className="block text-sm font-semibold text-[#000077]">
+                        Nombres
+                        <input
+                          data-testid="input-participante-apoderado-nombres"
+                          readOnly
+                          value={matchedApoderado?.nombres ?? ''}
+                          placeholder="Se completa desde Apoderado"
+                          className={`${fieldClassName} read-only:bg-slate-50`}
+                        />
+                      </label>
+                    </div>
+                    {nDocumentoApoderado.trim() && !matchedApoderado && (
+                      <p
+                        className="text-xs text-[#FC7000]"
+                        data-testid="text-participante-apoderado-no-encontrado"
+                        role="status"
+                      >
+                        No se encontró un Apoderado con ese tipo y número de documento.
+                      </p>
+                    )}
+                  </section>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="block text-sm font-semibold text-[#000077]">
                     Sexo
                     <span className="relative block">

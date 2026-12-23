@@ -5,9 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ApoderadoTipoDocumento } from './apoderadoTipoDocumento';
 
 export interface Apoderado {
   id: number;
+  tipoDocumento: ApoderadoTipoDocumento;
   nDocumento: string;
   apellidos: string;
   nombres: string;
