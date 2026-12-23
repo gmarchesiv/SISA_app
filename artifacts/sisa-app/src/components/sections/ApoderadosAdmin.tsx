@@ -328,7 +328,7 @@ export default function ApoderadosAdmin() {
           <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['ID', 'Nª Documento', 'Apellidos', 'Nombres', 'Teléfono', 'Correo', 'Acciones'].map((heading) => (
+                {['Nª Documento', 'Apellidos', 'Nombres', 'Teléfono', 'Correo', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -346,7 +346,6 @@ export default function ApoderadosAdmin() {
                   data-testid={`row-apoderado-${apoderado.id}`}
                   className="text-[#4D4D51]"
                 >
-                  <td className="px-4 py-3 font-mono text-[#000077]">{apoderado.id}</td>
                   <td className="px-4 py-3">{apoderado.nDocumento}</td>
                   <td className="px-4 py-3">{apoderado.apellidos}</td>
                   <td className="px-4 py-3 font-medium text-[#000077]">{apoderado.nombres}</td>
