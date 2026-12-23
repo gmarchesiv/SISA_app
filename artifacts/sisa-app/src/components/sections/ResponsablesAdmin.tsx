@@ -259,7 +259,7 @@ export default function ResponsablesAdmin() {
           <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['ID', 'Nombre', 'Apellido', 'Cargo', 'Correo', 'Cliente', 'Rol', 'Acciones'].map((heading) => (
+                {['Nombre', 'Apellido', 'Cargo', 'Correo', 'Cliente', 'Rol', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -277,9 +277,6 @@ export default function ResponsablesAdmin() {
                   className="text-[#4D4D51]"
                   data-testid={`row-responsable-${responsable.id}`}
                 >
-                  <td className="px-4 py-3 font-mono text-[#000077]">
-                    {responsable.id}
-                  </td>
                   <td className="px-4 py-3 font-medium text-[#000077]">
                     {responsable.nombre}
                   </td>
