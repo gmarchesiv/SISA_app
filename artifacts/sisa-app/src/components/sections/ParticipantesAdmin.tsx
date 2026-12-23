@@ -550,7 +550,7 @@ export default function ParticipantesAdmin() {
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
-                {['ID', 'Nª Documento', 'Apellidos', 'Nombres', 'Fecha nacimiento', 'Unidad', 'Consentimiento', 'Acciones'].map((heading) => (
+                {['Nª Documento', 'Apellidos', 'Nombres', 'Fecha nacimiento', 'Unidad', 'Consentimiento', 'Acciones'].map((heading) => (
                   <th
                     key={heading}
                     scope="col"
@@ -568,9 +568,6 @@ export default function ParticipantesAdmin() {
                   data-testid={`row-participante-${participante.id}`}
                   className="text-[#4D4D51]"
                 >
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[#000077]">
-                    {participante.id}
-                  </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {participante.nDocumento}
                   </td>
