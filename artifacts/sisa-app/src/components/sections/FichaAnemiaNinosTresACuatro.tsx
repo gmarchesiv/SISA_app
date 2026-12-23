@@ -664,7 +664,7 @@ export default function FichaAnemiaNinosTresACuatro({
                 </div>
               </div>
             )}
-            {derivacion === 'si' && ageBand === '3-4' && (
+            {derivacion === 'si' && (
               <p
                 data-testid="status-nino-tres-cuatro-derivado-eess"
                 role="status"
@@ -705,12 +705,8 @@ export default function FichaAnemiaNinosTresACuatro({
             </div>
           </section>
           <CierreFaseButton
-            {...(ageBand === '3-4'
-              ? {
-                  label: 'Cierre Fase Detecta',
-                  onClose: onGoToGestionaAnemia,
-                }
-              : {})}
+            label="Cierre Fase Detecta"
+            onClose={onGoToGestionaAnemia}
           />
             </>
           )}
