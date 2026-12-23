@@ -19,6 +19,11 @@ export interface CasoInput {
   edad: number;
   /** @minLength 1 */
   dniParticipante: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idCampana: number | null;
   /** @nullable */
   nombresApoderado: string | null;
   /** @nullable */

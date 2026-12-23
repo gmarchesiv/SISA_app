@@ -2031,6 +2031,9 @@ components:
         dniParticipante:
           type: string
           minLength: 1
+        idCampana:
+          type: ["integer", "null"]
+          minimum: 1
         nombresApoderado:
           type: ["string", "null"]
         apellidosApoderado:
@@ -2059,6 +2062,7 @@ components:
         - fechaNacimiento
         - edad
         - dniParticipante
+        - idCampana
         - nombresApoderado
         - apellidosApoderado
         - dniApoderado
@@ -2086,6 +2090,8 @@ components:
           type: integer
         dniParticipante:
           type: string
+        idCampana:
+          type: ["integer", "null"]
         nombresApoderado:
           type: ["string", "null"]
         apellidosApoderado:
@@ -2129,6 +2135,7 @@ components:
         - fechaNacimiento
         - edad
         - dniParticipante
+        - idCampana
         - nombresApoderado
         - apellidosApoderado
         - dniApoderado

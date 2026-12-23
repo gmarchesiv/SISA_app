@@ -972,6 +972,8 @@ export const createCasoBodyEdadMax = 120;
 
 export const createCasoBodyDniParticipanteMin = 1;
 
+export const createCasoBodyIdCampanaMin = 1;
+
 
 
 export const CreateCasoBody = zod.object({
@@ -980,6 +982,7 @@ export const CreateCasoBody = zod.object({
   "fechaNacimiento": zod.coerce.date(),
   "edad": zod.int().min(createCasoBodyEdadMin).max(createCasoBodyEdadMax),
   "dniParticipante": zod.string().min(createCasoBodyDniParticipanteMin),
+  "idCampana": zod.int().min(createCasoBodyIdCampanaMin).nullable(),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
   "dniApoderado": zod.string().nullable(),
@@ -1005,6 +1008,7 @@ export const CreateCasoResponse = zod.object({
   "fechaNacimiento": zod.string(),
   "edad": zod.int(),
   "dniParticipante": zod.string(),
+  "idCampana": zod.int().nullable(),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
   "dniApoderado": zod.string().nullable(),
@@ -1045,6 +1049,7 @@ export const GetCasoByNumeroResponse = zod.object({
   "fechaNacimiento": zod.string(),
   "edad": zod.int(),
   "dniParticipante": zod.string(),
+  "idCampana": zod.int().nullable(),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
   "dniApoderado": zod.string().nullable(),
@@ -1094,6 +1099,7 @@ export const UpdateCasoResponse = zod.object({
   "fechaNacimiento": zod.string(),
   "edad": zod.int(),
   "dniParticipante": zod.string(),
+  "idCampana": zod.int().nullable(),
   "nombresApoderado": zod.string().nullable(),
   "apellidosApoderado": zod.string().nullable(),
   "dniApoderado": zod.string().nullable(),

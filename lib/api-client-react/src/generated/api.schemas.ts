@@ -579,6 +579,11 @@ export interface CasoInput {
   edad: number;
   /** @minLength 1 */
   dniParticipante: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  idCampana: number | null;
   /** @nullable */
   nombresApoderado: string | null;
   /** @nullable */
@@ -619,6 +624,8 @@ export interface Caso {
   fechaNacimiento: string;
   edad: number;
   dniParticipante: string;
+  /** @nullable */
+  idCampana: number | null;
   /** @nullable */
   nombresApoderado: string | null;
   /** @nullable */

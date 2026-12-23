@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Calendar, ChevronDown, FileEdit, Search, X } from 'lucide-react';
 import {
   useCreateCaso,
+  useListCampanas,
   useListResponsables,
   useListUbigeoCatalogos,
   type Caso,
@@ -55,6 +56,7 @@ export default function DetectaAnemiaForm({
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedResponsable, setSelectedResponsable] =
     useState<Responsable | null>(null);
+  const [selectedCampanaId, setSelectedCampanaId] = useState('');
   const [fechaNacimiento, setFechaNacimiento] = useState('');
   const [autorizacionApoderado, setAutorizacionApoderado] = useState<
     'si' | 'no' | null
@@ -96,6 +98,7 @@ export default function DetectaAnemiaForm({
   const [casoCreado, setCasoCreado] = useState<Caso | null>(null);
   const [errorCreacionCaso, setErrorCreacionCaso] = useState('');
   const createCasoMutation = useCreateCaso();
+  const campanasQuery = useListCampanas();
   const ubigeoQuery = useListUbigeoCatalogos();
   const responsablesQuery = useListResponsables();
 
@@ -212,6 +215,9 @@ export default function DetectaAnemiaForm({
   }, []);
 
   const responsables = responsablesQuery.data ?? [];
+  const campanasAnemia = (campanasQuery.data ?? []).filter(
+    (item) => item.programa.trim().toLocaleLowerCase() === 'anemia',
+  );
   const filteredResponsables = responsables.filter((item) =>
     `${item.nombre} ${item.apellido}`
       .toLowerCase()
@@ -359,6 +365,7 @@ export default function DetectaAnemiaForm({
         : null;
     const payload: CasoInput = {
       nombresParticipante: selectedParticipante.nombres,
+      idCampana: selectedCampanaId ? Number(selectedCampanaId) : null,
       apellidosParticipante: selectedParticipante.apellidos,
       fechaNacimiento,
       edad: participantAge,
@@ -379,6 +386,7 @@ export default function DetectaAnemiaForm({
     if (
       casoCreado &&
       casoCreado.nombresParticipante === payload.nombresParticipante &&
+      casoCreado.idCampana === payload.idCampana &&
       casoCreado.apellidosParticipante === payload.apellidosParticipante &&
       casoCreado.fechaNacimiento === payload.fechaNacimiento &&
       casoCreado.edad === payload.edad &&
@@ -722,6 +730,36 @@ export default function DetectaAnemiaForm({
                   className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/20 bg-[#000077]/[0.03] text-sm text-[#000077] placeholder:text-[#4D4D51]/50 cursor-default focus:outline-none"
                 />
               </div>
+            </div>
+            <div className="space-y-2">
+              <label
+                htmlFor="campana-anemia"
+                className="block text-sm font-semibold text-[#000077]"
+              >
+                Campaña
+              </label>
+              <select
+                id="campana-anemia"
+                value={selectedCampanaId}
+                onChange={(event) => setSelectedCampanaId(event.target.value)}
+                disabled={campanasQuery.isLoading || campanasQuery.isError}
+                className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] transition-colors focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20 disabled:cursor-not-allowed disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/60"
+              >
+                <option value="">
+                  {campanasQuery.isLoading
+                    ? 'Cargando campañas de Anemia...'
+                    : campanasQuery.isError
+                      ? 'No se pudieron cargar las campañas'
+                      : campanasAnemia.length > 0
+                        ? 'Seleccione una campaña'
+                        : 'No hay campañas de Anemia registradas'}
+                </option>
+                {campanasAnemia.map((campana) => (
+                  <option key={campana.id} value={String(campana.id)}>
+                    {campana.campana}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

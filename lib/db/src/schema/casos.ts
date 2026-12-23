@@ -8,9 +8,11 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import { campanaTable } from "./campana";
 
 export const casosTable = pgTable("casos", {
   numeroCaso: serial("numero_caso").primaryKey(),
+  idCampana: integer("id_campana").references(() => campanaTable.id),
   nombresParticipante: text("nombres_participante").notNull(),
   apellidosParticipante: text("apellidos_participante").notNull(),
   fechaNacimiento: date("fecha_nacimiento", { mode: "string" }).notNull(),

@@ -17,6 +17,7 @@ const router: IRouter = Router();
 function serializeCaso(caso: CasoRecord) {
   return {
     numeroCaso: `CASO-${String(caso.numeroCaso).padStart(6, "0")}`,
+    idCampana: caso.idCampana,
     nombresParticipante: caso.nombresParticipante,
     apellidosParticipante: caso.apellidosParticipante,
     fechaNacimiento: caso.fechaNacimiento,

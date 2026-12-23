@@ -16,6 +16,8 @@ export interface Caso {
   edad: number;
   dniParticipante: string;
   /** @nullable */
+  idCampana: number | null;
+  /** @nullable */
   nombresApoderado: string | null;
   /** @nullable */
   apellidosApoderado: string | null;
