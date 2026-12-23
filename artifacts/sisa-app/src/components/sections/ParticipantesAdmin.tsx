@@ -265,6 +265,7 @@ export default function ParticipantesAdmin() {
   const selectedAddressProvinceId = Number(form.watch('idProvincia')) || 0;
   const selectedClienteId = Number(form.watch('idCliente')) || 0;
   const sinDocumento = form.watch('tipoDocumento') === 'Sin documento';
+  const sexoMasculino = form.watch('sexo') === 'Masculino';
   const under18 = isUnder18(form.watch('fechaNacimiento'));
   const tipoDocumentoApoderado = form.watch('tipoDocumentoApoderado');
   const nDocumentoApoderado = form.watch('nDocumentoApoderado');
@@ -508,7 +509,7 @@ export default function ParticipantesAdmin() {
       apellidos: values.apellidos.trim(),
       nombres: values.nombres.trim(),
       sexo: values.sexo as Participante['sexo'],
-      gestante: values.gestante,
+      gestante: values.sexo === 'Masculino' ? 'No' : values.gestante,
       telefono: values.telefono.trim() || null,
       correo: values.correo.trim() || null,
       direccion: values.direccion.trim() || null,
@@ -1185,7 +1186,15 @@ export default function ParticipantesAdmin() {
                       <select
                         data-testid="select-participante-sexo"
                         className={selectClassName}
-                        {...form.register('sexo')}
+                        {...form.register('sexo', {
+                          onChange: (event) => {
+                            if (event.target.value === 'Masculino') {
+                              form.setValue('gestante', 'No', {
+                                shouldDirty: true,
+                              });
+                            }
+                          },
+                        })}
                       >
                         <option value="">Seleccionar...</option>
                         <option value="Masculino">Masculino</option>
@@ -1195,20 +1204,22 @@ export default function ParticipantesAdmin() {
                     </span>
                     <FieldError>{form.formState.errors.sexo?.message}</FieldError>
                   </label>
-                  <label className="block text-sm font-semibold text-[#000077]">
-                    Gestante
-                    <span className="relative block">
-                      <select
-                        data-testid="select-participante-gestante"
-                        className={selectClassName}
-                        {...form.register('gestante')}
-                      >
-                        <option value="No">No</option>
-                        <option value="Sí">Sí</option>
-                      </select>
-                      <SelectChevron />
-                    </span>
-                  </label>
+                  {!sexoMasculino && (
+                    <label className="block text-sm font-semibold text-[#000077]">
+                      Gestante
+                      <span className="relative block">
+                        <select
+                          data-testid="select-participante-gestante"
+                          className={selectClassName}
+                          {...form.register('gestante')}
+                        >
+                          <option value="No">No</option>
+                          <option value="Sí">Sí</option>
+                        </select>
+                        <SelectChevron />
+                      </span>
+                    </label>
+                  )}
                   <label className="block text-sm font-semibold text-[#000077]">
                     Teléfono
                     <input
