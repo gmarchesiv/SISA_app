@@ -42,10 +42,12 @@ export default function DetectaAnemiaCaseEditor({
   caso,
   onBack,
   onContinueAcompanaAnemia,
+  onGoToGestionaAnemia,
 }: {
   caso: Caso;
   onBack: () => void;
   onContinueAcompanaAnemia: () => void;
+  onGoToGestionaAnemia: () => void;
 }) {
   const { participantes } = usePadronRecords();
   const ubigeoQuery = useListUbigeoCatalogos();
@@ -73,6 +75,7 @@ export default function DetectaAnemiaCaseEditor({
         numeroCaso={caso.numeroCaso}
         semanasGestacionInitial={caso.semanasGestacionDetecta}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+        onGoToGestionaAnemia={onGoToGestionaAnemia}
         onBack={onBackToLookup}
         showSaveButton
       />

@@ -25,6 +25,7 @@ export default function FichaAnemiaGestantes({
   onBack,
   showSaveButton = false,
   onContinueAcompanaAnemia,
+  onGoToGestionaAnemia,
 }: {
   participantName?: string;
   participantAge?: number | null;
@@ -35,6 +36,7 @@ export default function FichaAnemiaGestantes({
   onBack: () => void;
   showSaveButton?: boolean;
   onContinueAcompanaAnemia: () => void;
+  onGoToGestionaAnemia: () => void;
 }) {
   const [semanasGestacion, setSemanasGestacion] = useState(
     semanasGestacionInitial === null || semanasGestacionInitial === undefined
@@ -475,6 +477,7 @@ export default function FichaAnemiaGestantes({
             (!requierePcrFerritina || seTomaronPcrFerritina === 'si') && (
             <CierreDerivacionGestantes
               onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+              onGoToGestionaAnemia={onGoToGestionaAnemia}
             />
           )}
         </div>

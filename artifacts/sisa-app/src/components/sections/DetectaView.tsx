@@ -40,12 +40,14 @@ interface DetectaViewProps {
   activeSubSection: DetectaSubSectionId | null;
   onSelectSubSection: (id: DetectaSubSectionId | null) => void;
   onContinueAcompanaAnemia: () => void;
+  onGoToGestionaAnemia: () => void;
 }
 
 export default function DetectaView({
   activeSubSection,
   onSelectSubSection,
   onContinueAcompanaAnemia,
+  onGoToGestionaAnemia,
 }: DetectaViewProps) {
   const { participantes, apoderados } = usePadronRecords();
   const [anemiaMode, setAnemiaMode] = useState<'intro' | 'create' | 'edit'>(
@@ -148,6 +150,7 @@ export default function DetectaView({
               {anemiaMode === 'create' && (
                 <DetectaAnemiaForm
                   onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+                  onGoToGestionaAnemia={onGoToGestionaAnemia}
                 />
               )}
 
@@ -176,6 +179,7 @@ export default function DetectaView({
                   caso={casoParaEditar}
                   onBack={() => setCasoParaEditar(null)}
                   onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+                  onGoToGestionaAnemia={onGoToGestionaAnemia}
                 />
               )}
             </>

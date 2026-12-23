@@ -45,8 +45,10 @@ export function isAdultMaleOutsideEnabledRange(
 
 export default function DetectaAnemiaForm({
   onContinueAcompanaAnemia,
+  onGoToGestionaAnemia,
 }: {
   onContinueAcompanaAnemia: () => void;
+  onGoToGestionaAnemia: () => void;
 }) {
   const {
     apoderados: APODERADOS_DEMO,
@@ -516,6 +518,7 @@ export default function DetectaAnemiaForm({
           )
         }
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+        onGoToGestionaAnemia={onGoToGestionaAnemia}
         onBack={() => {
           setShowGestantesQuestionnaire(false);
           setEstaGestando(null);

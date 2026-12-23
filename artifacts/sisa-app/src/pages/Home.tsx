@@ -128,6 +128,12 @@ export default function Home({
     setMobileMenuOpen(false);
   }
 
+  function handleGoToGestionaAnemia() {
+    setActiveGestionaSubSection('anemia');
+    setActiveSection('gestiona');
+    setMobileMenuOpen(false);
+  }
+
   const sidebarContent = (
     <div className="h-full flex flex-col bg-[#000077] text-white select-none">
       {/* Brand header inside sidebar */}
@@ -270,6 +276,7 @@ export default function Home({
                 activeSubSection={activeDetectaSubSection}
                 onSelectSubSection={setActiveDetectaSubSection}
                 onContinueAcompanaAnemia={handleContinueAcompanaAnemia}
+                onGoToGestionaAnemia={handleGoToGestionaAnemia}
               />
             ) : activeSection === 'gestiona' ? (
               <GestionaView

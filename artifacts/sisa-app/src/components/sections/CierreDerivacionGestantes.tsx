@@ -20,8 +20,10 @@ function SectionHeading({ id, children }: { id: string; children: string }) {
 
 export default function CierreDerivacionGestantes({
   onContinueAcompanaAnemia,
+  onGoToGestionaAnemia,
 }: {
   onContinueAcompanaAnemia: () => void;
+  onGoToGestionaAnemia: () => void;
 }) {
   const { data: establecimientos = [] } = useListEstablecimientos();
   const [consejeria, setConsejeria] = useState('');
@@ -111,6 +113,13 @@ export default function CierreDerivacionGestantes({
                 className="w-full h-11 px-3.5 rounded-lg border border-[#4D4D51]/25 bg-white text-sm text-[#000077] focus:outline-none focus:border-[#1367FF] focus:ring-2 focus:ring-[#1367FF]/20"
               />
             </div>
+            <p
+              data-testid="status-gestante-derivada-eess"
+              role="status"
+              className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+            >
+              Paciente derivado a EESS
+            </p>
           </div>
         )}
       </section>
@@ -136,7 +145,10 @@ export default function CierreDerivacionGestantes({
           )}
         </div>
       </section>
-      <CierreFaseButton />
+      <CierreFaseButton
+        label="Cierre Fase Detecta"
+        onClose={onGoToGestionaAnemia}
+      />
     </>
   );
 }

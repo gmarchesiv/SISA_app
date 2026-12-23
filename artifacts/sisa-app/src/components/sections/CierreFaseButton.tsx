@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-export default function CierreFaseButton() {
+export default function CierreFaseButton({
+  label = 'Cierre de la Fase Detecta',
+  onClose,
+}: {
+  label?: string;
+  onClose?: () => void;
+}) {
   const [closed, setClosed] = useState(false);
 
   return (
@@ -9,10 +15,13 @@ export default function CierreFaseButton() {
         type="button"
         data-testid="button-close-detecta-phase"
         disabled={closed}
-        onClick={() => setClosed(true)}
+        onClick={() => {
+          setClosed(true);
+          onClose?.();
+        }}
         className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
       >
-        Cierre de la Fase Detecta
+        {label}
       </button>
       {closed && (
         <p
