@@ -571,6 +571,7 @@ export default function DetectaAnemiaForm({
         participantName={participantFullName}
         participantAge={participantAge}
         altitudeMsnm={altitudResidenciaMsnm}
+        onGoToGestionaAnemia={onGoToGestionaAnemia}
         onBack={() => setShowFicha(false)}
       />
     );

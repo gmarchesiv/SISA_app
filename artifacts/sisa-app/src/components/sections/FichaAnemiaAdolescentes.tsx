@@ -12,6 +12,7 @@ interface FichaAnemiaAdolescentesProps {
   participantAge?: number | null;
   altitudeMsnm: number | null;
   onBack: () => void;
+  onGoToGestionaAnemia: () => void;
   showSaveButton?: boolean;
 }
 
@@ -20,6 +21,7 @@ export default function FichaAnemiaAdolescentes({
   participantAge,
   altitudeMsnm,
   onBack,
+  onGoToGestionaAnemia,
   showSaveButton = false,
 }: FichaAnemiaAdolescentesProps) {
   const [tomaSuplementoHierro, setTomaSuplementoHierro] = useState<
@@ -614,7 +616,9 @@ export default function FichaAnemiaAdolescentes({
                     <AccionSegunResultado
                       clasificacion={clasificacionAnemia}
                     />
-                    <CierreDerivacion />
+                    <CierreDerivacion
+                      onGoToGestionaAnemia={onGoToGestionaAnemia}
+                    />
                   </>
                 )}
             </>
