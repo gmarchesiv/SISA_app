@@ -1166,7 +1166,7 @@ export default function GestionaView({
                 role="status"
                 className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/[0.06] px-4 py-3 text-sm font-semibold text-[#000077]"
               >
-                Caso en estado pendiente
+                Pendiente: No se logró contactar
               </p>
             )}
           </fieldset>
