@@ -21,13 +21,13 @@ export default function DetectaFichaHeaderActions({
         <button
           type="button"
           data-testid="button-save-detecta-anemia"
-          aria-label="Guardar (disponible próximamente)"
+          aria-label="Guardar cambios (disponible próximamente)"
           title="El guardado de respuestas estará disponible próximamente."
           disabled
-          className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-[#000077]/15 bg-[#000077]/[0.04] px-4 py-2 text-sm font-semibold text-[#000077]/45"
+          className="inline-flex min-h-10 cursor-not-allowed items-center gap-2 rounded-lg bg-[#000077] px-4 py-2 text-sm font-semibold text-white opacity-50"
         >
           <Save className="h-4 w-4" aria-hidden="true" />
-          Guardar
+          Guardar cambios
         </button>
       )}
     </div>

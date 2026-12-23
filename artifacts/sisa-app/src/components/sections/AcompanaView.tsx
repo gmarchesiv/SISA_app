@@ -10,7 +10,7 @@ import {
   Droplet,
   HeartHandshake,
   HeartPulse,
-  Pencil,
+  Save,
   Search,
   Stethoscope,
   Thermometer,
@@ -286,11 +286,11 @@ export default function AcompanaView({
           </button>
           <button
             type="button"
-            data-testid="button-editar-respuestas-acompana"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#000077]/20 px-3.5 py-2 text-sm font-medium text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF]/[0.05]"
+            data-testid="button-save-acompana-header"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#000077] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
           >
-            <Pencil className="h-4 w-4" aria-hidden="true" />
-            <span>Editar</span>
+            <Save className="h-4 w-4" aria-hidden="true" />
+            <span>Guardar cambios</span>
           </button>
         </div>
         <div className="pb-4 border-b border-[#000077]/10 flex flex-wrap items-center gap-4">
