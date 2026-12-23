@@ -90,7 +90,6 @@ export default function GestionaView({
   const [motivoCierreGestiona, setMotivoCierreGestiona] = useState('');
   const [observacionesGestiona, setObservacionesGestiona] = useState('');
   const [faseGestionaCerrada, setFaseGestionaCerrada] = useState(false);
-  const [faseAcompanaCerrada, setFaseAcompanaCerrada] = useState(false);
   const respuestasGestionaQuery = useGetGestionaAnemia(
     casoEnGestion?.numeroCaso ?? '',
     { query: { enabled: Boolean(casoEnGestion) } },
@@ -142,7 +141,6 @@ export default function GestionaView({
     setMotivoCierreGestiona(respuestas.motivoCierreGestiona ?? '');
     setObservacionesGestiona(respuestas.observacionesGestiona ?? '');
     setFaseGestionaCerrada(respuestas.faseGestionaCerrada);
-    setFaseAcompanaCerrada(respuestas.faseAcompanaCerrada);
   }
 
   useEffect(() => {
@@ -216,7 +214,6 @@ export default function GestionaView({
     setSelectedResponsable(null);
     setResponsableQuery('');
     setFaseGestionaCerrada(false);
-    setFaseAcompanaCerrada(false);
   }
 
   if (casoEnGestion) {
@@ -564,7 +561,6 @@ export default function GestionaView({
                         setSegundoContacto(null);
                         setAsistioEstablecimiento(null);
                         setFaseGestionaCerrada(false);
-                        setFaseAcompanaCerrada(false);
                       }}
                       className="accent-[#000077]"
                     />
@@ -1083,7 +1079,7 @@ export default function GestionaView({
                         data-testid={`radio-segundo-contacto-${option.value}`}
                         onChange={() => {
                           setSegundoContacto(option.value);
-                          setFaseAcompanaCerrada(false);
+                          setFaseGestionaCerrada(false);
                         }}
                         className="accent-[#000077]"
                       />
@@ -1106,11 +1102,11 @@ export default function GestionaView({
 
             {segundoContacto === 'si' && (
               <p
-                data-testid="status-acompana-caso-cerrado"
+                data-testid="status-gestiona-close-required-after-second-contact"
                 role="status"
-                className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/[0.06] px-4 py-3 text-sm font-semibold text-[#000077]"
               >
-                Se cierra la fase Acompaña
+                Se debe cerrar la fase Gestiona
               </p>
             )}
 
@@ -1141,20 +1137,20 @@ export default function GestionaView({
               <>
                 <button
                   type="button"
-                  data-testid="button-close-acompana-after-second-contact"
-                  disabled={faseAcompanaCerrada}
-                  onClick={() => setFaseAcompanaCerrada(true)}
+                  data-testid="button-close-gestiona-after-second-contact"
+                  disabled={faseGestionaCerrada}
+                  onClick={() => setFaseGestionaCerrada(true)}
                   className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF] disabled:cursor-default disabled:opacity-60"
                 >
-                  Cierre Acompaña
+                  Cierra Fase Gestiona
                 </button>
-                {faseAcompanaCerrada && (
+                {faseGestionaCerrada && (
                   <p
-                    data-testid="status-acompana-closed-from-gestiona"
+                    data-testid="status-gestiona-closed-after-second-contact"
                     role="status"
                     className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
                   >
-                    Fase Acompaña cerrada
+                    Fase Gestiona cerrada
                   </p>
                 )}
               </>
