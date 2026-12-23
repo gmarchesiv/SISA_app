@@ -1048,7 +1048,7 @@ export default function GestionaView({
                 onClick={onContinueAcompanaAnemia}
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#000077] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1367FF]"
               >
-                Continuar a Fase Acompaña
+                Continua a Fase Acompaña
               </button>
             )}
 
