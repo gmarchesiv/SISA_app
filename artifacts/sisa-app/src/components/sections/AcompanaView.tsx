@@ -798,6 +798,7 @@ export default function AcompanaView({
                     esUltimaVisita={esUltimaVisitaAcompana}
                     mostrarDetallesCierre={mostrarDetallesCierre}
                     esMenor={esMenor}
+                    esGestante={casoEnAcompana.esGestante}
                     numeroAdicional={numeroAdicionalCierre}
                     altitudResidenciaMsnm={
                       casoEnAcompana.altitudResidenciaMsnm

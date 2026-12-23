@@ -10,6 +10,7 @@ interface AcompanaCierrePlanProps {
   esUltimaVisita: boolean;
   mostrarDetallesCierre: boolean;
   esMenor?: boolean;
+  esGestante: boolean;
   numeroAdicional?: number;
   altitudResidenciaMsnm: number | null;
   faseCerrada: boolean;
@@ -41,6 +42,9 @@ const MOTIVOS_CIERRE = [
   { value: 'rechazo_seguimiento', label: 'Rechazó el seguimiento' },
   { value: 'termino_embarazo', label: 'Terminó el embarazo (parto)' },
 ] as const;
+const MOTIVOS_CIERRE_NO_GESTANTE = MOTIVOS_CIERRE.filter(
+  (motivo) => motivo.value !== 'termino_embarazo',
+);
 
 const YES_NO_OPTIONS = [
   { value: 'si', label: 'Sí' },
@@ -96,6 +100,7 @@ export default function AcompanaCierrePlan({
   esUltimaVisita,
   mostrarDetallesCierre,
   esMenor = false,
+  esGestante,
   numeroAdicional: numeroAdicionalProp,
   altitudResidenciaMsnm,
   faseCerrada,
@@ -304,7 +309,9 @@ export default function AcompanaCierrePlan({
             <RadioOptions
               name={`motivo-cierre-seguimiento-${visita}`}
               value={motivoCierre}
-              options={MOTIVOS_CIERRE}
+              options={
+                esGestante ? MOTIVOS_CIERRE : MOTIVOS_CIERRE_NO_GESTANTE
+              }
               testIdPrefix={`radio-motivo-cierre-seguimiento-${visita}`}
               onChange={(value) => {
                 setMotivoCierre(value);
