@@ -1094,7 +1094,7 @@ export default function GestionaView({
               <p
                 data-testid="status-gestiona-caso-cerrado"
                 role="status"
-                className="rounded-lg border border-[#06CCCC]/35 bg-[#06CCCC]/[0.08] px-4 py-3 text-sm font-semibold text-[#000077]"
+                className="rounded-lg border border-[#FC7000]/30 bg-[#FC7000]/[0.06] px-4 py-3 text-sm font-semibold text-[#000077]"
               >
                 Se debe cerrar la fase Gestiona
               </p>
