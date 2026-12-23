@@ -16,6 +16,7 @@ import {
   useCreateParticipante,
   useDeleteParticipante,
   useListApoderados,
+  useListClientes,
   useListParticipantes,
   useListUbigeoCatalogos,
   useListUnidades,
@@ -70,6 +71,10 @@ const participanteFormSchema = z.object({
   direccion: z
     .string()
     .max(240, 'La dirección no puede superar 240 caracteres.'),
+  idDepartamento: z.string(),
+  idProvincia: z.string(),
+  idDistrito: z.string(),
+  idCliente: z.string().min(1, 'Seleccione un cliente.'),
   idUnidad: z.string().min(1, 'Seleccione una unidad.'),
 });
 
@@ -134,6 +139,10 @@ const EMPTY_FORM: ParticipanteFormValues = {
   telefono: '',
   correo: '',
   direccion: '',
+  idDepartamento: '',
+  idProvincia: '',
+  idDistrito: '',
+  idCliente: '',
   idUnidad: '',
 };
 
@@ -177,6 +186,7 @@ export default function ParticipantesAdmin() {
   const queryClient = useQueryClient();
   const participantesQuery = useListParticipantes();
   const apoderadosQuery = useListApoderados();
+  const clientesQuery = useListClientes();
   const unidadesQuery = useListUnidades();
   const ubigeoQuery = useListUbigeoCatalogos();
   const createParticipante = useCreateParticipante();
@@ -201,14 +211,32 @@ export default function ParticipantesAdmin() {
 
   const participantes = participantesQuery.data ?? [];
   const apoderados = apoderadosQuery.data ?? [];
+  const clientes = clientesQuery.data ?? [];
   const unidades = unidadesQuery.data ?? [];
   const departamentos = ubigeoQuery.data?.departamentos ?? [];
   const provincias = ubigeoQuery.data?.provincias ?? [];
   const distritos = ubigeoQuery.data?.distritos ?? [];
   const saving = createParticipante.isPending || updateParticipante.isPending;
   const deleting = deleteParticipante.isPending;
+  const selectedAddressDepartmentId =
+    Number(form.watch('idDepartamento')) || 0;
+  const selectedAddressProvinceId = Number(form.watch('idProvincia')) || 0;
+  const selectedClienteId = Number(form.watch('idCliente')) || 0;
   const selectedUnidadId = Number(form.watch('idUnidad')) || 0;
   const selectedUnidad = unidades.find((item) => item.id === selectedUnidadId);
+  const unidadesDelCliente = selectedClienteId
+    ? unidades.filter((item) => item.idCliente === selectedClienteId)
+    : [];
+  const addressProvincias = selectedAddressDepartmentId
+    ? provincias.filter(
+        (item) => item.departamentoId === selectedAddressDepartmentId,
+      )
+    : [];
+  const addressDistritos = selectedAddressProvinceId
+    ? distritos.filter(
+        (item) => item.provinciaId === selectedAddressProvinceId,
+      )
+    : [];
   const searchDepartmentId =
     Number(searchForm.watch('idDepartamento')) || 0;
   const searchProvinceId = Number(searchForm.watch('idProvincia')) || 0;
@@ -340,6 +368,9 @@ export default function ParticipantesAdmin() {
   }
 
   function openEditDialog(participante: Participante) {
+    const unidadParticipante = unidades.find(
+      (item) => item.id === participante.idUnidad,
+    );
     form.reset({
       nDocumento: participante.nDocumento,
       fechaNacimiento: participante.fechaNacimiento,
@@ -355,6 +386,19 @@ export default function ParticipantesAdmin() {
       telefono: participante.telefono ?? '',
       correo: participante.correo ?? '',
       direccion: participante.direccion ?? '',
+      idDepartamento:
+        participante.idDepartamento === null
+          ? ''
+          : String(participante.idDepartamento),
+      idProvincia:
+        participante.idProvincia === null
+          ? ''
+          : String(participante.idProvincia),
+      idDistrito:
+        participante.idDistrito === null
+          ? ''
+          : String(participante.idDistrito),
+      idCliente: unidadParticipante ? String(unidadParticipante.idCliente) : '',
       idUnidad:
         participante.idUnidad === null ? '' : String(participante.idUnidad),
     });
@@ -378,8 +422,11 @@ export default function ParticipantesAdmin() {
     const selectedUnit = unidades.find(
       (item) => item.id === Number(values.idUnidad),
     );
-    if (!selectedUnit) {
-      setDialogError('Seleccione una unidad válida.');
+    if (
+      !selectedUnit ||
+      selectedUnit.idCliente !== Number(values.idCliente)
+    ) {
+      setDialogError('Seleccione una unidad válida para el cliente elegido.');
       return;
     }
 
@@ -394,9 +441,9 @@ export default function ParticipantesAdmin() {
       telefono: values.telefono.trim() || null,
       correo: values.correo.trim() || null,
       direccion: values.direccion.trim() || null,
-      idDepartamento: selectedUnit.idDepartamento,
-      idProvincia: selectedUnit.idProvincia,
-      idDistrito: selectedUnit.idDistrito,
+      idDepartamento: Number(values.idDepartamento) || null,
+      idProvincia: Number(values.idProvincia) || null,
+      idDistrito: Number(values.idDistrito) || null,
       idUnidad: selectedUnit.id,
     };
 
@@ -451,6 +498,7 @@ export default function ParticipantesAdmin() {
   const isLoading =
     participantesQuery.isLoading ||
     apoderadosQuery.isLoading ||
+    clientesQuery.isLoading ||
     unidadesQuery.isLoading ||
     ubigeoQuery.isLoading;
 
@@ -515,6 +563,7 @@ export default function ParticipantesAdmin() {
       )}
 
       {(apoderadosQuery.isError ||
+        clientesQuery.isError ||
         unidadesQuery.isError ||
         ubigeoQuery.isError) && (
         <p className="rounded-xl border border-[#FC7000]/30 bg-white p-4 text-sm text-[#FC7000]" role="alert">
@@ -1001,16 +1050,121 @@ export default function ParticipantesAdmin() {
                       {form.formState.errors.direccion?.message}
                     </FieldError>
                   </label>
-                  <label className="block text-sm font-semibold text-[#000077] sm:col-span-2 lg:col-span-1">
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <p className="text-sm font-semibold text-[#000077]">
+                      Ubicación de la dirección
+                    </p>
+                    <div className="mt-1 grid gap-4 sm:grid-cols-3">
+                      <label className="block text-sm font-medium text-[#000077]">
+                        Departamento
+                        <span className="relative block">
+                          <select
+                            data-testid="select-participante-departamento"
+                            className={selectClassName}
+                            value={form.watch('idDepartamento')}
+                            onChange={(event) => {
+                              form.setValue('idDepartamento', event.target.value);
+                              form.setValue('idProvincia', '');
+                              form.setValue('idDistrito', '');
+                            }}
+                          >
+                            <option value="">Seleccionar...</option>
+                            {departamentos.map((departamento) => (
+                              <option key={departamento.id} value={departamento.id}>
+                                {departamento.nombre}
+                              </option>
+                            ))}
+                          </select>
+                          <SelectChevron />
+                        </span>
+                      </label>
+                      <label className="block text-sm font-medium text-[#000077]">
+                        Provincia
+                        <span className="relative block">
+                          <select
+                            data-testid="select-participante-provincia"
+                            className={selectClassName}
+                            value={form.watch('idProvincia')}
+                            disabled={!selectedAddressDepartmentId}
+                            onChange={(event) => {
+                              form.setValue('idProvincia', event.target.value);
+                              form.setValue('idDistrito', '');
+                            }}
+                          >
+                            <option value="">Seleccionar...</option>
+                            {addressProvincias.map((provincia) => (
+                              <option key={provincia.id} value={provincia.id}>
+                                {provincia.nombre}
+                              </option>
+                            ))}
+                          </select>
+                          <SelectChevron />
+                        </span>
+                      </label>
+                      <label className="block text-sm font-medium text-[#000077]">
+                        Distrito
+                        <span className="relative block">
+                          <select
+                            data-testid="select-participante-distrito"
+                            className={selectClassName}
+                            value={form.watch('idDistrito')}
+                            disabled={!selectedAddressProvinceId}
+                            onChange={(event) =>
+                              form.setValue('idDistrito', event.target.value)
+                            }
+                          >
+                            <option value="">Seleccionar...</option>
+                            {addressDistritos.map((distrito) => (
+                              <option key={distrito.id} value={distrito.id}>
+                                {distrito.nombre}
+                              </option>
+                            ))}
+                          </select>
+                          <SelectChevron />
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                  <label className="block text-sm font-semibold text-[#000077]">
+                    Cliente
+                    <span className="relative block">
+                      <select
+                        data-testid="select-participante-cliente"
+                        className={selectClassName}
+                        {...form.register('idCliente', {
+                          onChange: () => {
+                            form.setValue('idUnidad', '');
+                          },
+                        })}
+                      >
+                        <option value="">Seleccionar cliente...</option>
+                        {clientes.map((cliente) => (
+                          <option key={cliente.id} value={cliente.id}>
+                            {cliente.razonSocial}
+                          </option>
+                        ))}
+                      </select>
+                      <SelectChevron />
+                    </span>
+                    <FieldError>
+                      {form.formState.errors.idCliente?.message}
+                    </FieldError>
+                  </label>
+                  <label className="block text-sm font-semibold text-[#000077]">
                     Unidad
                     <span className="relative block">
                       <select
                         data-testid="select-participante-unidad"
                         className={selectClassName}
+                        disabled={!selectedClienteId}
                         {...form.register('idUnidad')}
                       >
-                        <option value="">Seleccionar unidad...</option>
-                        {unidades.map((unidad) => (
+                        <option value="">
+                          {selectedClienteId
+                            ? 'Seleccionar unidad...'
+                            : 'Seleccione primero un cliente...'}
+                        </option>
+                        {unidadesDelCliente.map((unidad) => (
                           <option key={unidad.id} value={unidad.id}>
                             {unidad.unidad}
                           </option>
@@ -1022,7 +1176,7 @@ export default function ParticipantesAdmin() {
                       {form.formState.errors.idUnidad?.message}
                     </FieldError>
                   </label>
-                  <div className="sm:col-span-2 lg:col-span-2">
+                  <div className="sm:col-span-2 lg:col-span-3">
                     <p className="text-sm font-semibold text-[#000077]">
                       Ubicación de la unidad
                     </p>
@@ -1056,7 +1210,7 @@ export default function ParticipantesAdmin() {
                       </div>
                     </div>
                     <p className="mt-1 text-xs text-[#4D4D51]">
-                      Departamento, provincia y distrito se asignan desde la unidad seleccionada.
+                      Ubicación correspondiente a la unidad seleccionada.
                     </p>
                   </div>
                   {dialog.type === 'edit' && (
