@@ -173,9 +173,6 @@ export default function ProgramasAdmin() {
             <thead className="bg-[#000077]/[0.04] text-[#000077]">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
-                  ID
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
                   Programa
                 </th>
                 <th scope="col" className="px-4 py-3 text-center font-semibold">
@@ -186,9 +183,6 @@ export default function ProgramasAdmin() {
             <tbody className="divide-y divide-[#000077]/10">
               {programas.map((programa) => (
                 <tr key={programa.id} className="text-[#4D4D51]">
-                  <td className="px-4 py-3 font-mono text-[#000077]">
-                    {programa.id}
-                  </td>
                   <td className="px-4 py-3 font-medium text-[#000077]">
                     {programa.programa}
                   </td>
