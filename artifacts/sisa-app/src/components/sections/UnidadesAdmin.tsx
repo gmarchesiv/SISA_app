@@ -32,6 +32,7 @@ export default function UnidadesAdmin() {
   const deleteUnidad = useDeleteUnidad();
 
   const [selectedClienteId, setSelectedClienteId] = useState('');
+  const [viewClienteId, setViewClienteId] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
   const [formClienteId, setFormClienteId] = useState('');
   const [unidadNombre, setUnidadNombre] = useState('');
@@ -63,12 +64,13 @@ export default function UnidadesAdmin() {
   );
 
   const selectedClienteNum = Number(selectedClienteId) || 0;
+  const viewClienteNum = Number(viewClienteId) || 0;
   const unidadesFiltradas = useMemo(() => {
-    if (!selectedClienteNum) return [];
+    if (!viewClienteNum) return [];
     return (unidadesQuery.data ?? []).filter(
-      (item) => item.idCliente === selectedClienteNum,
+      (item) => item.idCliente === viewClienteNum,
     );
-  }, [unidadesQuery.data, selectedClienteNum]);
+  }, [unidadesQuery.data, viewClienteNum]);
 
   const selectedDepId = Number(idDepartamento) || 0;
   const selectedProvId = Number(idProvincia) || 0;
@@ -184,40 +186,55 @@ export default function UnidadesAdmin() {
   return (
     <div className="mt-6 space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="w-full max-w-md space-y-1.5">
+        <div className="w-full max-w-2xl space-y-1.5">
           <label
             htmlFor="filtro-cliente-unidades"
             className="block text-sm font-semibold text-[#000077]"
           >
             Cliente
           </label>
-          <div className="relative">
-            <select
-              id="filtro-cliente-unidades"
-              data-testid="select-filtro-cliente-unidades"
-              value={selectedClienteId}
-              disabled={clientesQuery.isLoading || clientesQuery.isError}
-              onChange={(event) => {
-                setSelectedClienteId(event.target.value);
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[220px] flex-1">
+              <select
+                id="filtro-cliente-unidades"
+                data-testid="select-filtro-cliente-unidades"
+                value={selectedClienteId}
+                disabled={clientesQuery.isLoading || clientesQuery.isError}
+                onChange={(event) => {
+                  setSelectedClienteId(event.target.value);
+                  setViewClienteId('');
+                  setStatusMessage('');
+                }}
+                className="h-11 w-full appearance-none rounded-lg border border-[#4D4D51]/25 bg-white pl-3.5 pr-9 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20 disabled:cursor-not-allowed disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50"
+              >
+                <option value="">
+                  {clientesQuery.isLoading
+                    ? 'Cargando clientes...'
+                    : 'Seleccionar cliente...'}
+                </option>
+                {clientes.map((cliente) => (
+                  <option key={cliente.id} value={cliente.id}>
+                    {cliente.razonSocial}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4D4D51]/70"
+                aria-hidden="true"
+              />
+            </div>
+            <button
+              type="button"
+              data-testid="button-ver-unidad"
+              disabled={!selectedClienteNum || unidadesQuery.isLoading}
+              onClick={() => {
+                setViewClienteId(selectedClienteId);
                 setStatusMessage('');
               }}
-              className="h-11 w-full appearance-none rounded-lg border border-[#4D4D51]/25 bg-white pl-3.5 pr-9 text-sm text-[#000077] focus:border-[#1367FF] focus:outline-none focus:ring-2 focus:ring-[#1367FF]/20 disabled:cursor-not-allowed disabled:bg-[#000077]/[0.03] disabled:text-[#4D4D51]/50"
+              className="h-11 rounded-lg border border-[#000077]/20 bg-white px-4 text-sm font-semibold text-[#000077] transition-colors hover:border-[#1367FF] hover:bg-[#1367FF] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="">
-                {clientesQuery.isLoading
-                  ? 'Cargando clientes...'
-                  : 'Seleccionar cliente...'}
-              </option>
-              {clientes.map((cliente) => (
-                <option key={cliente.id} value={cliente.id}>
-                  {cliente.razonSocial}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4D4D51]/70"
-              aria-hidden="true"
-            />
+              Ver unidad
+            </button>
           </div>
         </div>
 
@@ -269,19 +286,21 @@ export default function UnidadesAdmin() {
         </div>
       )}
 
-      {!selectedClienteNum && !clientesQuery.isError && (
+      {!viewClienteNum && !clientesQuery.isError && (
         <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
-          Seleccione un cliente para ver sus unidades de negocio.
+          {selectedClienteNum
+            ? 'Presione «Ver unidad» para consultar las unidades de negocio del cliente.'
+            : 'Seleccione un cliente para ver sus unidades de negocio.'}
         </p>
       )}
 
-      {selectedClienteNum > 0 && isLoading && (
+      {viewClienteNum > 0 && isLoading && (
         <p className="rounded-xl border border-[#000077]/12 bg-white p-4 text-sm text-[#4D4D51]">
           Cargando unidades de negocio...
         </p>
       )}
 
-      {selectedClienteNum > 0 &&
+      {viewClienteNum > 0 &&
         !isLoading &&
         unidadesQuery.isSuccess &&
         unidadesFiltradas.length === 0 && (
@@ -290,7 +309,7 @@ export default function UnidadesAdmin() {
           </p>
         )}
 
-      {selectedClienteNum > 0 &&
+      {viewClienteNum > 0 &&
         !isLoading &&
         unidadesQuery.isSuccess &&
         unidadesFiltradas.length > 0 && (
