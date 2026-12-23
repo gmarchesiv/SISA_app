@@ -445,6 +445,7 @@ export default function DetectaAnemiaForm({
         altitudeMsnm={altitudResidenciaMsnm}
         participantDateOfBirth={fechaNacimiento}
         onContinueAcompanaAnemia={onContinueAcompanaAnemia}
+        onGoToGestionaAnemia={onGoToGestionaAnemia}
         onBack={() => setShowMenoresUnAnoQuestionnaire(false)}
       />
     );
